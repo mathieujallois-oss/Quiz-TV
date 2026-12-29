@@ -37,3 +37,7 @@ L'ancienne catégorie est remplacée par le thème **🤪 Absurde** : 40 questio
 ## v10 : mode Android TV paysage sans défilement
 
 Avec `?tv=1` (ajouté automatiquement par l’application Android TV v1.2), l’accueil hôte tient sur un seul écran paysage : durée, temps, voix et images côte à côte, catégories en 9 colonnes, bouton Créer la partie toujours visible, carte Rejoindre masquée sur la télé. Salon, question, avancée et podium restent bornés à la hauteur de l’écran ; la navigation télécommande ne fait jamais défiler la page.
+
+## v11 : responsive smartphone / tablette / TV, aucun chevauchement
+
+Mise en page adaptée à l'appareil et à l'orientation, détectés automatiquement (et redétectés à la rotation) : smartphone portrait en une colonne, smartphone paysage compact avec réglages côte à côte, tablette avec réglages en 2x2 et catégories larges, TV (`?tv=1` ou navigateur Android TV) en un seul écran paysage avec les 4 réglages côte à côte et catégories en 9 colonnes. Correction du bug v10 vu en capture : la carte « Rejoindre » n'était pas masquée en mode TV et écrasait l'accueil, d'où les textes qui se chevauchaient ; elle est maintenant masquée pour de bon sur la télé et visible sur smartphone/tablette. Pendant la partie, réponses en 2 colonnes en paysage et empilées en portrait, toujours sans défilement.

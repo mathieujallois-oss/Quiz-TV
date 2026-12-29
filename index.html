@@ -10,9 +10,18 @@
   (() => {
     const params = new URLSearchParams(location.hash.slice(1));
     const search = new URLSearchParams(location.search);
-    if (search.get("tv") === "1" || /QuizTVAndroidTV/.test(navigator.userAgent)) {
+    if (search.get("tv") === "1" || /QuizTVAndroidTV|Android TV|GoogleTV|SMART-TV|SmartTV|Web0S|Tizen/i.test(navigator.userAgent)) {
       document.documentElement.dataset.quizTv = "1";
     }
+    const setDevice = () => {
+      const w = window.innerWidth || 0, h = window.innerHeight || 0;
+      document.documentElement.dataset.device = document.documentElement.dataset.quizTv === "1" ? "tv"
+        : Math.min(w, h) < 600 ? "smartphone" : w < 1280 ? "tablette" : "ordinateur";
+      document.documentElement.dataset.orientation = w >= h ? "paysage" : "portrait";
+    };
+    setDevice();
+    window.addEventListener("resize", setDevice);
+    window.addEventListener("orientationchange", setDevice);
     const root = document.documentElement;
     const target = params.get("hatch_target");
     if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
@@ -631,6 +640,145 @@
   html[data-quiz-tv="1"] button:focus-visible, html[data-quiz-tv="1"] input:focus-visible {
     outline: 5px solid #facc15; outline-offset: 2px; box-shadow: 0 0 0 8px rgba(250,204,21,.35);
   }
+
+  /* ===== v11 : responsive par appareil, aucun chevauchement =====
+     Smartphone portrait : une colonne, défilement de l'accueil.
+     Smartphone paysage : compact, options côte à côte.
+     Tablette : options en 4 colonnes, catégories larges.
+     TV (?tv=1 ou Android TV) : un seul écran paysage, carte Rejoindre masquée.
+     Cause du bug v10 : "#screen-home .card{display:grid}" écrasait le
+     "display:none" de #joinCard (spécificité), les deux cartes se
+     partageaient la hauteur et les textes se chevauchaient. */
+  img, svg, input, button { max-width: 100%; }
+  .seg button { min-width: 0; overflow-wrap: break-word; }
+  .seg button small { overflow-wrap: break-word; }
+  .cat-name { white-space: normal; overflow-wrap: break-word; }
+  .opt-label { flex-wrap: wrap; }
+  #joinCard { display: block; }
+  html[data-quiz-tv="1"] #joinCard, html[data-quiz-tv="1"] .how { display: none !important; }
+  .seg { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+  #segVoice, #segImages { grid-template-columns: repeat(2, minmax(0,1fr)); }
+
+  /* Tablette et plus : réglages en 2x2 dans la carte hôte (4 côte à côte
+     seulement sur TV pleine largeur, sinon les boutons seraient trop étroits) */
+  @media (min-width: 700px) {
+    #screen-home .card:first-child {
+      display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+      grid-template-rows: repeat(11, auto);
+      column-gap: 14px; row-gap: 6px; align-content: start;
+    }
+    #hostTitle { grid-column: 1 / -1; grid-row: 1; }
+    #screen-home .card:first-child .sub { grid-column: 1 / -1; grid-row: 2; margin-bottom: 4px; }
+    #screen-home .opt-duration { grid-column: 1; grid-row: 3; }
+    #screen-home .opt-time { grid-column: 2; grid-row: 3; }
+    #segQuestions { grid-column: 1; grid-row: 4; }
+    #segTemps { grid-column: 2; grid-row: 4; }
+    #screen-home .opt-voice { grid-column: 1; grid-row: 5; }
+    #screen-home .opt-images { grid-column: 2; grid-row: 5; }
+    #segVoice { grid-column: 1; grid-row: 6; }
+    #segImages { grid-column: 2; grid-row: 6; }
+    #voiceNote { grid-column: 1; grid-row: 7; }
+    #screen-home .voice-note:not(#voiceNote) { grid-column: 2; grid-row: 7; }
+    #screen-home .opt-cats { grid-column: 1 / -1; grid-row: 8; }
+    #catGrid { grid-column: 1 / -1; grid-row: 9; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+    #bankNote { grid-column: 1 / -1; grid-row: 10; }
+    #createBtn { grid-column: 1 / -1; grid-row: 11; width: min(520px, 100%); justify-self: center; }
+    #screen-home .opt-label { margin: 8px 0 0; align-self: end; }
+  }
+  /* Tablette portrait : hôte pleine largeur, rejoindre en dessous */
+  @media (min-width: 700px) and (max-width: 1023px) and (orientation: portrait) {
+    .home-grid { grid-template-columns: minmax(0,1fr); }
+    #catGrid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  }
+  /* Smartphone portrait */
+  @media (max-width: 699px) {
+    .wrap { padding-left: 12px; padding-right: 12px; }
+    .home-grid, .lobby-grid, .reveal-grid { grid-template-columns: minmax(0,1fr); }
+    .card { padding: 16px; border-radius: 20px; }
+    .cat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .seg button { font-size: 14.5px; padding: 8px 5px; }
+    .brand .name { font-size: 26px; }
+    .mute-btn { padding: 8px 13px; font-size: 14.5px; }
+  }
+  @media (min-width: 481px) and (max-width: 699px) {
+    .cat-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  }
+  /* Smartphone paysage : compact, tout lisible, défilement seulement si besoin */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .wrap { padding-top: 6px; }
+    .topbar { margin-bottom: 6px; }
+    .brand .logo { width: 36px; height: 36px; font-size: 22px; border-radius: 11px; }
+    .brand .name { font-size: 24px; }
+    .brand .tag, .how, footer, .bank-note, .voice-note,
+    #screen-home .card .sub { display: none; }
+    .mute-btn { min-height: 38px; padding: 5px 13px; font-size: 14px; }
+    .home-grid { grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); gap: 12px; }
+    .card { padding: 12px 14px; border-radius: 18px; }
+    .card h2 { font-size: 20px; }
+    #screen-home .opt-label, label.field { margin: 6px 0 3px; font-size: 11.5px; }
+    .seg button { min-height: 42px; font-size: 13.5px; padding: 5px 4px; }
+    .seg button small { font-size: 10.5px; }
+    #catGrid { grid-template-columns: repeat(6, minmax(0,1fr)); gap: 5px; }
+    .cat-grid label { min-height: 32px; padding: 4px 6px; font-size: 11.5px; gap: 4px; }
+    .cat-grid input { width: 16px; height: 16px; }
+    .cat-count { display: none; }
+    input[type="text"] { min-height: 44px; font-size: 17px; }
+    input.code-input { font-size: 21px; }
+    .big-btn { min-height: 50px; font-size: 20px; margin-top: 10px; }
+    #screen-game .answers { grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: minmax(0,1fr) minmax(0,1fr); }
+    #screen-game .question-card.has-visual { grid-template-columns: 92px minmax(0,1fr); }
+    #screen-game .question-visual { height: 72px; }
+    body.fit-screen .lobby-grid { grid-template-columns: minmax(0,420px) minmax(0,1fr); grid-template-rows: none; }
+    body.fit-screen .qr-img { width: min(230px, 40dvh); }
+    body.fit-screen .join-link { display: none; }
+  }
+  @media (orientation: landscape) and (max-height: 540px) and (max-width: 699px) {
+    .home-grid { grid-template-columns: minmax(0,1fr); }
+    #catGrid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  }
+  /* Partie : réponses et avancée adaptées à l'orientation */
+  @media (orientation: landscape) and (min-width: 700px) {
+    #screen-game .answers { grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: minmax(0,1fr) minmax(0,1fr); }
+    #screen-game .progress-list { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  }
+  @media (orientation: portrait) and (max-width: 900px) {
+    #screen-game .answers { grid-template-columns: minmax(0,1fr); grid-template-rows: repeat(4, minmax(0,1fr)); }
+    #screen-game .progress-list { grid-template-columns: minmax(0,1fr); }
+  }
+  /* TV : un seul écran, rangées explicites qui ne se chevauchent jamais */
+  html[data-quiz-tv="1"] #screen-home .home-grid { height: 100%; grid-template-columns: minmax(0,1fr); }
+  html[data-quiz-tv="1"] #screen-home .card:first-child {
+    height: 100%; min-height: 0; overflow: hidden;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    grid-template-rows: auto 0 auto auto 0 auto minmax(0,1fr) 0 auto;
+    row-gap: clamp(3px, .8dvh, 8px); padding: clamp(10px, 2dvh, 18px);
+  }
+  html[data-quiz-tv="1"] #screen-home .opt-duration { grid-column: 1; grid-row: 3; }
+  html[data-quiz-tv="1"] #screen-home .opt-time { grid-column: 2; grid-row: 3; }
+  html[data-quiz-tv="1"] #screen-home .opt-voice { grid-column: 3; grid-row: 3; }
+  html[data-quiz-tv="1"] #screen-home .opt-images { grid-column: 4; grid-row: 3; }
+  html[data-quiz-tv="1"] #segQuestions { grid-column: 1; grid-row: 4; }
+  html[data-quiz-tv="1"] #segTemps { grid-column: 2; grid-row: 4; }
+  html[data-quiz-tv="1"] #segVoice { grid-column: 3; grid-row: 4; }
+  html[data-quiz-tv="1"] #segImages { grid-column: 4; grid-row: 4; }
+  html[data-quiz-tv="1"] #screen-home .opt-cats { grid-column: 1 / -1; grid-row: 6; }
+  html[data-quiz-tv="1"] #catGrid { grid-row: 7; }
+  html[data-quiz-tv="1"] #createBtn { grid-column: 2 / 4; grid-row: 9; width: 100%; }
+  html[data-quiz-tv="1"] #screen-home .card:first-child .sub,
+  html[data-quiz-tv="1"] .voice-note, html[data-quiz-tv="1"] .bank-note { display: none; }
+  html[data-quiz-tv="1"] #hostTitle { font-size: clamp(23px, 4dvh, 34px); margin: 0; }
+  html[data-quiz-tv="1"] #screen-home .opt-label { margin: 0; font-size: clamp(11px, 2dvh, 14px); }
+  html[data-quiz-tv="1"] #screen-home .seg button {
+    min-height: clamp(44px, 9dvh, 66px); font-size: clamp(14px, 2.6dvh, 20px); padding: 5px 4px;
+  }
+  html[data-quiz-tv="1"] #catGrid {
+    grid-template-columns: repeat(9, minmax(0,1fr));
+    grid-auto-rows: minmax(0,1fr); min-height: 0; gap: 6px;
+  }
+  html[data-quiz-tv="1"] #catGrid label {
+    min-height: 0; height: 100%; font-size: clamp(12px, 2.3dvh, 17px); padding: 4px 7px;
+  }
+  html[data-quiz-tv="1"] #createBtn { min-height: clamp(50px, 8.5dvh, 68px); margin: 0; }
 </style>
 </head>
 <body>
@@ -639,7 +787,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v10</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v11</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -739,12 +887,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v10 · thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v11 · thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v10 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v11 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
