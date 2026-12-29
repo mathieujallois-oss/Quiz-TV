@@ -779,6 +779,83 @@
     min-height: 0; height: 100%; font-size: clamp(12px, 2.3dvh, 17px); padding: 4px 7px;
   }
   html[data-quiz-tv="1"] #createBtn { min-height: clamp(50px, 8.5dvh, 68px); margin: 0; }
+
+  /* ===== v12 : libellés entiers partout =====
+     Capture v11 : en paysage, catégories en 9 colonnes -> noms coupés,
+     cases qui débordent, bouton Créer par-dessus la dernière rangée, et
+     Rapide/Classique/Longue cassés en morceaux.
+     - TV paysage (?tv=1) : toujours un seul écran sans défilement, mais
+       catégories en 6 colonnes x 3 rangées, noms entiers sur une ligne.
+     - Smartphone (portrait surtout) : accueil défilable normalement,
+       une colonne, grosses cibles tactiles, rien n'est borné en hauteur.
+     - Smartphone paysage sans tv=1 : défilable aussi, jamais écrasé. */
+  .seg button { white-space: nowrap; overflow: visible; overflow-wrap: normal; }
+  .seg button small { white-space: nowrap; overflow-wrap: normal; }
+  .cat-grid label { flex-wrap: nowrap; }
+  .cat-name { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* --- Smartphone portrait : on scrolle, tout est lisible --- */
+  @media (orientation: portrait) and (max-width: 699px) {
+    html:not([data-quiz-tv="1"]), html:not([data-quiz-tv="1"]) body { height: auto; overflow-x: hidden; overflow-y: auto; }
+    body:not(.fit-screen) .wrap { height: auto; display: block; }
+    #screen-home .home-grid { height: auto; grid-template-columns: minmax(0,1fr); gap: 14px; }
+    #screen-home .card:first-child { display: block; height: auto; overflow: visible; }
+    #screen-home .card .sub, .voice-note, .bank-note { display: block; }
+    #screen-home .opt-label { margin: 16px 0 7px; font-size: 13px; }
+    .seg { gap: 7px; }
+    .seg button { min-height: 58px; font-size: 15.5px; padding: 8px 4px; }
+    .seg button small { font-size: 11.5px; margin-top: 2px; }
+    #catGrid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+    .cat-grid label { min-height: 50px; padding: 8px 10px; font-size: 14.5px; gap: 8px; }
+    .cat-grid input { width: 21px; height: 21px; }
+    .cat-count { display: inline; }
+    #createBtn { width: 100%; min-height: 62px; margin-top: 16px; }
+    #joinCard { display: block; }
+    .how { display: grid; grid-template-columns: minmax(0,1fr); }
+    footer { display: block; }
+  }
+  /* --- Smartphone paysage (sans tv=1) : défilable, jamais écrasé --- */
+  @media (orientation: landscape) and (max-height: 540px) {
+    html:not([data-quiz-tv="1"]), html:not([data-quiz-tv="1"]) body { height: auto; overflow-x: hidden; overflow-y: auto; }
+    body:not(.fit-screen) .wrap { height: auto; display: block; }
+    #screen-home .home-grid { height: auto; }
+    #screen-home .card:first-child { height: auto; overflow: visible; }
+    #catGrid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .cat-grid label { min-height: 42px; font-size: 13px; }
+    .seg button { font-size: 14px; }
+  }
+
+  /* --- TV paysage : un seul écran, catégories 6 x 3 lisibles --- */
+  html[data-quiz-tv="1"] #catGrid {
+    grid-template-columns: repeat(6, minmax(0,1fr));
+    grid-template-rows: repeat(3, minmax(0,1fr)); gap: clamp(4px,1dvh,8px);
+  }
+  html[data-quiz-tv="1"] #catGrid label {
+    min-height: 0; height: 100%; align-items: center;
+    padding: 4px 10px 4px 14px; font-size: clamp(13px,2.4dvh,19px);
+  }
+  html[data-quiz-tv="1"] #catGrid input { width: clamp(16px,2.6dvh,22px); height: clamp(16px,2.6dvh,22px); }
+  html[data-quiz-tv="1"] .cat-count { font-size: clamp(11px,2dvh,15px); }
+  html[data-quiz-tv="1"] #screen-home .seg button { font-size: clamp(14px,2.6dvh,21px); }
+  html[data-quiz-tv="1"] #screen-home .seg button small { font-size: clamp(10.5px,1.9dvh,14px); }
+  /* Petite hauteur (aperçu tv=1 sur téléphone paysage) : tout tient quand même */
+  @media (max-height: 560px) {
+    html[data-quiz-tv="1"] .wrap { padding: 6px 12px; }
+    html[data-quiz-tv="1"] .topbar { margin-bottom: 4px; }
+    html[data-quiz-tv="1"] .brand .logo { width: 30px; height: 30px; font-size: 18px; border-radius: 9px; }
+    html[data-quiz-tv="1"] .brand .name { font-size: 21px; }
+    html[data-quiz-tv="1"] .mute-btn { min-height: 32px; font-size: 13px; padding: 4px 12px; }
+    html[data-quiz-tv="1"] #screen-home .card:first-child { padding: 8px 12px; row-gap: 3px; }
+    html[data-quiz-tv="1"] #hostTitle { font-size: 20px; }
+    html[data-quiz-tv="1"] #screen-home .opt-label { font-size: 11px; }
+    html[data-quiz-tv="1"] #screen-home .opt-cats .mini-btn { min-height: 26px; font-size: 12px; padding: 2px 10px; }
+    html[data-quiz-tv="1"] #screen-home .seg button { min-height: 44px; font-size: 14px; padding: 4px 3px; }
+    html[data-quiz-tv="1"] #screen-home .seg button small { font-size: 10.5px; }
+    html[data-quiz-tv="1"] #catGrid label { font-size: 13px; padding: 3px 8px 3px 12px; }
+    html[data-quiz-tv="1"] #catGrid input { width: 16px; height: 16px; }
+    html[data-quiz-tv="1"] .cat-count { display: none; }
+    html[data-quiz-tv="1"] #createBtn { min-height: 46px; font-size: 20px; }
+  }
 </style>
 </head>
 <body>
@@ -787,7 +864,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v11</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v12</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -810,9 +887,9 @@
         <p class="sub">Ouvre cette page sur l'écran à caster, crée la partie, et jusqu'à 8 joueurs rejoignent en scannant le QR code.</p>
         <div class="opt-label opt-duration">Durée de la partie</div>
         <div class="seg" id="segQuestions" role="group" aria-label="Durée de la partie">
-          <button type="button" data-value="5" aria-pressed="false">Rapide<small>5 questions · ~5 min</small></button>
+          <button type="button" data-value="5" aria-pressed="false">Rapide<small>5 questions</small></button>
           <button type="button" data-value="10" aria-pressed="true">Classique<small>10 questions</small></button>
-          <button type="button" data-value="20" aria-pressed="false">Longue<small>20 questions · soirée</small></button>
+          <button type="button" data-value="20" aria-pressed="false">Longue<small>20 questions</small></button>
         </div>
         <div class="opt-label opt-time">Temps par question</div>
         <div class="seg" id="segTemps" role="group" aria-label="Temps par question">
@@ -822,14 +899,14 @@
         </div>
         <div class="opt-label opt-voice">Voix Google</div>
         <div class="seg" id="segVoice" role="group" aria-label="Voix Google pour poser la question">
-          <button type="button" data-value="1" aria-pressed="false">Oui<small>pose la question à voix haute</small></button>
-          <button type="button" data-value="0" aria-pressed="true">Non<small>lecture à l'écran seulement</small></button>
+          <button type="button" data-value="1" aria-pressed="false">Oui<small>à voix haute</small></button>
+          <button type="button" data-value="0" aria-pressed="true">Non<small>à l'écran</small></button>
         </div>
         <div class="voice-note" id="voiceNote">La voix Google française du navigateur sera utilisée si elle est disponible.</div>
         <div class="opt-label opt-images">Images des questions</div>
         <div class="seg" id="segImages" role="group" aria-label="Images illustrant les questions">
-          <button type="button" data-value="1" aria-pressed="true">Oui<small>illustration intégrée, sans spoiler</small></button>
-          <button type="button" data-value="0" aria-pressed="false">Non<small>question en texte seul</small></button>
+          <button type="button" data-value="1" aria-pressed="true">Oui<small>illustration</small></button>
+          <button type="button" data-value="0" aria-pressed="false">Non<small>texte seul</small></button>
         </div>
         <div class="voice-note">Illustrations générées dans la page : aucun lien externe, donc pas d'image cassée ni de ralentissement.</div>
         <div class="opt-label opt-cats">Catégories
@@ -887,12 +964,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v11 · thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v12 · thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v11 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v12 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux

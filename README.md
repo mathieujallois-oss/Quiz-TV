@@ -41,3 +41,7 @@ Avec `?tv=1` (ajouté automatiquement par l’application Android TV v1.2), l’
 ## v11 : responsive smartphone / tablette / TV, aucun chevauchement
 
 Mise en page adaptée à l'appareil et à l'orientation, détectés automatiquement (et redétectés à la rotation) : smartphone portrait en une colonne, smartphone paysage compact avec réglages côte à côte, tablette avec réglages en 2x2 et catégories larges, TV (`?tv=1` ou navigateur Android TV) en un seul écran paysage avec les 4 réglages côte à côte et catégories en 9 colonnes. Correction du bug v10 vu en capture : la carte « Rejoindre » n'était pas masquée en mode TV et écrasait l'accueil, d'où les textes qui se chevauchaient ; elle est maintenant masquée pour de bon sur la télé et visible sur smartphone/tablette. Pendant la partie, réponses en 2 colonnes en paysage et empilées en portrait, toujours sans défilement.
+
+## v12 : libellés entiers, smartphone défilable, TV un écran
+
+Correction de la capture v11 en paysage (catégories coupées, Rapide/Classique/Longue cassés, bouton Créer par-dessus la dernière rangée) : libellés de réglages raccourcis et jamais cassés, catégories TV en 6 colonnes x 3 rangées avec noms entiers sur une ligne. Sur smartphone, surtout en portrait, l'accueil se défile normalement en une colonne avec de grosses cibles tactiles ; seul le mode TV paysage (`?tv=1`) reste borné à un seul écran sans défilement, y compris en aperçu basse hauteur.
