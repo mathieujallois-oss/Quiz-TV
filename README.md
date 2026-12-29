@@ -67,3 +67,18 @@ Voix : dans l'APK Android TV v1.3, la page utilise le pont natif
 WebView n'a pas la synthèse vocale de Chrome. Dans un navigateur, la
 synthèse du navigateur reste utilisée. Pause coupe la voix, reprise relit
 la question, révélation coupe la voix, musique baissée pendant la lecture.
+
+
+## v15 : marges sûres TV, anti-overscan
+
+Correction des photos v14 sur vraie TV (cartes et boutons trop près des
+bords, ombres et coins risquant d'être rognés par le surbalayage de la
+télé / WebView Android TV) : en mode TV, toute l'interface est rentrée
+dans une zone sûre d'environ 4,5 % sur les côtés et 4 % en haut/bas, sur
+tous les écrans (accueil, salon, question, avancée, podium). Le fond
+dégradé continue de remplir l'écran. Ombres des cartes et boutons
+adoucies, anneau de bonne réponse rentré sans zoom qui déborde, cadre de
+focus télécommande entièrement dans la zone sûre. Smartphone et tablette
+inchangés. L'application Android TV charge le jeu depuis GitHub Pages :
+elle profitera de la v15 automatiquement après le push, sans réinstaller
+l'APK.
