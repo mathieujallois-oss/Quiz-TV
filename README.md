@@ -16,3 +16,10 @@ Connexion renforcée : l'écran hôte écoute en direct (PeerJS/WebRTC, avec nou
 ## GitHub Pages
 Settings > Pages > Build and deployment > Deploy from a branch > main / (root) > Save.
 L'adresse sera : https://mathieujallois-oss.github.io/Quiz-TV/
+
+## v6 : chrono complet, automatique, pause, bonus/malus, banque agrandie
+Chaque question va jusqu'à la fin du timing, même si tous les joueurs ont déjà répondu. Après la bonne réponse et l'avancée des joueurs, la question suivante arrive automatiquement au bout de 6 secondes (le bouton reste disponible pour enchaîner plus vite). L'hôte dispose d'un bouton **⏸️ Pause / ▶️ Reprendre** pendant la question comme entre les questions : le chrono et l'enchaînement automatique sont gelés, les réponses sont bloquées pendant la pause.
+
+Questions spéciales aléatoires (jamais la première) : **⭐ BONUS** = points doublés et avance de 2 cases si la réponse est bonne ; **💥 MALUS** = −400 points et recul d'une case si la réponse est mauvaise, −150 points sans réponse (score jamais négatif). Répartition : 1 bonus + 1 malus en partie rapide, 2 + 2 en classique, 4 + 4 en longue.
+
+Banque très agrandie : **2 901 questions** différentes (contre 902), dont une nouvelle catégorie **🚌 La folle du bus** (40 questions absurdes et drôles), des questions K-pop supplémentaires (bias, BIGBANG « Bang Bang Bang » / « Fantastic Baby », LNGSHOT débuté en 2026), beaucoup de jeux vidéo rétro gaming et modernes (178 questions), et des générateurs pour toutes les catégories (personnages, réalisateurs, capitales, dates, éléments chimiques, calcul, conversions…).

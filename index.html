@@ -158,6 +158,12 @@
   }
   .chip .cat-dot { width: 15px; height: 15px; }
   .chip.answered { margin-left: auto; }
+  .chip.special-bonus { background: linear-gradient(135deg,#facc15,#f97316); color:#431407; border-color:#fff7ed; box-shadow:0 0 18px rgba(250,204,21,.75); }
+  .chip.special-malus { background: linear-gradient(135deg,#7c3aed,#db2777); color:#fff; border-color:#fbcfe8; box-shadow:0 0 18px rgba(219,39,119,.65); }
+  .pause-btn { border:2px solid rgba(255,255,255,.45); background:rgba(255,255,255,.16); color:#fff; border-radius:999px; padding:6px 16px; font-weight:900; font-size:15px; cursor:pointer; white-space:nowrap; }
+  .pause-btn:hover { background:rgba(255,255,255,.28); }
+  .paused-banner { text-align:center; font-family:"Baloo 2",sans-serif; font-weight:800; font-size:clamp(19px,3dvh,28px); color:#fff; background:rgba(124,58,237,.88); border:2px solid rgba(255,255,255,.5); border-radius:16px; padding:7px 14px; }
+  .rank-gain.negative, .progress-gain.negative { color:#dc2626; }
   .timer-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
   .timer-track { flex: 1; height: 22px; border-radius: 999px; background: rgba(255,255,255,.18); overflow: hidden; border: 1.5px solid rgba(255,255,255,.25); }
   .timer-fill { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #a3e635); transition: width .12s linear; }
@@ -622,7 +628,7 @@
         <input id="joinName" type="text" maxlength="20" autocomplete="nickname" placeholder="Ex. : Léa">
         <button class="big-btn blue" id="joinBtn" type="button">Rejoindre</button>
         <div class="how" style="grid-template-columns:1fr; margin-top:18px">
-          <div style="background:#eef2ff;border-color:#e0e7ff;color:#3730a3"><b style="color:#6d28d9">Le principe :</b> les questions défilent sur la télé, chacun répond au tactile sur son téléphone. Chaque joueur répond sur son téléphone. Bonne réponse = de 100 à 1 000 points selon ta rapidité, ton pion avance et tu gagnes le quartier de camembert de la catégorie !</div>
+          <div style="background:#eef2ff;border-color:#e0e7ff;color:#3730a3"><b style="color:#6d28d9">Le principe :</b> les questions défilent sur la télé, chacun répond au tactile sur son téléphone. Chaque joueur répond sur son téléphone. Bonne réponse = de 100 à 1 000 points selon ta rapidité. La question va toujours jusqu'au bout du chrono, puis la suivante arrive automatiquement. Attention aux questions ⭐ BONUS (points doublés) et 💥 MALUS (points perdus si tu te trompes) !</div>
         </div>
       </section>
     </div>
@@ -630,7 +636,7 @@
     <div class="how">
       <div><b>1.</b> Un appareil lance la partie et l'affiche sur la télé (cast, HDMI ou navigateur de la TV).</div>
       <div><b>2.</b> Chaque joueur scanne le QR code avec son téléphone et choisit un prénom (8 max).</div>
-      <div><b>3.</b> Entre chaque question, on voit seulement la bonne réponse et l'avancée de chaque joueur : temps de réponse, points gagnés et score total.</div>
+      <div><b>3.</b> Chaque question va jusqu'au bout du chrono, même si tout le monde a répondu, puis la suivante arrive automatiquement. Entre les questions : bonne réponse et avancée de chaque joueur. L'hôte peut mettre en pause à tout moment.</div>
     </div>
   </main>
 
@@ -660,12 +666,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v5 · tout sur un seul écran, aucun défilement en partie : bonne réponse, avancée de chaque joueur et bouton Question suivante toujours visibles. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v6 · chrono complet, enchaînement automatique, bouton pause, questions bonus/malus et banque de questions très agrandie. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v5 — aucun serveur de jeu à installer. Partie en plein écran sans défilement.
+   Quiz TV v6 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -691,7 +697,7 @@ var FAMILIES = [
   { name: "Sport & Jeux", color: "#f97316", cats: ["Sport", "Jeux vidéo"] },
   { name: "Monde", color: "#0ea5e9", cats: ["Géographie", "Histoire"] },
   { name: "Nature & Sciences", color: "#22c55e", cats: ["Sciences", "Animaux", "Nature"] },
-  { name: "Culture & Goûts", color: "#eab308", cats: ["Culture générale", "Cuisine", "Littérature"] }
+  { name: "Culture & Goûts", color: "#eab308", cats: ["Culture générale", "Cuisine", "Littérature", "La folle du bus"] }
 ];
 var CATEGORIES = [];
 var CAT_FAMILY = {};
@@ -701,6 +707,48 @@ FAMILIES.forEach(function (fam, fi) {
 
 /* ---------------- Banque rédigée : [question, bonne réponse, 3 distracteurs] ---------------- */
 var BANK = {
+"La folle du bus": [
+["🚌 Si un bus pouvait parler, que dirait-il en arrivant à l'arrêt ?", "« Tout le monde descend, même les chaussettes ! »", "« Je suis un avion »", "« Silence, je dors »", "« On va à la lune »"],
+["🚌 Pourquoi la folle du bus met-elle un casque de chantier ?", "Au cas où les idées lui tombent dessus", "Pour conduire le bus", "Pour écouter la radio", "Parce qu'il pleut des spaghettis"],
+["🚌 Que fait un poisson dans un bus ?", "Il demande un ticket « eau » simple", "Il conduit", "Il chante l'opéra", "Il répare le moteur"],
+["🚌 Si les sièges du bus avaient des jambes, où iraient-ils ?", "Prendre un café en terrasse", "À l'école", "Sur la lune", "Dans la piscine"],
+["🚌 Pourquoi le chauffeur de bus rit-il tout seul ?", "Parce que le klaxon lui a raconté une blague", "Parce qu'il a perdu ses clés", "Parce que le bus est en retard", "Parce qu'il pleut"],
+["🚌 Que met-on dans un bus pour le faire danser ?", "Un peu de musique et beaucoup d'imagination", "Des patins à roulettes", "Un éléphant", "De la soupe"],
+["🚌 Si tu croises un pingouin à l'arrêt de bus, tu lui dis quoi ?", "« Tu attends le bus pour le pôle Sud ? »", "« Bonjour monsieur le maire »", "« Tu as ton ticket ? »", "« Il fait chaud, non ? »"],
+["🚌 Pourquoi les bananes ne prennent-elles jamais le bus ?", "Parce qu'elles ont peur de glisser", "Parce qu'elles sont jaunes", "Parce qu'elles dorment", "Parce qu'elles n'ont pas de ticket"],
+["🚌 Que se passe-t-il quand la folle du bus appuie sur le bouton d'arrêt ?", "Tout le monde fait « ding ! » en chœur", "Le bus s'envole", "Il pleut des confettis", "Le chauffeur chante"],
+["🚌 Si le bus était un animal, ce serait lequel ?", "Une tortue géante très ponctuelle", "Un kangourou pressé", "Un chat qui dort", "Un poisson rouge"],
+["🚌 Pourquoi la valise veut-elle toujours la place près de la fenêtre ?", "Pour regarder le paysage défiler", "Pour conduire", "Pour dormir debout", "Pour compter les arrêts"],
+["🚌 Que dit un ticket de bus à un autre ticket ?", "« On se retrouve au prochain arrêt ! »", "« Je suis un billet de cinéma »", "« Chut, je suis composté »", "« Tu es très froissé aujourd'hui »"],
+["🚌 Si on mettait des ailes au bus, il irait où en premier ?", "Chercher les voyageurs en retard", "Sur Mars", "Dans la baignoire", "Au supermarché"],
+["🚌 Pourquoi le parapluie prend-il le bus quand il pleut ?", "Pour rester au sec, pardi !", "Pour faire du sport", "Pour voir du monde", "Parce qu'il a perdu ses chaussures"],
+["🚌 Que fait la folle du bus quand elle oublie son arrêt ?", "Elle fait semblant que c'était prévu et découvre un nouveau quartier", "Elle crie très fort", "Elle s'endort", "Elle appelle un hélicoptère"],
+["🚌 Si les feux rouges clignotaient en rythme, les bus feraient quoi ?", "Une chorégraphie à chaque carrefour", "La sieste", "Des crêpes", "Un concours de klaxon"],
+["🚌 Pourquoi le croissant ne prend-il le bus que le matin ?", "Parce qu'après, il est tout ramolli", "Parce qu'il travaille la nuit", "Parce qu'il a peur du noir", "Parce que le bus est plein de pains au chocolat"],
+["🚌 Que dit le rétroviseur au chauffeur ?", "« Je te surveille le dos, chef ! »", "« Tu es très beau aujourd'hui »", "« On est perdus »", "« J'ai vu un dragon »"],
+["🚌 Si un escargot monte dans le bus, combien de temps met-il à s'asseoir ?", "Tout le trajet, mais il arrive quand même à l'heure", "Deux secondes", "Il ne s'assoit jamais", "Le temps d'un clin d'œil"],
+["🚌 Pourquoi la folle du bus parle-t-elle aux affiches ?", "Parce qu'elles ont toujours l'air de l'écouter", "Parce qu'elles répondent", "Pour leur raconter sa journée", "Toutes ces réponses à la fois"],
+["🚌 Que se passe-t-il si on sonne l'arrêt dix fois de suite ?", "Le bus fait semblant de ne pas entendre", "Il s'arrête dix fois", "Le chauffeur applaudit", "Les sièges se lèvent"],
+["🚌 Si le bus traversait un arc-en-ciel, de quelle couleur ressortirait-il ?", "Toutes les couleurs à la fois", "Gris souris", "Transparent", "Noir et blanc"],
+["🚌 Pourquoi les chaussettes voyagent-elles toujours par deux dans le bus ?", "Parce qu'une seule se sentirait perdue", "Pour payer moins cher", "Parce qu'elles sont timides", "Pour tenir chaud aux pieds du chauffeur"],
+["🚌 Que fait un nuage quand il rate son bus ?", "Il pleut un petit coup, puis il attend le suivant", "Il appelle un taxi volant", "Il devient un brouillard", "Il s'en va en courant"],
+["🚌 Si la folle du bus devenait chauffeur un jour, son premier arrêt serait où ?", "Devant la boulangerie, évidemment", "Sur la lune", "Au fond de la mer", "Dans un champ de tournesols"],
+["🚌 Pourquoi le sandwich regarde-t-il toujours par la fenêtre du bus ?", "Pour vérifier qu'on ne va pas au parc à pique-nique sans lui", "Pour compter les voitures", "Parce qu'il a le mal des transports", "Pour saluer les pigeons"],
+["🚌 Que dit une roue de bus à l'autre roue ?", "« On tourne en rond ensemble, c'est notre métier ! »", "« Tu as pris du poids »", "« Arrête de me suivre »", "« On fait la course ? »"],
+["🚌 Si on mettait un toboggan à la sortie du bus, que se passerait-il ?", "Tout le monde voudrait descendre deux fois", "Le bus irait plus vite", "Le chauffeur glisserait aussi", "Les tickets deviendraient gratuits"],
+["🚌 Pourquoi la girafe ne prend-elle jamais le bus ?", "Parce qu'elle dépasse toujours par le toit", "Parce qu'elle préfère marcher", "Parce qu'elle a peur des arrêts", "Parce qu'elle ne rentre pas dans les sièges"],
+["🚌 Que fait la folle du bus avec un ticket périmé ?", "Elle en fait un avion en papier souvenir", "Elle le mange", "Elle le cache sous le siège", "Elle le donne au pigeon"],
+["🚌 Si les arrêts de bus avaient des prénoms rigolos, lequel serait le meilleur ?", "« Arrêt-toi-là »", "« Paris »", "« Gare »", "« Centre-ville »"],
+["🚌 Pourquoi le bus s'arrête-t-il toujours devant la boulangerie ?", "Parce que même les bus aiment l'odeur du pain chaud", "Parce que le chauffeur a faim", "Par hasard", "Pour acheter des croissants aux voyageurs"],
+["🚌 Que se passe-t-il quand deux bus se croisent ?", "Ils se font un petit salut de phares", "Ils font la course", "Ils échangent leurs voyageurs", "Ils klaxonnent en morse"],
+["🚌 Si tu devais inventer un arrêt de bus, tu l'appellerais comment ?", "« Ici, tout le monde sourit »", "« Nulle part »", "« Arrêt secret »", "« Le bout du monde »"],
+["🚌 Pourquoi la folle du bus rit-elle quand le bus freine ?", "Parce que tout le monde penche en même temps, comme une chorégraphie", "Parce qu'elle a peur", "Parce que le chauffeur chante", "Parce que les sièges grincent"],
+["🚌 Que dit le plan du réseau à la folle du bus ?", "« Toutes les lignes mènent à une aventure »", "« Tu es perdue »", "« Replie-moi correctement »", "« Je suis très compliqué »"],
+["🚌 Si un chat conduisait le bus, où irait-on ?", "Là où il y a des croquettes, évidemment", "À la piscine", "Chez le vétérinaire", "Sur le toit des maisons"],
+["🚌 Pourquoi les voyageurs regardent-ils leur téléphone dans le bus ?", "Pour faire semblant de ne pas écouter les conversations des autres", "Pour conduire à distance", "Pour compter les arrêts", "Parce que le bus est ennuyeux"],
+["🚌 Que fait la folle du bus le dimanche ?", "Elle prend le bus juste pour le plaisir du voyage", "Elle dort toute la journée", "Elle répare les arrêts", "Elle compte les bus depuis sa fenêtre"],
+["🚌 Si le bus avait une chanson préférée, ce serait laquelle ?", "« En route vers l'aventure »", "Une berceuse", "Le silence", "Le bruit du moteur en boucle"]
+],
 "Film": [
 ["Dans « Le Roi lion », comment s'appelle le lionceau héros ?", "Simba", "Mufasa", "Scar", "Timon"],
 ["Dans Harry Potter, comment s'appelle l'école des sorciers ?", "Poudlard", "Beauxbâtons", "Durmstrang", "Ilvermorny"],
@@ -805,7 +853,15 @@ var BANK = {
 ["Dans le film d'animation « KPop Demon Hunters », quel est le nom du groupe d'héroïnes ?", "HUNTR/X", "Saja Girls", "Demon Hunters", "Seoul Sisters"],
 ["Quelle chanson de « KPop Demon Hunters » est devenue un énorme tube ?", "Golden", "Soda Pop", "Takedown", "Free"],
 ["Quel groupe féminin chante « Love Dive » ?", "IVE", "aespa", "ITZY", "NMIXX"],
-["Comment dit-on « merci » en coréen ?", "Gamsahamnida", "Annyeong", "Saranghae", "Juseyo"]
+["Comment dit-on « merci » en coréen ?", "Gamsahamnida", "Annyeong", "Saranghae", "Juseyo"],
+["Dans le langage des fans de K-pop, qu'est-ce qu'un « bias » ?", "Ton membre préféré dans un groupe", "Le leader du groupe", "Le membre le plus jeune", "Le chanteur principal"],
+["Quel groupe chante « Bang Bang Bang » et « Fantastic Baby » ?", "BIGBANG", "BTS", "EXO", "Super Junior"],
+["Lequel de ces titres est une chanson de BIGBANG ?", "Fantastic Baby", "Dynamite", "How You Like That", "God's Menu"],
+["Lequel de ces groupes a fait ses débuts officiels en 2026 ?", "LNGSHOT", "BTS", "BLACKPINK", "TWICE"],
+["En quelle année LNGSHOT a-t-il fait ses débuts officiels ?", "2026", "2023", "2020", "2016"],
+["LNGSHOT est le premier groupe masculin de quel label, fondé par Jay Park ?", "MORE VISION", "HYBE", "SM Entertainment", "YG Entertainment"],
+["Combien de membres compte le groupe LNGSHOT ?", "4", "5", "7", "9"],
+["Comment s'appellent les fans de LNGSHOT ?", "SHOTTIES", "ARMY", "BLINK", "STAY"]
 ],
 "Sport": [
 ["Quelle est la distance d'un marathon, environ ?", "42 km", "26 km", "32 km", "52 km"],
@@ -939,7 +995,43 @@ var BANK = {
 ["Qui est l'héroïne de la série Tomb Raider ?", "Lara Croft", "Samus Aran", "Aloy", "Ellie"],
 ["Dans Splatoon, avec quoi les personnages recouvrent-ils le terrain ?", "De l'encre colorée", "De la peinture à l'huile", "De la neige", "Du sable"],
 ["Quel singe porte une cravate rouge dans les jeux Nintendo ?", "Donkey Kong", "Diddy Kong", "King K. Rool", "Cranky Kong"],
-["Comment s'appelle la console hybride de Nintendo sortie en 2017 ?", "La Switch", "La Wii U", "La 3DS", "La GameCube"]
+["Comment s'appelle la console hybride de Nintendo sortie en 2017 ?", "La Switch", "La Wii U", "La 3DS", "La GameCube"],
+["🕹️ Quel jeu d'arcade de 1972 oppose deux raquettes et une balle carrée ?", "Pong", "Breakout", "Asteroids", "Galaga"],
+["🕹️ Dans « Space Invaders », que doit-on détruire avant qu'ils n'atterrissent ?", "Des aliens en formation", "Des astéroïdes", "Des fantômes", "Des briques"],
+["🕹️ Qui a créé Tetris en 1984 ?", "Alexey Pajitnov", "Shigeru Miyamoto", "Hideo Kojima", "Markus Persson"],
+["🕹️ Sur quelle console portable Nintendo a-t-on découvert Tetris en 1989 ?", "La Game Boy", "La Game Gear", "La Lynx", "La WonderSwan"],
+["🕹️ Dans « Street Fighter II », quel combattant lance un Hadoken ?", "Ryu", "Scorpion", "Sub-Zero", "Liu Kang"],
+["🕹️ Quel jeu de combat célèbre a popularisé les « Fatalities » ?", "Mortal Kombat", "Tekken", "Soulcalibur", "Virtua Fighter"],
+["🕹️ Quel jeu de tir de 1993 a popularisé le FPS sur PC avec des démons sur Mars ?", "Doom", "Quake", "Wolfenstein 3D", "Duke Nukem 3D"],
+["🕹️ Sonic the Hedgehog est la mascotte de quelle console 16 bits ?", "La Mega Drive", "La Super Nintendo", "La PC Engine", "La Neo Geo"],
+["🕹️ Dans « Super Mario Bros. », qui Mario doit-il sauver ?", "La princesse Peach", "La princesse Zelda", "Pauline", "Rosalina"],
+["🕹️ Quel épisode de Zelda sur Nintendo 64 est considéré comme un chef-d'œuvre ?", "Ocarina of Time", "Majora's Mask", "The Wind Waker", "Twilight Princess"],
+["🕹️ Quels sont les deux premiers jeux Pokémon sortis au Japon en 1996 ?", "Rouge et Vert", "Bleu et Jaune", "Or et Argent", "Rubis et Saphir"],
+["🕹️ Dans « Final Fantasy VII », comment s'appelle le héros à l'épée énorme ?", "Cloud Strife", "Squall Leonhart", "Tidus", "Noctis"],
+["🕹️ Qui est le héros espion de « Metal Gear Solid » ?", "Solid Snake", "Sam Fisher", "James Bond", "Leon Kennedy"],
+["🕹️ Dans « Resident Evil », quelle ville est envahie par les zombies ?", "Raccoon City", "Silent Hill", "Liberty City", "Midgar"],
+["🕹️ Quel jeu de tir Nintendo 64 met en scène James Bond ?", "GoldenEye 007", "Perfect Dark", "Turok", "Doom 64"],
+["🕹️ Quel jeu de stratégie de Blizzard oppose Terrans, Zergs et Protoss ?", "StarCraft", "Warcraft", "Diablo", "Age of Empires"],
+["🕹️ Dans « Age of Empires », que construit-on principalement ?", "Une civilisation à travers les âges", "Une ville moderne", "Un parc d'attractions", "Une station spatiale"],
+["🎮 Quel jeu moderne de FromSoftware a remporté le titre de jeu de l'année 2022 ?", "Elden Ring", "Dark Souls III", "Bloodborne", "Sekiro"],
+["🎮 Quel jeu de rôle de 2023 est adapté de l'univers de Donjons & Dragons ?", "Baldur's Gate 3", "Divinity: Original Sin 2", "Pathfinder: Kingmaker", "Pillars of Eternity"],
+["🎮 Dans « Zelda : Tears of the Kingdom », que peut faire Link avec les objets ?", "Les assembler pour créer des véhicules et des armes", "Les vendre uniquement", "Les transformer en nourriture", "Les jeter dans un volcan"],
+["🎮 Quel jeu de course Nintendo est le plus vendu sur Switch ?", "Mario Kart 8 Deluxe", "F-Zero 99", "Nintendo Switch Sports", "ARMS"],
+["🎮 Dans « Rocket League », avec quoi marque-t-on des buts ?", "Des voitures qui frappent un ballon géant", "Des robots footballeurs", "Des chevaux", "Des fusées"],
+["🎮 Quel jeu de tir tactique de Riot Games oppose des agents aux pouvoirs spéciaux ?", "Valorant", "Counter-Strike 2", "Overwatch 2", "Rainbow Six Siege"],
+["🎮 Quel MOBA de Riot Games oppose deux équipes de cinq champions ?", "League of Legends", "Dota 2", "Heroes of the Storm", "Smite"],
+["🎮 Dans « Genshin Impact », dans quel monde voyage-t-on ?", "Teyvat", "Hyrule", "Azeroth", "Tamriel"],
+["🎮 Quelle plateforme permet aux joueurs de créer leurs propres jeux, très populaire chez les jeunes ?", "Roblox", "Steam", "Epic Games Store", "itch.io"],
+["🎮 Dans « Cyberpunk 2077 », comment s'appelle la ville futuriste ?", "Night City", "Los Santos", "Vice City", "Rapture"],
+["🎮 Qui incarne Arthur Morgan dans « Red Dead Redemption 2 » ?", "Un hors-la-loi du gang de Dutch", "Un shérif", "Un chasseur de primes", "Un fermier"],
+["🎮 Dans « God of War Ragnarök », qui accompagne Kratos ?", "Son fils Atreus", "Thor", "Odin", "Freya uniquement"],
+["🎮 Quel petit robot est la mascotte des consoles PlayStation récentes ?", "Astro Bot", "Clank", "Sackboy", "Knack"],
+["🎮 Quel jeu de 2024 permet de capturer des créatures appelées Pals ?", "Palworld", "Pokémon Écarlate", "Temtem", "Coromon"],
+["🎮 Dans « Helldivers 2 », que répand-on pour la Super-Terre ?", "La démocratie gérée", "Des fleurs", "Du fromage", "Des confettis"],
+["🎮 Quel jeu d'action de 2024 s'inspire du Roi Singe de la mythologie chinoise ?", "Black Myth: Wukong", "Sekiro", "Nioh", "Wo Long"],
+["🎮 Dans « Fortnite », que construit-on pour se protéger ?", "Des murs et des rampes", "Des châteaux de sable", "Des tunnels", "Des ponts en pierre uniquement"],
+["🎮 Quel jeu de survie en blocs est sorti officiellement en 2011 ?", "Minecraft", "Terraria", "Valheim", "Don't Starve"],
+["🎮 Dans « GTA V », combien de personnages principaux peut-on incarner ?", "3", "1", "2", "5"]
 ],
 "Littérature": [
 ["Qui a écrit « Le Petit Prince » ?", "Antoine de Saint-Exupéry", "Victor Hugo", "Jules Verne", "Alexandre Dumas"],
@@ -994,7 +1086,18 @@ var CAPITALS = [
 ["Vietnam","Hanoï"],["Indonésie","Jakarta"],["Philippines","Manille"],["Malaisie","Kuala Lumpur"],["Australie","Canberra"],
 ["Nouvelle-Zélande","Wellington"],["Canada","Ottawa"],["États-Unis","Washington"],["Mexique","Mexico"],["Brésil","Brasilia"],
 ["Argentine","Buenos Aires"],["Chili","Santiago"],["Pérou","Lima"],["Colombie","Bogota"],["Cuba","La Havane"],
-["Iran","Téhéran"],["Irak","Bagdad"],["Israël","Jérusalem"],["Arabie saoudite","Riyad"],["Pakistan","Islamabad"]
+["Iran","Téhéran"],["Irak","Bagdad"],["Israël","Jérusalem"],["Arabie saoudite","Riyad"],["Pakistan","Islamabad"],
+["Estonie","Tallinn"],["Lettonie","Riga"],["Lituanie","Vilnius"],["Slovénie","Ljubljana"],["Bosnie-Herzégovine","Sarajevo"],
+["Monténégro","Podgorica"],["Macédoine du Nord","Skopje"],["Albanie","Tirana"],["Moldavie","Chisinau"],["Biélorussie","Minsk"],
+["Géorgie","Tbilissi"],["Arménie","Erevan"],["Azerbaïdjan","Bakou"],["Kazakhstan","Astana"],["Ouzbékistan","Tachkent"],
+["Mongolie","Oulan-Bator"],["Népal","Katmandou"],["Bangladesh","Dacca"],["Myanmar","Naypyidaw"],["Cambodge","Phnom Penh"],
+["Laos","Vientiane"],["Singapour","Singapour"],["Brunei","Bandar Seri Begawan"],["Qatar","Doha"],["Émirats arabes unis","Abou Dabi"],
+["Oman","Mascate"],["Jordanie","Amman"],["Liban","Beyrouth"],["Syrie","Damas"],["Yémen","Sanaa"],
+["Koweït","Koweït"],["Bahreïn","Manama"],["Ghana","Accra"],["Nigeria","Abuja"],["Cameroun","Yaoundé"],
+["Angola","Luanda"],["Zambie","Lusaka"],["Zimbabwe","Harare"],["Mozambique","Maputo"],["Tanzanie","Dodoma"],
+["Ouganda","Kampala"],["Rwanda","Kigali"],["Équateur","Quito"],["Venezuela","Caracas"],["Uruguay","Montevideo"],
+["Paraguay","Asuncion"],["Panama","Panama"],["Costa Rica","San José"],["Guatemala","Guatemala"],["République dominicaine","Saint-Domingue"],
+["Jamaïque","Kingston"],["Haïti","Port-au-Prince"],["Fidji","Suva"],["Papouasie-Nouvelle-Guinée","Port Moresby"]
 ];
 /* Dates repères : variantes dans les deux sens */
 var EVENTS = [
@@ -1021,7 +1124,36 @@ var EVENTS = [
 ["la chute de l'Empire romain d'Occident", 476],
 ["la construction de la tour Eiffel pour l'Exposition universelle", 1889],
 ["le premier championnat du monde d'échecs officiel", 1886],
-["l'ouverture du canal de Suez", 1869]
+["l'ouverture du canal de Suez", 1869],
+["le couronnement de Charlemagne comme empereur", 800],
+["la bataille de Hastings", 1066],
+["le début de la guerre de Cent Ans", 1337],
+["la chute de Constantinople", 1453],
+["le retour du premier tour du monde de l'expédition de Magellan", 1522],
+["la fondation de l'Académie française", 1635],
+["le début du règne personnel de Louis XIV", 1661],
+["la prise de la Bastille", 1789],
+["la bataille de Waterloo", 1815],
+["la découverte de la pénicilline par Alexander Fleming", 1928],
+["le krach boursier de Wall Street", 1929],
+["le début de la Seconde Guerre mondiale", 1939],
+["le lancement du premier satellite artificiel, Spoutnik 1", 1957],
+["la construction du mur de Berlin", 1961],
+["la première greffe du cœur, par Christiaan Barnard", 1967],
+["la dissolution de l'URSS", 1991],
+["la mise en circulation des billets et pièces en euros", 2002],
+["la présentation du premier iPhone", 2007],
+["les Jeux olympiques d'été de Paris", 2024],
+["l'invention de l'imprimerie par Gutenberg (vers cette année)", 1450],
+["la signature du traité de Versailles", 1919],
+["la libération de Paris", 1944],
+["l'abolition de la peine de mort en France", 1981],
+["le lancement de la fusée Ariane 1", 1979],
+["la signature du traité de Maastricht créant l'Union européenne", 1992],
+["les attentats du 11 septembre aux États-Unis", 2001],
+["l'ouverture du tunnel sous la Manche", 1994],
+["la première victoire de la France en Coupe du monde de football", 1998],
+["la deuxième étoile de la France en Coupe du monde de football", 2018]
 ];
 
 function $(id) { return document.getElementById(id); }
@@ -1045,7 +1177,7 @@ function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 /* Construit une question {cat, q, choices[4] mélangés, ok} depuis [q, bonne, d1, d2, d3] */
 function makeQuestion(cat, item) {
   var choices = shuffle([item[1], item[2], item[3], item[4]]);
-  return { cat: cat, q: item[0], a: choices, ok: choices.indexOf(item[1]) };
+  return { cat: cat, q: item[0], a: choices, ok: choices.indexOf(item[1]), special: null };
 }
 function numericChoices(answer) {
   var set = [answer], guard = 0;
@@ -1061,9 +1193,10 @@ function numericChoices(answer) {
 function genCapitals() {
   var out = [];
   CAPITALS.forEach(function (pair, i) {
-    var others = shuffle(CAPITALS.filter(function (_, j) { return j !== i; })).slice(0, 3);
+    var others = shuffle(CAPITALS.filter(function (o, j) { return j !== i && o[1] !== pair[1]; }))
+      .filter(function (o, idx, arr) { return arr.findIndex(function (x) { return x[1] === o[1]; }) === idx; }).slice(0, 3);
     out.push(["Quelle est la capitale de ce pays : " + pair[0] + " ?", pair[1], others[0][1], others[1][1], others[2][1]]);
-    var others2 = shuffle(CAPITALS.filter(function (_, j) { return j !== i; })).slice(0, 3);
+    var others2 = shuffle(CAPITALS.filter(function (o, j) { return j !== i && o[1] !== pair[1]; })).slice(0, 3);
     out.push([pair[1] + " est la capitale de quel pays ?", pair[0], others2[0][0], others2[1][0], others2[2][0]]);
   });
   return out;
@@ -1071,7 +1204,7 @@ function genCapitals() {
 function genDates() {
   var out = [], years = EVENTS.map(function (e) { return e[1]; });
   EVENTS.forEach(function (ev) {
-    var wrong = shuffle(years.filter(function (y) { return y !== ev[1]; })).slice(0, 3);
+    var wrong = shuffle(years.filter(function (y, idx) { return y !== ev[1] && years.indexOf(y) === idx; })).slice(0, 3);
     out.push(["En quelle année a eu lieu : " + ev[0] + " ?", String(ev[1]), String(wrong[0]), String(wrong[1]), String(wrong[2])]);
     var others = shuffle(EVENTS.filter(function (e) { return e[1] !== ev[1]; })).slice(0, 3);
     out.push(["Que s'est-il passé en " + ev[1] + " ?", cap(ev[0]), cap(others[0][0]), cap(others[1][0]), cap(others[2][0])]);
@@ -1089,7 +1222,7 @@ function genCalcul(count) {
     else if (kind === 2) {
       if (Math.random() < 0.5) { var e = randInt(3, 12), f = randInt(3, 12); q = "Combien font " + e + " × " + f + " ?"; ans = e * f; }
       else { var g = randInt(13, 49), h = randInt(3, 9); q = "Combien font " + g + " × " + h + " ?"; ans = g * h; }
-    } else { var i2 = randInt(3, 15), j2 = randInt(3, 14); q = "Combien font " + (i2 * j2) + " ÷ " + i2 + " ?"; ans = j2; }
+    } else { var i2 = randInt(3, 19), j2 = randInt(3, 19); q = "Combien font " + (i2 * j2) + " ÷ " + i2 + " ?"; ans = j2; }
     if (seen[q]) continue;
     seen[q] = 1;
     var ch = numericChoices(ans);
@@ -1121,7 +1254,7 @@ function genConversions(count) {
   ];
   var out = [], seen = {}, guard = 0;
   while (out.length < count && guard++ < count * 40) {
-    var u = pick(units), v = randInt(2, 60);
+    var u = pick(units), v = randInt(2, 90);
     var q = "Combien de " + u[1] + " y a-t-il dans " + v + " " + u[0] + " ?";
     if (seen[q]) continue;
     seen[q] = 1;
@@ -1134,13 +1267,143 @@ function genConversions(count) {
   return out;
 }
 
+
+/* ===== v6 : banque très agrandie — paires vérifiées, questions dans les deux sens ===== */
+function genPairQuestions(pairs, fwd, rev) {
+  var out = [];
+  function pickUnique(candidates, idx) {
+    var seen = {}, picked = [];
+    shuffle(candidates).forEach(function (o) {
+      if (picked.length < 3 && !seen[o[idx]]) { seen[o[idx]] = 1; picked.push(o); }
+    });
+    return picked;
+  }
+  pairs.forEach(function (pair, i) {
+    var others = pickUnique(pairs.filter(function (o, j) { return j !== i && o[1] !== pair[1]; }), 1);
+    if (others.length === 3) out.push([fwd.replace("{a}", pair[0]).replace("{b}", pair[1]), pair[1], others[0][1], others[1][1], others[2][1]]);
+    if (rev) {
+      var others2 = pickUnique(pairs.filter(function (o, j) { return j !== i && o[1] !== pair[1] && o[0] !== pair[0]; }), 0);
+      if (others2.length === 3) out.push([rev.replace("{a}", pair[0]).replace("{b}", pair[1]), pair[0], others2[0][0], others2[1][0], others2[2][0]]);
+    }
+  });
+  return out;
+}
+var PAIRS_FILM = [["Frodon","Le Seigneur des anneaux"],["Hermione Granger","Harry Potter"],["Néo","Matrix"],["Marty McFly","Retour vers le futur"],["Gru","Moi, moche et méchant"],["Miguel","Coco"],["Judy Hopps","Zootopie"],["Po","Kung Fu Panda"],["Harold","Dragons"],["Mérida","Rebelle"],["Tiana","La Princesse et la Grenouille"],["Quasimodo","Le Bossu de Notre-Dame"],["Jack Dawson","Titanic"],["Tony Stark","Iron Man"],["Steve Rogers","Captain America"],["Peter Parker","Spider-Man"],["Bruce Wayne","Batman"],["Clark Kent","Superman"],["Diana Prince","Wonder Woman"],["Katniss Everdeen","Hunger Games"],["Tris Prior","Divergente"],["Bella Swan","Twilight"],["Edward Cullen","Twilight"],["Simba","Le Roi lion"],["Woody","Toy Story"],["Elsa","La Reine des neiges"],["Vaiana","Vaiana"],["Rémy","Ratatouille"],["Marin","Le Monde de Némo"],["Aladdin","Aladdin"]];
+var PAIRS_SERIE = [["Eleven","Stranger Things"],["Mercredi Addams","Mercredi"],["Walter White","Breaking Bad"],["Daenerys Targaryen","Game of Thrones"],["Jon Snow","Game of Thrones"],["Sherlock Holmes","Sherlock"],["Le Docteur","Doctor Who"],["Buffy Summers","Buffy contre les vampires"],["Rachel Green","Friends"],["Sheldon Cooper","The Big Bang Theory"],["Homer Simpson","Les Simpson"],["Bart Simpson","Les Simpson"],["Bob l'éponge","Bob l'éponge"],["Dora","Dora l'exploratrice"],["Assane Diop","Lupin"],["Tokyo","La Casa de papel"],["Le Professeur","La Casa de papel"],["Geralt de Riv","The Witcher"],["Emily Cooper","Emily in Paris"],["Enid Sinclair","Mercredi"],["Joel Miller","The Last of Us"],["Ellie Williams","The Last of Us"],["Ahsoka Tano","Ahsoka"],["Loki","Loki"],["Wanda Maximoff","WandaVision"],["Grogu","The Mandalorian"]];
+var PAIRS_CINEMA = [["Titanic","James Cameron"],["Avatar","James Cameron"],["Inception","Christopher Nolan"],["Interstellar","Christopher Nolan"],["Pulp Fiction","Quentin Tarantino"],["Le Seigneur des anneaux","Peter Jackson"],["Harry Potter à l'école des sorciers","Chris Columbus"],["Jurassic Park","Steven Spielberg"],["E.T. l'extra-terrestre","Steven Spielberg"],["Les Dents de la mer","Steven Spielberg"],["Le Fabuleux Destin d'Amélie Poulain","Jean-Pierre Jeunet"],["Intouchables","Olivier Nakache et Éric Toledano"],["La La Land","Damien Chazelle"],["Parasite","Bong Joon-ho"],["Joker","Todd Phillips"],["Dune (2021)","Denis Villeneuve"],["Mad Max: Fury Road","George Miller"],["Toy Story","John Lasseter"],["Ratatouille","Brad Bird"],["Coco","Lee Unkrich"],["Astérix et Obélix : Mission Cléopâtre","Alain Chabat"],["Bienvenue chez les Ch'tis","Dany Boon"],["Le Dîner de cons","Francis Veber"],["OSS 117 : Le Caire, nid d'espions","Michel Hazanavicius"]];
+var PAIRS_STARS = [["Daniel Radcliffe","Harry Potter"],["Emma Watson","Hermione Granger"],["Rupert Grint","Ron Weasley"],["Leonardo DiCaprio","Jack Dawson"],["Kate Winslet","Rose DeWitt"],["Robert Downey Jr.","Tony Stark"],["Chris Evans","Steve Rogers"],["Scarlett Johansson","Natasha Romanoff"],["Tom Holland","Peter Parker"],["Gal Gadot","Diana Prince"],["Jennifer Lawrence","Katniss Everdeen"],["Kristen Stewart","Bella Swan"],["Robert Pattinson","Edward Cullen"],["Jenna Ortega","Mercredi Addams"],["Millie Bobby Brown","Eleven"],["Bryan Cranston","Walter White"],["Emilia Clarke","Daenerys Targaryen"],["Kit Harington","Jon Snow"],["Omar Sy","Driss"],["Audrey Tautou","Amélie Poulain"],["Jean Dujardin","Hubert Bonisseur de La Bath"],["Dany Boon","Antoine Bailleul"],["Kad Merad","Philippe Abrams"],["Zendaya","Chani"],["Timothée Chalamet","Paul Atréides"]];
+var PAIRS_INSTRUMENTS = [["violon","cordes"],["alto","cordes"],["violoncelle","cordes"],["contrebasse","cordes"],["guitare","cordes"],["harpe","cordes"],["piano","clavier"],["orgue","clavier"],["synthétiseur","clavier électronique"],["trompette","cuivres"],["trombone","cuivres"],["cor","cuivres"],["tuba","cuivres"],["flûte traversière","bois"],["clarinette","bois"],["hautbois","bois"],["basson","bois"],["saxophone","bois"],["batterie","percussions"],["xylophone","percussions"],["timbales","percussions"],["djembé","percussions"]];
+var PAIRS_COMPOSITEURS = [["Ludwig van Beethoven","Symphonie n° 9"],["Wolfgang Amadeus Mozart","La Flûte enchantée"],["Jean-Sébastien Bach","Le Clavier bien tempéré"],["Claude Debussy","Clair de lune"],["Maurice Ravel","Boléro"],["Antonio Vivaldi","Les Quatre Saisons"],["Georg Friedrich Haendel","Le Messie"],["Piotr Ilitch Tchaïkovski","Le Lac des cygnes"],["Igor Stravinsky","Le Sacre du printemps"],["Georges Bizet","Carmen"],["Giuseppe Verdi","Aïda"],["Franz Schubert","La Truite"],["Frédéric Chopin","Nocturnes"],["Camille Saint-Saëns","Le Carnaval des animaux"]];
+var PAIRS_KPOP_MOTS = [["annyeong","bonjour"],["sarang","amour"],["chingu","ami"],["gamsahamnida","merci"],["haengbok","bonheur"],["byeol","étoile"],["dal","lune"],["hae","soleil"],["bada","mer"],["haneul","ciel"],["kkum","rêve"],["norae","chanson"],["chum","danse"],["useum","sourire"],["bom","printemps"],["yeoreum","été"],["gaeul","automne"],["gyeoul","hiver"],["oneul","aujourd'hui"],["naeil","demain"],["eoje","hier"],["jigeum","maintenant"],["yeogi","ici"],["maeum","cœur"]];
+var PAIRS_KPOP_AGENCES = [["BTS","HYBE"],["BLACKPINK","YG Entertainment"],["TWICE","JYP Entertainment"],["EXO","SM Entertainment"],["Red Velvet","SM Entertainment"],["aespa","SM Entertainment"],["ITZY","JYP Entertainment"],["Stray Kids","JYP Entertainment"],["SEVENTEEN","Pledis Entertainment"],["LE SSERAFIM","Source Music"],["NewJeans","ADOR"],["IVE","Starship Entertainment"],["(G)I-dle","Cube Entertainment"],["ATEEZ","KQ Entertainment"],["ENHYPEN","Belift Lab"],["TXT","Big Hit Music"]];
+var PAIRS_SPORT = [["Coupe du monde de football","football"],["Roland-Garros","tennis"],["Tour de France","cyclisme"],["Super Bowl","football américain"],["Coupe Stanley","hockey sur glace"],["Ligue des champions","football"],["Wimbledon","tennis"],["Masters d'Augusta","golf"],["Dakar","rallye-raid"],["24 Heures du Mans","course automobile d'endurance"],["Vendée Globe","voile"],["Coupe du monde de rugby","rugby à XV"],["Ligue 1","football"],["NBA","basket-ball"],["NHL","hockey sur glace"],["MLB","baseball"],["NFL","football américain"],["Grand Prix de Monaco","Formule 1"],["Marathon de Paris","course à pied"],["Championnats du monde d'athlétisme","athlétisme"],["Coupe Davis","tennis"],["Ryder Cup","golf"],["Ligue des champions de handball","handball"],["Tournoi des Six Nations","rugby à XV"]];
+var PAIRS_ANIMAUX_PETITS = [["vache","veau"],["cheval","poulain"],["mouton","agneau"],["chèvre","chevreau"],["cochon","porcelet"],["chien","chiot"],["chat","chaton"],["lion","lionceau"],["tigre","tigreau"],["ours","ourson"],["loup","louveteau"],["renard","renardeau"],["cerf","faon"],["éléphant","éléphanteau"],["girafe","girafeau"],["zèbre","zébreau"],["âne","ânon"],["poule","poussin"],["canard","caneton"],["oie","oison"],["grenouille","têtard"],["papillon","chenille"]];
+var PAIRS_ANIMAUX_CRIS = [["chien","aboiement"],["chat","miaulement"],["vache","meuglement"],["cheval","hennissement"],["mouton","bêlement"],["âne","braiment"],["lion","rugissement"],["loup","hurlement"],["grenouille","coassement"],["canard","cancanement"],["souris","couinement"],["éléphant","barrissement"],["cerf","brame"],["corbeau","croassement"],["hibou","hululement"],["abeille","bourdonnement"],["serpent","sifflement"],["coq","cocorico"]];
+var PAIRS_CUISINE = [["sushi","Japon"],["ramen","Japon"],["pizza","Italie"],["pâtes à la carbonara","Italie"],["paella","Espagne"],["tapas","Espagne"],["tacos","Mexique"],["burrito","Mexique"],["tajine","Maroc"],["pad thaï","Thaïlande"],["pho","Vietnam"],["kimchi","Corée du Sud"],["bibimbap","Corée du Sud"],["curry","Inde"],["naan","Inde"],["poutine","Canada"],["feijoada","Brésil"],["ceviche","Pérou"],["moussaka","Grèce"],["souvlaki","Grèce"],["goulache","Hongrie"],["pierogi","Pologne"],["fondue savoyarde","France"],["raclette","Suisse"],["fish and chips","Royaume-Uni"],["bœuf bourguignon","France"],["ratatouille","France"],["bouillabaisse","France"],["dim sum","Chine"],["canard laqué","Chine"],["satay","Indonésie"],["rendang","Indonésie"],["couscous","Afrique du Nord"],["falafel","Moyen-Orient"],["houmous","Moyen-Orient"]];
+var PAIRS_JEUX = [["Mario","Super Mario"],["Luigi","Super Mario"],["Link","The Legend of Zelda"],["Zelda","The Legend of Zelda"],["Pikachu","Pokémon"],["Sonic","Sonic the Hedgehog"],["Lara Croft","Tomb Raider"],["Nathan Drake","Uncharted"],["Kratos","God of War"],["Aloy","Horizon"],["Ellie","The Last of Us"],["Joel","The Last of Us"],["Geralt de Riv","The Witcher"],["Cloud Strife","Final Fantasy VII"],["Sephiroth","Final Fantasy VII"],["Kirby","Kirby"],["Samus Aran","Metroid"],["Crash Bandicoot","Crash Bandicoot"],["Spyro","Spyro the Dragon"],["Rayman","Rayman"],["Ezio Auditore","Assassin's Creed"],["Agent 47","Hitman"],["Master Chief","Halo"],["Marcus Fenix","Gears of War"],["Arthur Morgan","Red Dead Redemption 2"],["Trevor Philips","Grand Theft Auto V"],["Steve","Minecraft"],["Creeper","Minecraft"]];
+var PAIRS_CONSOLES = [["NES","Nintendo"],["Super Nintendo","Nintendo"],["Nintendo 64","Nintendo"],["GameCube","Nintendo"],["Wii","Nintendo"],["Switch","Nintendo"],["Game Boy","Nintendo"],["Mega Drive","Sega"],["Saturn","Sega"],["Dreamcast","Sega"],["Game Gear","Sega"],["PlayStation","Sony"],["PlayStation 2","Sony"],["PlayStation 5","Sony"],["PSP","Sony"],["Xbox","Microsoft"],["Xbox 360","Microsoft"],["Atari 2600","Atari"],["Neo Geo","SNK"],["PC Engine","NEC"]];
+var PAIRS_JEUX_ANNEES = [["Pong","1972"],["Space Invaders","1978"],["Pac-Man","1980"],["Donkey Kong","1981"],["Tetris","1984"],["Super Mario Bros.","1985"],["Sonic the Hedgehog","1991"],["Doom","1993"],["Pokémon Rouge et Bleu","1996"],["Final Fantasy VII","1997"],["Half-Life","1998"],["Les Sims","2000"],["Grand Theft Auto III","2001"],["World of Warcraft","2004"],["Wii Sports","2006"],["Minecraft","2011"],["Grand Theft Auto V","2013"],["The Witcher 3","2015"],["Fortnite","2017"],["Red Dead Redemption 2","2018"],["Animal Crossing: New Horizons","2020"],["Elden Ring","2022"],["Baldur's Gate 3","2023"],["Astro Bot","2024"]];
+var PAIRS_LITTERATURE = [["Les Misérables","Victor Hugo"],["Notre-Dame de Paris","Victor Hugo"],["Le Comte de Monte-Cristo","Alexandre Dumas"],["Les Trois Mousquetaires","Alexandre Dumas"],["Madame Bovary","Gustave Flaubert"],["Germinal","Émile Zola"],["Le Rouge et le Noir","Stendhal"],["Candide","Voltaire"],["Les Fables","Jean de La Fontaine"],["Le Petit Prince","Antoine de Saint-Exupéry"],["Harry Potter à l'école des sorciers","J. K. Rowling"],["Le Seigneur des anneaux","J. R. R. Tolkien"],["Le Hobbit","J. R. R. Tolkien"],["Orgueil et Préjugés","Jane Austen"],["Jane Eyre","Charlotte Brontë"],["Les Hauts de Hurlevent","Emily Brontë"],["Moby Dick","Herman Melville"],["Les Aventures de Tom Sawyer","Mark Twain"],["Alice au pays des merveilles","Lewis Carroll"],["Dracula","Bram Stoker"],["Frankenstein","Mary Shelley"],["Une étude en rouge","Arthur Conan Doyle"],["Le Tour du monde en 80 jours","Jules Verne"],["Vingt mille lieues sous les mers","Jules Verne"],["L'Île au trésor","Robert Louis Stevenson"],["Peter Pan","J. M. Barrie"],["Le Livre de la jungle","Rudyard Kipling"],["Matilda","Roald Dahl"],["Charlie et la chocolaterie","Roald Dahl"],["Le Petit Nicolas","René Goscinny"],["Tintin au Tibet","Hergé"]];
+var PAIRS_NATURE_ARBRES = [["pommier","pomme"],["poirier","poire"],["cerisier","cerise"],["prunier","prune"],["pêcher","pêche"],["abricotier","abricot"],["oranger","orange"],["citronnier","citron"],["olivier","olive"],["châtaignier","châtaigne"],["noyer","noix"],["noisetier","noisette"],["figuier","figue"],["bananier","banane"],["vigne","raisin"],["fraisier","fraise"],["framboisier","framboise"],["mûrier","mûre"],["chêne","gland"],["pin","pomme de pin"]];
+var PAIRS_NATURE_MOTS = [["photosynthèse","fabrication de matière par les plantes grâce à la lumière"],["évaporation","passage de l'eau liquide à la vapeur"],["condensation","passage de la vapeur d'eau à l'eau liquide"],["érosion","usure du sol par l'eau ou le vent"],["pollinisation","transport du pollen vers une autre fleur"],["germination","début du développement d'une graine"],["hibernation","sommeil hivernal de certains animaux"],["migration","déplacement saisonnier des animaux"],["marée","montée et descente régulière de la mer"],["éclipse","passage d'un astre devant un autre"],["arc-en-ciel","décomposition de la lumière dans les gouttes d'eau"],["rosée","gouttelettes d'eau du matin sur l'herbe"]];
+var PAIRS_ELEMENTS = [["hydrogène","H"],["hélium","He"],["carbone","C"],["azote","N"],["oxygène","O"],["sodium","Na"],["magnésium","Mg"],["aluminium","Al"],["silicium","Si"],["phosphore","P"],["soufre","S"],["chlore","Cl"],["potassium","K"],["calcium","Ca"],["fer","Fe"],["cuivre","Cu"],["zinc","Zn"],["argent","Ag"],["étain","Sn"],["iode","I"],["or","Au"],["mercure","Hg"],["plomb","Pb"],["uranium","U"]];
+var PAIRS_CONTINENTS = [["France","Europe"],["Japon","Asie"],["Brésil","Amérique du Sud"],["Canada","Amérique du Nord"],["Égypte","Afrique"],["Australie","Océanie"],["Inde","Asie"],["Mexique","Amérique du Nord"],["Argentine","Amérique du Sud"],["Kenya","Afrique"],["Espagne","Europe"],["Chine","Asie"],["Maroc","Afrique"],["Pérou","Amérique du Sud"],["Nouvelle-Zélande","Océanie"],["Islande","Europe"],["Turquie","Asie et Europe"],["Russie","Europe et Asie"],["Madagascar","Afrique"],["Indonésie","Asie"],["Chili","Amérique du Sud"],["Norvège","Europe"],["Thaïlande","Asie"],["Sénégal","Afrique"],["Cuba","Amérique du Nord"],["Fidji","Océanie"],["Pologne","Europe"],["Vietnam","Asie"],["Colombie","Amérique du Sud"],["Éthiopie","Afrique"]];
+var PAIRS_MOIS = [["janvier","31 jours"],["février","28 ou 29 jours"],["mars","31 jours"],["avril","30 jours"],["mai","31 jours"],["juin","30 jours"],["juillet","31 jours"],["août","31 jours"],["septembre","30 jours"],["octobre","31 jours"],["novembre","30 jours"],["décembre","31 jours"]];
+function toRoman(n) {
+  var table = [[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]], out = "";
+  table.forEach(function (t) { while (n >= t[0]) { out += t[1]; n -= t[0]; } });
+  return out;
+}
+function genRoman(count) {
+  var out = [], seen = {}, guard = 0;
+  while (out.length < count && guard++ < count * 60) {
+    var n = randInt(2, 99);
+    if (seen[n]) continue;
+    seen[n] = 1;
+    if (out.length % 2 === 0) {
+      var ch = numericChoices(n);
+      out.push(["Que vaut le nombre romain " + toRoman(n) + " ?", ch[0], ch[1], ch[2], ch[3]]);
+    } else {
+      var wrong = shuffle([n + 1, n - 1, n + 10, Math.max(2, n - 10), n + 5]).filter(function (v) { return v > 1 && v < 130 && v !== n; }).slice(0, 3);
+      out.push(["Comment s'écrit " + n + " en chiffres romains ?", toRoman(n), toRoman(wrong[0]), toRoman(wrong[1]), toRoman(wrong[2])]);
+    }
+  }
+  return out;
+}
+function genAlphabet() {
+  var out = [], letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  letters.forEach(function (letter, i) {
+    var ch = numericChoices(i + 1);
+    out.push(["Quelle est la position de la lettre " + letter + " dans l'alphabet ?", ch[0], ch[1], ch[2], ch[3]]);
+    var others = shuffle(letters.filter(function (_, j) { return j !== i; })).slice(0, 3);
+    out.push(["Quelle est la " + (i + 1) + (i === 0 ? "re" : "e") + " lettre de l'alphabet ?", letter, others[0], others[1], others[2]]);
+  });
+  return out;
+}
+function genCenturies() {
+  var out = [];
+  EVENTS.forEach(function (ev) {
+    var century = Math.floor((ev[1] - 1) / 100) + 1;
+    var wrong = shuffle([century - 2, century - 1, century + 1, century + 2].filter(function (c) { return c >= 1 && c <= 21; })).slice(0, 3);
+    function label(c) { return toRoman(c) + (c === 1 ? "er" : "e") + " siècle"; }
+    out.push(["À quel siècle a eu lieu : " + ev[0] + " (" + ev[1] + ") ?", label(century), label(wrong[0]), label(wrong[1]), label(wrong[2])]);
+  });
+  return out;
+}
+function genPlanets() {
+  var planets = ["Mercure","Vénus","Terre","Mars","Jupiter","Saturne","Uranus","Neptune"], out = [];
+  planets.forEach(function (planet, i) {
+    var ch = numericChoices(i + 1);
+    out.push(["À quelle position depuis le Soleil se trouve " + planet + " ?", ch[0], ch[1], ch[2], ch[3]]);
+    var others = shuffle(planets.filter(function (_, j) { return j !== i; })).slice(0, 3);
+    out.push(["Quelle est la " + (i + 1) + (i === 0 ? "re" : "e") + " planète depuis le Soleil ?", planet, others[0], others[1], others[2]]);
+  });
+  return out;
+}
+var EXTRA_POOL = {
+  "Film": genPairQuestions(PAIRS_FILM, "Dans quel film trouve-t-on le personnage de {a} ?", "Lequel de ces personnages apparaît dans « {b} » ?"),
+  "Série TV": genPairQuestions(PAIRS_SERIE, "Dans quelle série trouve-t-on le personnage de {a} ?", "Lequel de ces personnages apparaît dans « {b} » ?"),
+  "Cinéma": genPairQuestions(PAIRS_CINEMA, "Qui a réalisé « {a} » ?", "Lequel de ces films a été réalisé par {b} ?"),
+  "Stars": genPairQuestions(PAIRS_STARS, "Quel personnage célèbre incarne {a} ?", "Qui incarne {b} ?"),
+  "Musique": genPairQuestions(PAIRS_INSTRUMENTS, "À quelle famille d'instruments appartient : {a} ?", null)
+    .concat(genPairQuestions(PAIRS_COMPOSITEURS, "Quelle œuvre célèbre a composé {a} ?", "Qui a composé « {b} » ?")),
+  "K-pop": genPairQuestions(PAIRS_KPOP_MOTS, "Que signifie le mot coréen « {a} » ?", "Comment dit-on « {b} » en coréen (romanisé) ?")
+    .concat(genPairQuestions(PAIRS_KPOP_AGENCES, "De quelle agence fait partie le groupe {a} ?", "Lequel de ces groupes fait partie de l'agence {b} ?")),
+  "Sport": genPairQuestions(PAIRS_SPORT, "De quel sport fait partie la compétition : {a} ?", "Laquelle de ces compétitions concerne le sport suivant : {b} ?"),
+  "Animaux": genPairQuestions(PAIRS_ANIMAUX_PETITS, "Comment s'appelle le petit de cet animal : {a} ?", "De quel animal le petit s'appelle-t-il « {b} » ?")
+    .concat(genPairQuestions(PAIRS_ANIMAUX_CRIS, "Comment s'appelle le cri de cet animal : {a} ?", "Quel animal pousse ce cri : {b} ?")),
+  "Cuisine": genPairQuestions(PAIRS_CUISINE, "De quel pays ou région vient ce plat : {a} ?", "Lequel de ces plats vient de : {b} ?"),
+  "Jeux vidéo": genPairQuestions(PAIRS_JEUX, "Dans quel jeu vidéo trouve-t-on {a} ?", "Lequel de ces personnages apparaît dans « {b} » ?")
+    .concat(genPairQuestions(PAIRS_CONSOLES, "Quel fabricant a créé la console {a} ?", "Laquelle de ces consoles a été créée par {b} ?"))
+    .concat(genPairQuestions(PAIRS_JEUX_ANNEES, "En quelle année est sorti le jeu « {a} » ?", "Lequel de ces jeux est sorti en {b} ?")),
+  "Littérature": genPairQuestions(PAIRS_LITTERATURE, "Qui a écrit « {a} » ?", "Laquelle de ces œuvres a été écrite par {b} ?"),
+  "Nature": genPairQuestions(PAIRS_NATURE_ARBRES, "Quel fruit ou graine donne cet arbre ou cette plante : {a} ?", "Quel arbre ou plante donne : {b} ?")
+    .concat(genPairQuestions(PAIRS_NATURE_MOTS, "Que signifie le mot « {a} » ?", "Quel mot désigne : {b} ?")),
+  "Sciences": genPairQuestions(PAIRS_ELEMENTS, "Quel est le symbole chimique de cet élément : {a} ?", "À quel élément chimique correspond le symbole {b} ?")
+    .concat(genPlanets()),
+  "Géographie": genPairQuestions(PAIRS_CONTINENTS, "Sur quel continent se trouve ce pays : {a} ?", null),
+  "Histoire": genCenturies(),
+  "Culture générale": genRoman(90).concat(genAlphabet())
+    .concat(genPairQuestions(PAIRS_MOIS, "Combien de jours compte le mois de {a} ?", null))
+};
+
 /* Pool complet par catégorie (rédigées + générées), comptages réels */
 var POOL = {};
 CATEGORIES.forEach(function (cat) { POOL[cat] = (BANK[cat] || []).slice(); });
 POOL["Géographie"] = POOL["Géographie"].concat(genCapitals());
 POOL["Histoire"] = POOL["Histoire"].concat(genDates());
-POOL["Culture générale"] = POOL["Culture générale"].concat(genCalcul(240)).concat(genSuites(90));
-POOL["Sciences"] = POOL["Sciences"].concat(genConversions(150));
+POOL["Culture générale"] = POOL["Culture générale"].concat(genCalcul(600)).concat(genSuites(240));
+POOL["Sciences"] = POOL["Sciences"].concat(genConversions(360));
+Object.keys(EXTRA_POOL).forEach(function (cat) { POOL[cat] = POOL[cat].concat(EXTRA_POOL[cat]); });
+/* Dédoublonnage par texte de question : le compteur affiché est le vrai nombre de questions différentes */
+CATEGORIES.forEach(function (cat) {
+  var seenQ = {};
+  POOL[cat] = POOL[cat].filter(function (item) {
+    if (seenQ[item[0]]) return false;
+    seenQ[item[0]] = 1;
+    return true;
+  });
+});
 var TOTAL_QUESTIONS = CATEGORIES.reduce(function (n, c) { return n + POOL[c].length; }, 0);
 
 /* Mémoire locale des questions déjà posées (clés seulement, aucune donnée personnelle) */
@@ -1149,7 +1412,7 @@ var seenStore = {
     try { return JSON.parse(localStorage.getItem("quiztv-seen") || "[]"); } catch (e) { return []; }
   },
   save: function (arr) {
-    try { localStorage.setItem("quiztv-seen", JSON.stringify(arr.slice(-4000))); } catch (e) {}
+    try { localStorage.setItem("quiztv-seen", JSON.stringify(arr.slice(-12000))); } catch (e) {}
   }
 };
 var seenQuestions = {};
@@ -1182,7 +1445,24 @@ function drawQuestions(cats, total) {
     if (!progressed) break;
     round++;
   }
-  return shuffle(picked);
+  picked = shuffle(picked);
+  /* Questions bonus/malus aléatoires : 1+1 en rapide, 2+2 en classique, 4+4 en longue (jamais la première) */
+  var pairs = picked.length >= 20 ? 4 : (picked.length >= 10 ? 2 : 1);
+  var spots = shuffle(picked.map(function (_, i) { return i; }).filter(function (i) { return i > 0; }));
+  for (var s2 = 0; s2 < pairs && spots.length >= 2; s2++) {
+    picked[spots.shift()].special = "bonus";
+    picked[spots.shift()].special = "malus";
+  }
+  return picked;
+}
+function specialLabel(special) {
+  if (special === "bonus") return "⭐ BONUS · points doublés si tu trouves !";
+  if (special === "malus") return "💥 MALUS · −400 points si tu te trompes !";
+  return "";
+}
+function gainText(gain) {
+  gain = gain || 0;
+  return (gain > 0 ? "+" : (gain < 0 ? "−" : "+")) + fmt(Math.abs(gain));
 }
 
 /* ---------------- Audio : 100 % synthétisé, aucune mélodie protégée ---------------- */
@@ -1445,9 +1725,7 @@ function rankListHtml(players, myId, showGain) {
   return '<ol class="rank-list">' + sortedPlayers(players).map(function (p, i) {
     var gain = "";
     if (showGain) {
-      gain = p.gain > 0
-        ? '<span class="rank-gain">+' + fmt(p.gain) + "</span>"
-        : '<span class="rank-gain zero">+0</span>';
+      gain = '<span class="rank-gain' + (p.gain < 0 ? " negative" : (p.gain > 0 ? "" : " zero")) + '">' + gainText(p.gain) + "</span>";
     }
     return '<li data-pid="' + esc(p.id) + '" class="' + (p.id === myId ? "me " : "") + (p.connected ? "" : "off") + '">' +
       '<span class="rank-pos">' + (medals[i] || (i + 1)) + "</span>" +
@@ -1474,7 +1752,7 @@ function boardHtml(players) {
   }
   return '<section class="card board-card"><div class="board-head">' +
     '<span class="board-title">🎲 Le plateau</span>' +
-    '<span class="board-legend">Chaque joueur répond · bonne réponse = 100 à 1 000 points selon le temps · ton pion avance</span>' +
+    '<span class="board-legend">Chrono complet même si tout le monde a répondu · ⭐ bonus = points doublés · 💥 malus = −400 si tu te trompes</span>' +
     '</div><div class="board">' + cells + "</div></section>";
 }
 function showScreen(name) {
@@ -1534,11 +1812,19 @@ function updateTimerDom(remaining, temps) {
 function renderGame(state) {
   var myId = role === "player" ? P.id : null;
   var isSpectator = role === "player" && P.spectator;
-  var key = state.phase + ":" + state.qi + ":" + (role === "player" ? P.myChoice : "") + ":" + isSpectator;
+  var key = state.phase + ":" + state.qi + ":" + (role === "player" ? P.myChoice : "") + ":" + isSpectator + ":" + (state.paused ? "pause" : "") + ":" + (state.special || "");
   if (state.phase === "question" && key === lastRenderKey && $("timerFill")) {
     updateTimerDom(state.remaining, state.temps);
     var ac = $("answeredChip");
     if (ac) ac.textContent = answeredText(state);
+    var connectedNow = state.players.filter(function (pl) { return pl.connected; });
+    if (connectedNow.length && connectedNow.every(function (pl) { return pl.answered; }) && !state.paused) {
+      var note = document.querySelector("#screen-game .sent-note");
+      var wanted = role === "host"
+        ? "✅ Tout le monde a répondu — on attend la fin du chrono…"
+        : "✅ Réponse envoyée !Tout le monde a répondu, on attend la fin du chrono…";
+      if (!note || note.textContent !== wanted) { lastRenderKey = ""; renderGame(state); }
+    }
     return;
   }
   captureRankPositions();
@@ -1549,6 +1835,9 @@ function renderGame(state) {
   }
   if (role === "player" && P.reconnecting) {
     html += '<div class="banner warn">Connexion perdue, reconnexion en cours… reste sur cette page.</div>';
+  }
+  if (state.paused && (state.phase === "question" || state.phase === "reveal")) {
+    html += '<div class="paused-banner">⏸️ Pause — le jeu reprendra quand l\'hôte appuiera sur Reprendre</div>';
   }
 
   if (state.phase === "lobby") {
@@ -1563,14 +1852,20 @@ function renderGame(state) {
     html += revealHtml(state, myId);
     if (role === "host") {
       html += '<div class="host-controls"><button class="big-btn" id="nextBtn" type="button">' +
-        (state.qi + 1 >= state.total ? "🏆 Voir le podium" : "Question suivante ➡️") + "</button></div>";
+        (state.qi + 1 >= state.total ? "🏆 Voir le podium" : "Question suivante ➡️") +
+        ' <span id="autoNextNote">' + (state.paused ? "(en pause)" : "(auto dans " + (state.autoIn || 6) + " s)") + "</span></button>" +
+        '<button class="secondary-btn" id="pauseBtn" type="button">' + (state.paused ? "▶️ Reprendre" : "⏸️ Pause") + "</button></div>";
+    } else if (!state.paused) {
+      html += '<div class="sent-note" id="autoNextNote">⏭️ Question suivante automatique dans ' + (state.autoIn || 6) + " s…</div>";
     }
   } else if (state.phase === "question") {
     var fam = FAMILIES[state.family || 0];
     html += '<div class="game-head">' +
       '<span class="chip">Question ' + (state.qi + 1) + " / " + state.total + "</span>" +
       '<span class="chip"><span class="cat-dot" style="background:' + fam.color + '"></span>' + esc(state.cat) + "</span>" +
+      (state.special ? '<span class="chip special-' + state.special + '">' + specialLabel(state.special) + "</span>" : "") +
       '<span class="chip answered" id="answeredChip">' + answeredText(state) + "</span>" +
+      (role === "host" ? '<button class="pause-btn" id="pauseBtn" type="button">' + (state.paused ? "▶️ Reprendre" : "⏸️ Pause") + "</button>" : "") +
       "</div>";
     html += '<div class="timer-row"><div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>' +
       '<div class="timer-num" id="timerNum">' + Math.ceil(state.remaining) + "</div></div>";
@@ -1582,19 +1877,24 @@ function renderGame(state) {
       if (hostMe && hostMe.choice === i) cls += " picked";
       var inner = '<span class="shape" aria-hidden="true">' + SHAPES[i] + "</span><span>" + esc(choice) + "</span>";
       if ((role === "player" && !isSpectator) || role === "host") {
-        var already = role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered);
+        var already = state.paused || (role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered));
         return '<button type="button" class="' + cls + '" data-choice="' + i + '"' +
           (already ? " disabled" : "") + ">" + inner + "</button>";
       }
       return '<div class="' + cls + '">' + inner + "</div>";
     }).join("") + "</div>";
 
+    var allAnswered = state.players.filter(function (pl) { return pl.connected; }).length > 0 &&
+      state.players.filter(function (pl) { return pl.connected; }).every(function (pl) { return pl.answered; });
     if (role === "host") {
       var hm = state.players.filter(function (pl) { return pl.id === "host-local"; })[0];
-      html += '<div class="sent-note">' + (hm && hm.answered ? "✅ Réponse de l'animateur envoyée !" : "👆 Chaque joueur répond sur son téléphone — ou clique une réponse ici pour jouer aussi comme animateur.") + "</div>";
+      html += '<div class="sent-note">' + (state.paused ? "⏸️ Jeu en pause" :
+        (allAnswered ? "✅ Tout le monde a répondu — on attend la fin du chrono…" :
+        (hm && hm.answered ? "✅ Réponse de l'animateur envoyée !" : "👆 Chaque joueur répond sur son téléphone — ou clique une réponse ici pour jouer aussi comme animateur."))) + "</div>";
     }
     if (role === "player" && !isSpectator && P.myChoice != null) {
-      html += '<div class="sent-note">✅ Réponse envoyée !<small>En attente des autres joueurs…</small></div>';
+      html += '<div class="sent-note">✅ Réponse envoyée !<small>' +
+        (allAnswered ? "Tout le monde a répondu, on attend la fin du chrono…" : "La question va jusqu'au bout du chrono…") + "</small></div>";
     }
     html += boardHtml(state.players);
   } else if (state.phase === "podium") {
@@ -1610,6 +1910,8 @@ function renderGame(state) {
   /* clics réponses gérés en délégation globale (voir plus bas) */
   var nextBtn = $("nextBtn");
   if (nextBtn) nextBtn.addEventListener("click", function () { sounds.click(); hostNext(); });
+  var pauseBtn = $("pauseBtn");
+  if (pauseBtn) pauseBtn.addEventListener("click", function () { sounds.click(); hostTogglePause(); });
   var replayBtn = $("replayBtn");
   if (replayBtn) replayBtn.addEventListener("click", function () { sounds.click(); hostStartGame(); });
   var lobbyBtn = $("backLobbyBtn");
@@ -1642,20 +1944,20 @@ function revealHtml(state, myId) {
         '<span class="progress-avatar" style="background:' + avatarColor(p.name || "?") + '">' + initial + "</span>" +
         '<span class="progress-name">' + esc(p.name) + (p.connected ? "" : " (déconnecté)") + "</span>" +
         '<span class="progress-status">' + status + " · " + formatAnswerTime(p.answerMs) + "</span>" +
-        '<span class="progress-gain' + (p.gain > 0 ? "" : " zero") + '">+' + fmt(p.gain || 0) + " pts</span>" +
+        '<span class="progress-gain' + (p.gain < 0 ? " negative" : (p.gain > 0 ? "" : " zero")) + '">' + gainText(p.gain) + " pts</span>" +
         '<span class="progress-total">' + fmt(p.score || 0) + " pts</span>" +
       "</div>" +
       '<div class="progress-track" role="progressbar" aria-label="Avancée de ' + esc(p.name) + '" aria-valuemin="0" aria-valuemax="' + maxScore + '" aria-valuenow="' + (p.score || 0) + '">' +
         '<div class="progress-fill" style="width:' + pct.toFixed(1) + '%"></div></div>' +
       '<div class="progress-detail">Case ' + ((p.pos || 0) % BOARD_CELLS + 1) + " / " + BOARD_CELLS +
-        " · Camemberts : " + wedges + " / 6</div>" +
+        " · Camemberts : " + wedges + " / 6" + (p.note ? " · " + esc(p.note) : "") + "</div>" +
     "</li>";
   }).join("");
   return '<section class="card correct-card">' +
       '<div class="correct-label">✅ Bonne réponse</div>' +
       '<div class="correct-answer">' + SHAPES[state.ok] + " " + esc(state.a[state.ok]) + "</div>" +
       '<p class="correct-note">Question ' + (state.qi + 1) + " / " + state.total +
-        " · plus la bonne réponse est rapide, plus elle rapporte de points.</p>" +
+        (state.special ? " · " + specialLabel(state.special) : " · plus la bonne réponse est rapide, plus elle rapporte de points.") + "</p>" +
     "</section>" +
     '<section class="card progress-card"><h3>📈 Avancée des joueurs</h3>' +
       (rows ? '<ol class="progress-list">' + rows + "</ol>" : '<p class="empty-note">Aucun joueur dans la partie.</p>') +
@@ -1671,7 +1973,7 @@ function feedbackHtml(state, myId) {
   else if (me.answered) { emoji = "💪"; title = "Raté, mais bien tenté !"; }
   else { emoji = "⏰"; title = "Trop tard !"; }
   return '<section class="card feedback"><div class="big-emoji">' + emoji + "</div><h3>" + title + "</h3>" +
-    "<p>" + (me.gain > 0 ? "+" + fmt(me.gain) + " points · " : "") + "Tu es " + rank + (rank === 1 ? "er" : "e") +
+    "<p>" + (me.gain ? gainText(me.gain) + " points · " : "") + "Tu es " + rank + (rank === 1 ? "er" : "e") +
     " avec " + fmt(me.score) + " points.</p>" +
     (me.note ? "<p>" + esc(me.note) + "</p>" : "") +
     pieSvg(me.wedges) +
@@ -1827,7 +2129,8 @@ function mqttPublish(client, topic, envelope) {
 var H = {
   peer: null, code: "", players: {}, spectators: [], questions: [], qi: 0,
   total: 10, temps: 20, cats: CATEGORIES.slice(), phase: "lobby",
-  remaining: 0, deadline: 0, timer: null, botTimers: [], lastTickSec: -1, retries: 0,
+  remaining: 0, deadline: 0, timer: null, botTimers: [], botPlan: [], lastTickSec: -1, retries: 0,
+  paused: false, pauseStartedAt: 0, revealDeadline: 0, revealRemaining: 0, autoTimer: null,
   transport: null, lobbyReady: false, mqttClient: null, mqttConns: {},
   mqttStarting: false, mqttRetries: 0, peerWatchdog: null, heartbeatTimer: null
 };
@@ -1853,6 +2156,8 @@ function hostState(includeChoices) {
   var state = {
     type: "state", phase: H.phase, qi: H.qi, total: H.total, temps: H.temps,
     players: publicPlayers(includeChoices), remaining: Math.max(0, Math.round(H.remaining * 10) / 10),
+    paused: !!H.paused, special: q && H.phase !== "lobby" ? (q.special || null) : null,
+    autoIn: H.phase === "reveal" ? Math.max(0, Math.ceil((H.paused ? H.revealRemaining : Math.max(0, H.revealDeadline - Date.now())) / 1000)) : null,
     cat: q && H.phase !== "lobby" ? q.cat : "", family: q ? CAT_FAMILY[q.cat] : 0,
     q: q && H.phase !== "lobby" ? q.q : "", a: q && H.phase !== "lobby" ? q.a : []
   };
@@ -2154,6 +2459,8 @@ function hostAddBot() {
   broadcast();
 }
 function hostStartGame() {
+  H.paused = false;
+  clearInterval(H.autoTimer);
   hostPlayersArray().forEach(function (p) {
     p.score = 0; p.pos = 0; p.wedges = [false, false, false, false, false, false];
     p.doubleNext = false; p.note = ""; p.gain = 0;
@@ -2167,6 +2474,8 @@ function hostStartQuestion() {
   var q = H.questions[H.qi];
   if (!q) { hostPodium(); return; }
   markSeen(q.q);
+  H.paused = false;
+  clearInterval(H.autoTimer);
   H.phase = "question";
   H.remaining = H.temps;
   H.questionStartedAt = Date.now();
@@ -2179,9 +2488,29 @@ function hostStartQuestion() {
   renderGame(broadcast());
   music.start("question");
   speakQuestion(q);
+  hostStartQuestionTimer();
+  /* Robots démo : délai aléatoire, ~62 % de bonnes réponses (plan conservé pour la pause) */
+  H.botPlan.forEach(function (entry) { clearTimeout(entry.timer); });
+  H.botPlan = hostPlayersArray().filter(function (pl) { return pl.isBot && pl.connected; }).map(function (bot) {
+    var delay = 1200 + Math.random() * Math.max(800, H.temps * 650);
+    var entry = { bot: bot, q: q, remaining: delay, dueAt: Date.now() + delay, timer: null };
+    hostScheduleBot(entry);
+    return entry;
+  });
+}
+function hostScheduleBot(entry) {
+  clearTimeout(entry.timer);
+  entry.timer = setTimeout(function () {
+    if (H.phase !== "question" || H.paused || entry.bot.answered) return;
+    var choice = Math.random() < 0.62 ? entry.q.ok : pick([0, 1, 2, 3].filter(function (i) { return i !== entry.q.ok; }));
+    hostOnAnswer(entry.bot.id, choice);
+  }, Math.max(0, entry.remaining));
+}
+function hostStartQuestionTimer() {
   clearInterval(H.timer);
   var lastBroadcastSec = -1;
   H.timer = setInterval(function () {
+    if (H.paused || H.phase !== "question") return;
     H.remaining = Math.max(0, (H.deadline - Date.now()) / 1000);
     updateTimerDom(H.remaining, H.temps);
     var secs = Math.ceil(H.remaining);
@@ -2190,21 +2519,63 @@ function hostStartQuestion() {
       if (secs !== H.lastTickSec) { H.lastTickSec = secs; sounds.tick(); }
     }
     if (secs !== lastBroadcastSec) { lastBroadcastSec = secs; broadcast(); }
+    /* La question va TOUJOURS jusqu'à la fin du chrono, même si tout le monde a répondu */
     if (H.remaining <= 0) hostReveal();
   }, 100);
-  /* Robots démo : délai aléatoire, ~62 % de bonnes réponses */
-  H.botTimers.forEach(clearTimeout);
-  H.botTimers = hostPlayersArray().filter(function (p) { return p.isBot && p.connected; }).map(function (bot) {
-    var delay = 1200 + Math.random() * Math.max(800, H.temps * 650);
-    return setTimeout(function () {
-      if (H.phase !== "question" || bot.answered) return;
-      var choice = Math.random() < 0.62 ? q.ok : pick([0, 1, 2, 3].filter(function (i) { return i !== q.ok; }));
-      hostOnAnswer(bot.id, choice);
-    }, delay);
-  });
+}
+/* Bouton pause de l'hôte : gèle le chrono (question) ou l'enchaînement automatique (révélation) */
+function hostTogglePause() {
+  if (role !== "host" || (H.phase !== "question" && H.phase !== "reveal")) return;
+  if (!H.paused) {
+    H.paused = true;
+    H.pauseStartedAt = Date.now();
+    if (H.phase === "question") {
+      H.remaining = Math.max(0, (H.deadline - H.pauseStartedAt) / 1000);
+      H.botPlan.forEach(function (entry) {
+        entry.remaining = Math.max(0, entry.dueAt - H.pauseStartedAt);
+        clearTimeout(entry.timer);
+      });
+      if (window.speechSynthesis) { try { window.speechSynthesis.pause(); } catch (e) {} }
+    } else {
+      H.revealRemaining = Math.max(0, H.revealDeadline - H.pauseStartedAt);
+      clearInterval(H.autoTimer);
+    }
+    music.stop();
+  } else {
+    var shift = Date.now() - H.pauseStartedAt;
+    H.paused = false;
+    if (H.phase === "question") {
+      H.deadline += shift;
+      H.questionStartedAt += shift;
+      H.botPlan.forEach(function (entry) {
+        if (!entry.bot.answered) { entry.dueAt = Date.now() + entry.remaining; hostScheduleBot(entry); }
+      });
+      if (window.speechSynthesis) { try { window.speechSynthesis.resume(); } catch (e) {} }
+      music.start(H.remaining <= 5.05 ? "tension" : "question");
+    } else {
+      H.revealDeadline = Date.now() + H.revealRemaining;
+      hostScheduleAutoNext();
+    }
+  }
+  lastRenderKey = "";
+  renderGame(broadcast());
+}
+/* Enchaînement automatique après la révélation (6 s), sauf pause */
+function hostScheduleAutoNext() {
+  clearInterval(H.autoTimer);
+  var lastSec = -1;
+  H.autoTimer = setInterval(function () {
+    if (H.paused || H.phase !== "reveal") return;
+    var left = Math.max(0, H.revealDeadline - Date.now());
+    var secs = Math.ceil(left / 1000);
+    var note = $("autoNextNote");
+    if (note) note.textContent = "(auto dans " + secs + " s)";
+    if (secs !== lastSec) { lastSec = secs; broadcast(); }
+    if (left <= 0) { clearInterval(H.autoTimer); hostNext(); }
+  }, 200);
 }
 function hostOnAnswer(playerId, choice) {
-  if (H.phase !== "question") return;
+  if (H.phase !== "question" || H.paused) return;
   var player = H.players[playerId];
   if (!player || player.answered || typeof choice !== "number" || choice < 0 || choice > 3) return;
   var now = Date.now();
@@ -2214,17 +2585,15 @@ function hostOnAnswer(playerId, choice) {
   player.remainingAtAnswer = Math.max(0, (H.deadline - now) / 1000);
   broadcast();
   renderGame(hostState());
-  hostMaybeEndQuestion();
+  /* Pas de fin anticipée : même si tout le monde a répondu, on attend la fin du chrono */
 }
 function hostMaybeEndQuestion() {
-  if (H.phase !== "question") return;
-  var connected = hostPlayersArray().filter(function (p) { return p.connected; });
-  if (connected.length && connected.every(function (p) { return p.answered; })) hostReveal();
+  /* v6 : volontairement vide — la question va toujours jusqu'au bout du timing */
 }
 function hostReveal() {
-  if (H.phase !== "question") return;
+  if (H.phase !== "question" || H.paused) return;
   clearInterval(H.timer);
-  H.botTimers.forEach(clearTimeout);
+  H.botPlan.forEach(function (entry) { clearTimeout(entry.timer); });
   H.remaining = 0;
   var q = H.questions[H.qi];
   var famIdx = CAT_FAMILY[q.cat];
@@ -2232,29 +2601,59 @@ function hostReveal() {
     p.gain = 0;
     p.note = "";
     p.doubleNext = false;
-    if (p.choice == null) { p.lastOk = null; p.answerMs = null; return; }
+    if (p.choice == null) {
+      p.lastOk = null; p.answerMs = null;
+      if (q.special === "malus") {
+        p.gain = -Math.min(150, p.score || 0);
+        p.score = (p.score || 0) + p.gain;
+        p.note = "💥 Malus : pas de réponse, −150 pts" + (p.gain > -150 ? " (limité à ton score : " + gainText(p.gain) + ")" : "");
+      }
+      return;
+    }
     p.lastOk = p.choice === q.ok;
-    if (!p.lastOk) return;
+    if (!p.lastOk) {
+      if (q.special === "malus") {
+        p.gain = -Math.min(400, p.score || 0);
+        p.score = (p.score || 0) + p.gain;
+        p.pos = Math.max(0, (p.pos || 0) - 1);
+        p.note = "💥 Malus : −400 pts" + (p.gain > -400 ? " (limité à ton score : " + gainText(p.gain) + ")" : "") + " et recul d'une case";
+      }
+      return;
+    }
     var durationMs = Math.max(1, H.temps * 1000);
     var ratio = Math.max(0, Math.min(1, (p.answerMs == null ? durationMs : p.answerMs) / durationMs));
     p.gain = Math.round(1000 - 900 * ratio);
+    if (q.special === "bonus") {
+      p.gain = p.gain * 2;
+      p.note = "⭐ Bonus : points doublés !";
+      p.pos = (p.pos || 0) + 2;
+    } else {
+      if (q.special === "malus") p.note = "🛡️ Malus évité, bravo !";
+      p.pos = (p.pos || 0) + 1;
+    }
     p.score += p.gain;
-    p.pos = (p.pos || 0) + 1;
     p.wedges[famIdx] = true;
   });
   H.phase = "reveal";
+  H.revealRemaining = 6000;
+  H.revealDeadline = Date.now() + H.revealRemaining;
   stopSpeech();
   music.stop();
   sounds.drumroll();
   setTimeout(function () { sounds.correct(); }, 1050);
   lastRenderKey = "";
   renderGame(broadcast());
+  hostScheduleAutoNext();
 }
 function hostNext() {
+  clearInterval(H.autoTimer);
+  H.paused = false;
   if (H.qi + 1 >= H.total) hostPodium();
   else { H.qi++; hostStartQuestion(); }
 }
 function hostPodium() {
+  clearInterval(H.autoTimer);
+  H.paused = false;
   H.phase = "podium";
   stopSpeech();
   music.stop();
@@ -2265,6 +2664,9 @@ function hostPodium() {
 }
 function hostBackToLobby() {
   stopSpeech();
+  clearInterval(H.autoTimer);
+  clearInterval(H.timer);
+  H.paused = false;
   H.phase = "lobby";
   hostPlayersArray().forEach(function (p) {
     p.score = 0; p.pos = 0; p.wedges = [false, false, false, false, false, false];
@@ -2465,6 +2867,9 @@ function playerOnState(state) {
     $("joinBtn").textContent = "Rejoindre";
     sounds.opening();
   }
+  var wasPaused = !!(P.state && P.state.paused);
+  if (state.paused) music.stop();
+  else if (wasPaused && state.phase === "question") music.start("question");
   var phaseKey = state.phase + ":" + state.qi;
   var phaseChanged = phaseKey !== P.lastPhaseKey;
   if (phaseChanged) {
@@ -2477,7 +2882,7 @@ function playerOnState(state) {
     }
     else if (state.phase === "reveal") {
       music.stop();
-      sounds.drumroll();
+      if (!state.paused) sounds.drumroll();
       var me = state.players.filter(function (p) { return p.id === P.id; })[0];
       setTimeout(function () {
         if (P.spectator || !me) sounds.correct();
@@ -2502,7 +2907,7 @@ function playerOnState(state) {
   renderGame(state);
 }
 function hostLocalAnswer(choice) {
-  if (role !== "host" || H.phase !== "question") return;
+  if (role !== "host" || H.phase !== "question" || H.paused) return;
   if (!H.players["host-local"]) {
     H.players["host-local"] = {
       id: "host-local", name: "Animateur", score: 0, connected: true,
@@ -2525,7 +2930,7 @@ document.addEventListener("click", function (e) {
   else if (role === "player") playerAnswer(choice);
 });
 function playerAnswer(choice) {
-  if (P.spectator || P.myChoice != null || !P.state || P.state.phase !== "question") return;
+  if (P.spectator || P.myChoice != null || !P.state || P.state.phase !== "question" || P.state.paused) return;
   P.myChoice = choice;
   sounds.validate();
   if (navigator.vibrate) navigator.vibrate(30);
@@ -2537,7 +2942,7 @@ function playerAnswer(choice) {
 }
 /* Compte à rebours local du joueur entre deux états de l'hôte */
 setInterval(function () {
-  if (role !== "player" || !P.state || P.state.phase !== "question") return;
+  if (role !== "player" || !P.state || P.state.phase !== "question" || P.state.paused) return;
   var remaining = Math.max(0, (P.deadline - Date.now()) / 1000);
   updateTimerDom(remaining, P.state.temps);
   if (remaining <= 5.05 && remaining > 0) {
