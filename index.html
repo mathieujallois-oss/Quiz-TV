@@ -527,14 +527,19 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Aucun compte, aucune installation : les réponses vont directement du téléphone à l'écran de jeu, en WebRTC.</footer>
+  <footer>Quiz TV v4 · connexion renforcée : directe en WebRTC, avec relais de secours automatique si le réseau bloque. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV — aucun serveur de jeu.
-   L'écran hôte crée un PeerJS "quiztv-CODE" et fait autorité.
-   Les joueurs (8 max, puis spectateurs) se connectent à l'hôte.
+   Quiz TV v4 — aucun serveur de jeu à installer.
+   L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
+   PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
+   secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
+   réseaux qui bloquent la signalisation PeerJS (erreur "network").
+   Les joueurs (8 max, puis spectateurs) essaient le direct, puis
+   basculent automatiquement sur le relais. Seuls le prénom et les
+   réponses transitent, le temps de la partie.
    Banque extensible : ajouter des lignes [question, bonne, fausse1,
    fausse2, fausse3] dans BANK, ou des entrées dans les listes des
    générateurs (capitales, dates) plus bas.
@@ -1574,11 +1579,122 @@ function podiumHtml(state, myId, isSpectator) {
   return html;
 }
 
+/* ---------------- Connexion renforcée (v4) ----------------
+   Canal direct PeerJS/WebRTC + relais MQTT public de secours.
+   L'hôte écoute les deux ; le joueur essaie le direct puis bascule. */
+var PEER_OPTIONS = {
+  host: "0.peerjs.com", port: 443, path: "/", secure: true, pingInterval: 5000,
+  config: { iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" },
+    { urls: "stun:stun.mozilla.org:3478" },
+    { urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443",
+             "turn:openrelay.metered.ca:443?transport=tcp"],
+      username: "openrelayproject", credential: "openrelayproject" }
+  ] }
+};
+var PEER_CDNS = [
+  "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js",
+  "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"
+];
+var MQTT_CDNS = [
+  "https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js",
+  "https://unpkg.com/mqtt@5/dist/mqtt.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js"
+];
+var MQTT_BROKERS = [
+  "wss://broker.emqx.io:8084/mqtt",
+  "wss://broker.hivemq.com:8884/mqtt",
+  "wss://test.mosquitto.org:8081/mqtt"
+];
+function loadScriptAny(urls, isReady, done) {
+  if (isReady()) { done(true); return; }
+  var i = 0;
+  function attempt() {
+    if (isReady()) { done(true); return; }
+    if (i >= urls.length) { done(false); return; }
+    var script = document.createElement("script");
+    var settled = false;
+    var timer = setTimeout(function () { finish(false); }, 7000);
+    function finish(ok) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (ok && isReady()) done(true);
+      else { i++; attempt(); }
+    }
+    script.onload = function () { finish(true); };
+    script.onerror = function () { finish(false); };
+    script.src = urls[i];
+    document.head.appendChild(script);
+  }
+  attempt();
+}
+function loadPeerJs(done) {
+  loadScriptAny(PEER_CDNS, function () { return typeof Peer !== "undefined"; }, done);
+}
+function loadMqttJs(done) {
+  loadScriptAny(MQTT_CDNS, function () {
+    return typeof mqtt !== "undefined" && mqtt && typeof mqtt.connect === "function";
+  }, done);
+}
+function mqttTopic(code, dir) { return "quiztv/v4/" + code.toLowerCase() + "/" + dir; }
+/* Connecte au premier relais joignable ; ensuite mqtt.js reconnecte tout seul.
+   onReady(client, firstTime), onMessage(topic, envelope), onFail() si aucun relais. */
+function mqttConnectRelay(subscribeTopic, onMessage, onReady, onFail) {
+  var brokerIndex = 0, ready = false, dead = false;
+  function tryBroker() {
+    if (dead) return;
+    if (brokerIndex >= MQTT_BROKERS.length) { if (!ready) onFail(); return; }
+    var client;
+    try {
+      client = mqtt.connect(MQTT_BROKERS[brokerIndex], {
+        clientId: "quiztv-" + Math.random().toString(36).slice(2, 12),
+        clean: true, connectTimeout: 6000, keepalive: 30, reconnectPeriod: 2500
+      });
+    } catch (e) { brokerIndex++; tryBroker(); return; }
+    var watchdog = setTimeout(function () {
+      if (!ready) { try { client.end(true); } catch (e) {} brokerIndex++; tryBroker(); }
+    }, 8000);
+    client.on("connect", function () {
+      clearTimeout(watchdog);
+      client.subscribe(subscribeTopic, { qos: 1 }, function () {
+        var first = !ready;
+        ready = true;
+        onReady(client, first);
+      });
+    });
+    client.on("message", function (topic, payload) {
+      var env = null;
+      try { env = JSON.parse(payload.toString()); } catch (e) {}
+      if (env && typeof env === "object") onMessage(topic, env);
+    });
+    client.on("error", function () {
+      if (!ready) {
+        clearTimeout(watchdog);
+        try { client.end(true); } catch (e) {}
+        brokerIndex++;
+        tryBroker();
+      }
+    });
+  }
+  tryBroker();
+  return { stop: function () { dead = true; } };
+}
+function mqttPublish(client, topic, envelope) {
+  if (!client || !client.connected) return false;
+  try { client.publish(topic, JSON.stringify(envelope), { qos: 1 }); return true; }
+  catch (e) { return false; }
+}
+
 /* ---------------- Hôte (écran TV, autoritaire) ---------------- */
 var H = {
   peer: null, code: "", players: {}, spectators: [], questions: [], qi: 0,
   total: 10, temps: 20, cats: CATEGORIES.slice(), phase: "lobby",
-  remaining: 0, deadline: 0, timer: null, botTimers: [], lastTickSec: -1, retries: 0
+  remaining: 0, deadline: 0, timer: null, botTimers: [], lastTickSec: -1, retries: 0,
+  transport: null, lobbyReady: false, mqttClient: null, mqttConns: {},
+  mqttStarting: false, mqttRetries: 0, peerWatchdog: null, heartbeatTimer: null
 };
 function hostPlayersArray() {
   return Object.keys(H.players).map(function (id) { return H.players[id]; });
@@ -1617,11 +1733,16 @@ function hostState(includeChoices) {
 function broadcast() {
   var publicState = hostState(false);
   hostPlayersArray().forEach(function (p) {
-    if (p.conn && p.conn.open) { try { p.conn.send(publicState); } catch (e) {} }
+    if (p.conn && p.conn.open && !p.conn.isMqtt) { try { p.conn.send(publicState); } catch (e) {} }
   });
   H.spectators.forEach(function (conn) {
-    if (conn.open) { try { conn.send(publicState); } catch (e) {} }
+    if (conn.open && !conn.isMqtt) { try { conn.send(publicState); } catch (e) {} }
   });
+  /* Joueurs sur le relais de secours : un seul envoi pour tous */
+  if (H.mqttClient) {
+    mqttPublish(H.mqttClient, mqttTopic(H.code, "to-players"),
+      { from: "host", to: "all", data: publicState });
+  }
   return hostState(true);
 }
 function genCode() {
@@ -1634,50 +1755,183 @@ function joinUrl(code) {
   return base + "?partie=" + code;
 }
 function hostCreate() {
-  if (typeof Peer === "undefined") {
-    showError("Le module de connexion (PeerJS) n'a pas pu se charger. Vérifie ta connexion internet, puis recharge la page.");
-    return;
-  }
   ensureAudio();
   showError("");
   role = "host";
+  H.code = genCode();
   H.retries = 0;
-  hostOpenPeer();
+  H.transport = null;
+  H.lobbyReady = false;
+  H.players = {};
+  H.spectators = [];
+  H.mqttConns = {};
+  H.mqttRetries = 0;
+  if (H.peer) { try { H.peer.destroy(); } catch (e) {} H.peer = null; }
+  if (H.mqttClient) { try { H.mqttClient.end(true); } catch (e) {} H.mqttClient = null; }
+  $("createBtn").disabled = true;
+  $("createBtn").textContent = "Connexion au salon…";
+  loadPeerJs(function (ok) {
+    if (ok) hostOpenPeer();
+    else hostOpenMqttOnly();
+  });
 }
 function hostOpenPeer() {
-  H.code = genCode();
-  $("createBtn").disabled = true;
-  $("createBtn").textContent = "Création de la partie…";
-  H.peer = new Peer("quiztv-" + H.code.toLowerCase());
-  H.peer.on("open", function () {
-    $("createBtn").disabled = false;
-    $("createBtn").textContent = "Créer la partie";
-    var url = joinUrl(H.code);
-    $("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=340x340&margin=10&data=" + encodeURIComponent(url);
-    $("lobbyCode").textContent = H.code;
-    $("joinLink").textContent = url;
-    $("lobbySettings").textContent = H.total + " questions · " + H.temps + " s par question · " +
-      (H.voiceGoogle ? "voix Google activée · " : "") +
-      (H.cats.length === CATEGORIES.length ? "toutes catégories mélangées" : H.cats.join(", "));
-    hostUpdateLobby();
-    showScreen("lobby");
-    sounds.opening();
-    setTimeout(function () { if (H.phase === "lobby") music.start("lobby"); }, 1700);
+  var peer;
+  try {
+    peer = new Peer("quiztv-" + H.code.toLowerCase(), PEER_OPTIONS);
+  } catch (e) { hostPeerFailed("network"); return; }
+  H.peer = peer;
+  clearTimeout(H.peerWatchdog);
+  H.peerWatchdog = setTimeout(function () {
+    if (H.peer === peer && !H.lobbyReady) hostPeerFailed("network");
+  }, 9000);
+  peer.on("open", function () {
+    if (H.peer !== peer) return;
+    clearTimeout(H.peerWatchdog);
+    if (!H.transport) H.transport = "peer";
+    hostLobbyReady();
   });
-  H.peer.on("connection", function (conn) { hostOnConnection(conn); });
-  H.peer.on("error", function (err) {
-    if (err && err.type === "unavailable-id" && H.retries < 5) {
-      H.retries++;
-      try { H.peer.destroy(); } catch (e) {}
-      hostOpenPeer();
-      return;
+  peer.on("connection", function (conn) { hostOnConnection(conn); });
+  peer.on("error", function (err) {
+    if (H.peer !== peer || H.lobbyReady) return;
+    hostPeerFailed(err && err.type ? err.type : "network");
+  });
+  peer.on("disconnected", function () {
+    if (H.peer === peer && H.lobbyReady && !peer.destroyed) {
+      try { peer.reconnect(); } catch (e) {}
     }
-    $("createBtn").disabled = false;
-    $("createBtn").textContent = "Créer la partie";
-    showError("Connexion impossible pour créer la partie (" + (err && err.type ? err.type : "erreur réseau") +
-      "). Vérifie ta connexion internet puis réessaie.");
   });
-  H.peer.on("disconnected", function () { try { H.peer.reconnect(); } catch (e) {} });
+}
+function hostPeerFailed(type) {
+  clearTimeout(H.peerWatchdog);
+  if (H.peer) { try { H.peer.destroy(); } catch (e) {} H.peer = null; }
+  if (type === "unavailable-id" && H.retries < 5) {
+    /* Code déjà pris : on en tire un autre, le QR n'est pas encore affiché */
+    H.retries++;
+    H.code = genCode();
+    hostOpenPeer();
+    return;
+  }
+  if (H.retries < 2) {
+    H.retries++;
+    $("createBtn").textContent = "Nouvelle tentative (" + (H.retries + 1) + "/3)…";
+    setTimeout(hostOpenPeer, 900 * H.retries);
+    return;
+  }
+  /* Le direct est bloqué sur ce réseau : relais de secours, même code */
+  hostOpenMqttOnly();
+}
+function hostOpenMqttOnly() {
+  $("createBtn").textContent = "Connexion de secours…";
+  hostStartMqttListener(function (ok) {
+    if (ok) {
+      if (!H.transport) H.transport = "mqtt";
+      hostLobbyReady();
+    } else if (!H.lobbyReady) {
+      $("createBtn").disabled = false;
+      $("createBtn").textContent = "Créer la partie";
+      showError("Connexion impossible pour créer la partie : le réseau bloque à la fois la connexion directe et le relais de secours. " +
+        "Essaie en Wi-Fi plutôt qu'en données mobiles (ou l'inverse), désactive un éventuel VPN, puis réessaie.");
+    }
+  });
+}
+function hostLobbyReady() {
+  if (H.lobbyReady) return;
+  H.lobbyReady = true;
+  $("createBtn").disabled = false;
+  $("createBtn").textContent = "Créer la partie";
+  var url = joinUrl(H.code);
+  var qr = $("qrImg");
+  qr.onerror = function () {
+    qr.onerror = function () { qr.onerror = null; qr.style.display = "none"; };
+    qr.src = "https://quickchart.io/qr?size=340&margin=2&text=" + encodeURIComponent(url);
+  };
+  qr.style.display = "";
+  qr.src = "https://api.qrserver.com/v1/create-qr-code/?size=340x340&margin=10&data=" + encodeURIComponent(url);
+  $("lobbyCode").textContent = H.code;
+  $("joinLink").textContent = url;
+  $("lobbySettings").textContent = H.total + " questions · " + H.temps + " s par question · " +
+    (H.voiceGoogle ? "voix Google activée · " : "") +
+    (H.cats.length === CATEGORIES.length ? "toutes catégories mélangées" : H.cats.join(", ")) +
+    (H.transport === "mqtt" ? " · connexion de secours" : " · connexion directe + secours");
+  hostUpdateLobby();
+  showScreen("lobby");
+  sounds.opening();
+  setTimeout(function () { if (H.phase === "lobby") music.start("lobby"); }, 1700);
+  /* Écoute aussi le relais : un téléphone dont le direct échoue basculera dessus */
+  hostStartMqttListener(null);
+  clearInterval(H.heartbeatTimer);
+  H.heartbeatTimer = setInterval(hostMqttHeartbeatCheck, 5000);
+}
+/* Relais de secours côté hôte : chaque téléphone devient une connexion virtuelle */
+function hostStartMqttListener(done) {
+  if (H.mqttClient) { if (done) done(true); return; }
+  if (H.mqttStarting) {
+    if (done) {
+      var wait = setInterval(function () {
+        if (!H.mqttStarting) { clearInterval(wait); done(!!H.mqttClient); }
+      }, 300);
+    }
+    return;
+  }
+  H.mqttStarting = true;
+  loadMqttJs(function (loaded) {
+    if (!loaded) { H.mqttStarting = false; if (done) done(false); return; }
+    mqttConnectRelay(mqttTopic(H.code, "to-host"),
+      function (topic, env) { hostOnMqttMessage(env); },
+      function (client, first) {
+        H.mqttClient = client;
+        H.mqttStarting = false;
+        if (!first) broadcast(); /* reconnexion du relais : resynchroniser */
+        if (done) done(true);
+      },
+      function () {
+        H.mqttStarting = false;
+        if (done) done(false);
+        else if (H.lobbyReady && H.mqttRetries < 2) {
+          H.mqttRetries++;
+          setTimeout(function () { hostStartMqttListener(null); }, 5000);
+        }
+      });
+  });
+}
+function hostOnMqttMessage(env) {
+  if (!env.from || !env.data || typeof env.data !== "object") return;
+  var clientId = String(env.from);
+  var conn = H.mqttConns[clientId];
+  if (!conn) {
+    conn = {
+      isMqtt: true, open: true, clientId: clientId, playerId: null,
+      lastSeen: Date.now(), handlers: { data: [], close: [], error: [] },
+      on: function (event, fn) { if (this.handlers[event]) this.handlers[event].push(fn); },
+      send: function (data) {
+        mqttPublish(H.mqttClient, mqttTopic(H.code, "to-players"),
+          { from: "host", to: clientId, data: data });
+      }
+    };
+    H.mqttConns[clientId] = conn;
+    hostOnConnection(conn);
+  }
+  conn.lastSeen = Date.now();
+  if (env.data.type === "bye") {
+    delete H.mqttConns[clientId];
+    conn.open = false;
+    hostOnDisconnect(conn);
+    return;
+  }
+  if (env.data.type === "ping") return;
+  conn.handlers.data.forEach(function (fn) { fn(env.data); });
+}
+function hostMqttHeartbeatCheck() {
+  var now = Date.now();
+  Object.keys(H.mqttConns).forEach(function (clientId) {
+    var conn = H.mqttConns[clientId];
+    if (now - conn.lastSeen > 30000) {
+      delete H.mqttConns[clientId];
+      conn.open = false;
+      hostOnDisconnect(conn);
+    }
+  });
 }
 function hostUpdateLobby() {
   var players = hostPlayersArray();
@@ -1892,43 +2146,77 @@ var P = {
   peer: null, conn: null, id: "p-" + Math.random().toString(36).slice(2, 11),
   name: "", code: "", spectator: false, myChoice: null, state: null,
   deadline: 0, gotState: false, reconnecting: false, reconnectTries: 0,
-  lastPhaseKey: "", lastTickSec: -1, joinTimeout: null
+  lastPhaseKey: "", lastTickSec: -1, joinTimeout: null,
+  transport: null, generation: 0, mqttClient: null, pingTimer: null, peerWatchdog: null
 };
 function playerJoin(code, name) {
-  if (typeof Peer === "undefined") {
-    showError("Le module de connexion (PeerJS) n'a pas pu se charger. Vérifie ta connexion internet, puis recharge la page.");
-    return;
-  }
   ensureAudio();
   showError("");
   role = "player";
-  P.code = code; P.name = name; P.gotState = false; P.spectator = false; P.reconnectTries = 0;
+  P.code = code; P.name = name; P.gotState = false; P.spectator = false;
+  P.reconnectTries = 0; P.transport = null; P.myChoice = null; P.state = null;
+  var gen = ++P.generation;
   $("joinBtn").disabled = true;
   $("joinBtn").textContent = "Connexion à la partie…";
-  if (P.peer) { try { P.peer.destroy(); } catch (e) {} }
-  P.peer = new Peer();
-  P.peer.on("open", function () { playerConnect(); });
-  P.peer.on("error", function (err) {
-    if (!P.gotState && err && err.type === "peer-unavailable") playerJoinFailed();
-  });
-  P.peer.on("disconnected", function () { try { P.peer.reconnect(); } catch (e) {} });
+  if (P.peer) { try { P.peer.destroy(); } catch (e) {} P.peer = null; }
+  if (P.mqttClient) { try { P.mqttClient.end(true); } catch (e) {} P.mqttClient = null; }
+  clearInterval(P.pingTimer);
   clearTimeout(P.joinTimeout);
-  P.joinTimeout = setTimeout(function () { if (!P.gotState) playerJoinFailed(); }, 9000);
+  P.joinTimeout = setTimeout(function () {
+    if (gen === P.generation && !P.gotState) playerJoinFailed();
+  }, 30000);
+  loadPeerJs(function (ok) {
+    if (gen !== P.generation) return;
+    if (ok) playerOpenPeer(gen);
+    else playerOpenMqtt(gen);
+  });
 }
-function playerConnect() {
-  P.conn = P.peer.connect("quiztv-" + P.code.toLowerCase(), { reliable: true });
-  P.conn.on("open", function () {
-    P.conn.send({ type: "join", id: P.id, name: P.name });
+function playerOpenPeer(gen) {
+  var peer;
+  try { peer = new Peer(PEER_OPTIONS); }
+  catch (e) { playerOpenMqtt(gen); return; }
+  P.peer = peer;
+  clearTimeout(P.peerWatchdog);
+  P.peerWatchdog = setTimeout(function () {
+    if (gen === P.generation && !P.gotState && P.transport !== "mqtt") playerOpenMqtt(gen);
+  }, 8000);
+  peer.on("open", function () {
+    if (gen !== P.generation || P.transport === "mqtt") return;
+    clearTimeout(P.peerWatchdog);
+    P.transport = "peer";
+    playerConnect(gen);
+  });
+  peer.on("error", function (err) {
+    if (gen !== P.generation || P.gotState || P.transport === "mqtt") return;
+    /* peer-unavailable : hôte sur le relais de secours. network : direct bloqué.
+       Dans les deux cas, on bascule sur le relais sans attendre. */
+    playerOpenMqtt(gen);
+  });
+  peer.on("disconnected", function () {
+    if (gen === P.generation && P.gotState && P.transport === "peer" && !peer.destroyed) {
+      try { peer.reconnect(); } catch (e) {}
+    }
+  });
+}
+function playerConnect(gen) {
+  var conn = P.peer.connect("quiztv-" + P.code.toLowerCase(), { reliable: true });
+  playerAttachConn(conn, gen);
+}
+function playerAttachConn(conn, gen) {
+  P.conn = conn;
+  conn.on("open", function () {
+    if (gen !== P.generation) return;
+    conn.send({ type: "join", id: P.id, name: P.name });
     if (P.myChoice != null && P.state && P.state.phase === "question") {
       setTimeout(function () {
-        if (P.conn && P.conn.open && P.myChoice != null) {
-          try { P.conn.send({ type: "answer", choice: P.myChoice }); } catch (e) {}
+        if (P.conn === conn && conn.open && P.myChoice != null) {
+          try { conn.send({ type: "answer", choice: P.myChoice }); } catch (e) {}
         }
       }, 400);
     }
   });
-  P.conn.on("data", function (data) {
-    if (!data || typeof data !== "object") return;
+  conn.on("data", function (data) {
+    if (gen !== P.generation || !data || typeof data !== "object") return;
     if (data.type === "welcome") {
       if (data.id) P.id = data.id;
       P.spectator = !!data.spectator;
@@ -1937,18 +2225,84 @@ function playerConnect() {
       playerOnState(data);
     }
   });
-  P.conn.on("close", function () { playerOnDisconnect(); });
-  P.conn.on("error", function () { playerOnDisconnect(); });
+  conn.on("close", function () {
+    if (gen !== P.generation) return;
+    if (!P.gotState && P.transport === "peer") playerOpenMqtt(gen);
+    else playerOnDisconnect(gen);
+  });
+  conn.on("error", function () {
+    if (gen !== P.generation) return;
+    if (!P.gotState && P.transport === "peer") playerOpenMqtt(gen);
+    else playerOnDisconnect(gen);
+  });
+}
+/* Relais de secours côté joueur */
+function playerOpenMqtt(gen) {
+  if (gen !== P.generation || P.transport === "mqtt") return;
+  P.transport = "mqtt";
+  clearTimeout(P.peerWatchdog);
+  if (P.peer) { try { P.peer.destroy(); } catch (e) {} P.peer = null; }
+  if (!P.gotState) $("joinBtn").textContent = "Connexion de secours…";
+  loadMqttJs(function (loaded) {
+    if (gen !== P.generation) return;
+    if (!loaded) { if (!P.gotState) playerJoinFailed(); return; }
+    mqttConnectRelay(mqttTopic(P.code, "to-players"),
+      function (topic, env) {
+        if (gen !== P.generation || !env.data) return;
+        if (env.to !== "all" && env.to !== P.id) return;
+        if (P.conn && P.conn.isMqtt) P.conn.emitData(env.data);
+      },
+      function (client, first) {
+        if (gen !== P.generation) { try { client.end(true); } catch (e) {} return; }
+        P.mqttClient = client;
+        if (first) {
+          var conn = {
+            isMqtt: true, open: true,
+            handlers: { open: [], data: [], close: [], error: [] },
+            on: function (event, fn) { if (this.handlers[event]) this.handlers[event].push(fn); },
+            emitData: function (data) {
+              this.handlers.data.forEach(function (fn) { fn(data); });
+            },
+            send: function (data) {
+              mqttPublish(P.mqttClient, mqttTopic(P.code, "to-host"),
+                { from: P.id, to: "host", data: data });
+            }
+          };
+          playerAttachConn(conn, gen);
+          conn.handlers.open.forEach(function (fn) { fn(); });
+          clearInterval(P.pingTimer);
+          P.pingTimer = setInterval(function () {
+            if (P.conn && P.conn.isMqtt) {
+              try { P.conn.send({ type: "ping" }); } catch (e) {}
+            }
+          }, 8000);
+        } else if (P.conn && P.conn.isMqtt) {
+          /* Relais reconnecté : se représenter à l'hôte, réponse comprise */
+          P.conn.send({ type: "join", id: P.id, name: P.name });
+          if (P.myChoice != null && P.state && P.state.phase === "question") {
+            setTimeout(function () {
+              if (P.conn && P.conn.isMqtt && P.myChoice != null) {
+                try { P.conn.send({ type: "answer", choice: P.myChoice }); } catch (e) {}
+              }
+            }, 400);
+          }
+        }
+      },
+      function () { if (gen === P.generation && !P.gotState) playerJoinFailed(); });
+  });
 }
 function playerJoinFailed() {
   clearTimeout(P.joinTimeout);
+  clearInterval(P.pingTimer);
   $("joinBtn").disabled = false;
   $("joinBtn").textContent = "Rejoindre";
   showScreen("home");
-  showError("Partie introuvable : vérifie le code affiché sur la télé (6 caractères) et que la partie est bien créée, puis réessaie.");
+  showError("Partie introuvable : vérifie le code affiché sur la télé (6 caractères), que la partie est bien créée, " +
+    "et ta connexion (Wi-Fi ou données mobiles, sans VPN), puis réessaie.");
 }
-function playerOnDisconnect() {
+function playerOnDisconnect(gen) {
   if (!P.gotState) return;
+  if (P.transport === "mqtt") return; /* le relais reconnecte tout seul */
   if (P.reconnectTries >= 12) {
     P.reconnecting = false;
     showScreen("home");
@@ -1962,7 +2316,7 @@ function playerOnDisconnect() {
   lastRenderKey = "";
   if (P.state) renderGame(P.state);
   setTimeout(function () {
-    if (P.peer && !P.peer.destroyed) playerConnect();
+    if (gen === P.generation && P.peer && !P.peer.destroyed) playerConnect(gen);
   }, 2000);
 }
 function playerOnState(state) {
@@ -2155,9 +2509,12 @@ function init() {
     $("joinCard").classList.add("join-highlight");
     setTimeout(function () { $("joinCard").scrollIntoView({ block: "center", behavior: "smooth" }); }, 60);
   }
-  if (typeof Peer === "undefined") {
-    showError("Le module de connexion (PeerJS) n'a pas pu se charger. Vérifie ta connexion internet, puis recharge la page.");
-  }
+  /* Connexion v4 : modules chargés à la demande, avec relais de secours */
+  window.addEventListener("beforeunload", function () {
+    if (role === "player" && P.conn && P.conn.isMqtt) {
+      try { P.conn.send({ type: "bye" }); } catch (e) {}
+    }
+  });
   if (document.documentElement.dataset.hatchTarget === "tv") {
     setTimeout(function () { $("createBtn").focus({ preventScroll: true }); }, 80);
   }
