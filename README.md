@@ -26,3 +26,6 @@ Banque très agrandie : **2 901 questions** différentes (contre 902), dont une 
 
 ## v7 : classiques cinéma/séries et K-pop
 Ajout de questions sur les classiques demandés : Breaking Bad, The Shield, Prison Break, The Wire, Stranger Things, Buffy contre les vampires, Vampire Diaries, Alice in Borderland, Squid Game, Pulp Fiction, Kill Bill, Scarface, Le Parrain et Le Cinquième Élément. Ajout des questions K-pop fournies : TREASURE chez YG Entertainment, « BAD » d'ATEEZ sorti en 2026, le maknae comme plus jeune membre, et Seungmin comme membre de Stray Kids. Banque portée à **2 962 questions différentes**, dédoublonnage global par texte de question.
+
+## v8 : illustrations liées aux questions
+Chaque question peut afficher une illustration à côté du texte, sur la télé comme sur les téléphones. Choix fiable : illustrations SVG générées localement dans la page selon la catégorie et les mots de la question (cinéma, K-pop, sport, géographie, bus…), sans photo externe. Donc aucun lien d'image cassé, aucun ralentissement, aucun problème de droits sur les affiches de films/séries, et aucun spoiler car les réponses ne sont jamais utilisées pour choisir l'image. Option **Images des questions : Oui/Non** à la création, mémorisée.
