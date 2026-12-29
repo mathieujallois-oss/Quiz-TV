@@ -45,3 +45,8 @@ Mise en page adaptée à l'appareil et à l'orientation, détectés automatiquem
 ## v12 : libellés entiers, smartphone défilable, TV un écran
 
 Correction de la capture v11 en paysage (catégories coupées, Rapide/Classique/Longue cassés, bouton Créer par-dessus la dernière rangée) : libellés de réglages raccourcis et jamais cassés, catégories TV en 6 colonnes x 3 rangées avec noms entiers sur une ligne. Sur smartphone, surtout en portrait, l'accueil se défile normalement en une colonne avec de grosses cibles tactiles ; seul le mode TV paysage (`?tv=1`) reste borné à un seul écran sans défilement, y compris en aperçu basse hauteur.
+
+
+## v13 : TV plein écran
+
+Correction de la photo v12 sur vraie TV (interface sur la moitié haute, moitié basse vide) : la chaîne de hauteurs `html → body → .wrap → main → section → grille → carte` est rétablie (`#screen-home` n'avait pas de hauteur, le `height:100%` de la carte se calculait donc sur le contenu). En mode TV, l'accueil remplit tout l'écran : titre, réglages, catégories en 6 x 3 dans la rangée extensible et bouton Créer se partagent la hauteur réelle (tailles en `dvh`), salon plein écran aussi. Smartphone et tablette inchangés.

@@ -856,6 +856,95 @@
     html[data-quiz-tv="1"] .cat-count { display: none; }
     html[data-quiz-tv="1"] #createBtn { min-height: 46px; font-size: 20px; }
   }
+
+  /* ===== v13 : TV plein écran, plus de moitié vide en bas =====
+     Photo v12 sur vraie TV : l'accueil ne prenait que la moitié haute.
+     Cause : #screen-home n'avait pas de hauteur, donc le height:100% de
+     .home-grid et de la carte se calculait sur un parent en hauteur auto
+     (le contenu), malgré .wrap en 100dvh. On rétablit toute la chaîne
+     html -> body -> .wrap -> main -> section -> grille -> carte, et les
+     tailles suivent la hauteur réelle de l'écran (dvh) : réglages,
+     catégories (rangée extensible) et bouton se partagent tout l'écran. */
+  html[data-quiz-tv="1"], html[data-quiz-tv="1"] body { height: 100%; }
+  html[data-quiz-tv="1"] body { min-height: 100dvh; }
+  html[data-quiz-tv="1"] .wrap {
+    width: 100%; max-width: none; height: 100dvh; min-height: 100dvh;
+    display: flex; flex-direction: column;
+    padding: clamp(8px,1.6dvh,20px) clamp(14px,2vw,36px);
+  }
+  html[data-quiz-tv="1"] main { flex: 1 1 auto; min-height: 0; display: flex; }
+  html[data-quiz-tv="1"] main > section:not(.hidden) {
+    flex: 1 1 auto; width: 100%; height: 100%; min-height: 0;
+  }
+  html[data-quiz-tv="1"] #screen-home .home-grid {
+    height: 100%; min-height: 0; align-items: stretch;
+  }
+  html[data-quiz-tv="1"] #screen-home .card:first-child {
+    height: 100%; min-height: 0; align-self: stretch;
+    padding: clamp(14px,2.6dvh,34px) clamp(18px,2.4vw,44px);
+    row-gap: clamp(6px,1.5dvh,18px); column-gap: clamp(14px,1.8vw,34px);
+    border-radius: clamp(20px,3dvh,36px);
+  }
+  html[data-quiz-tv="1"] .topbar { margin-bottom: clamp(6px,1.4dvh,18px); }
+  html[data-quiz-tv="1"] .brand .logo {
+    width: clamp(42px,7dvh,76px); height: clamp(42px,7dvh,76px);
+    font-size: clamp(25px,4.4dvh,46px); border-radius: clamp(12px,2dvh,22px);
+  }
+  html[data-quiz-tv="1"] .brand .name { font-size: clamp(30px,5.2dvh,58px); }
+  html[data-quiz-tv="1"] .brand .version { font-size: clamp(11px,1.8dvh,17px); }
+  html[data-quiz-tv="1"] .mute-btn {
+    min-height: clamp(44px,7dvh,72px); padding: 8px clamp(16px,2vw,30px);
+    font-size: clamp(15px,2.7dvh,27px);
+  }
+  html[data-quiz-tv="1"] #hostTitle { font-size: clamp(28px,5dvh,56px); }
+  html[data-quiz-tv="1"] #screen-home .opt-label { font-size: clamp(13px,2.3dvh,23px); }
+  html[data-quiz-tv="1"] #screen-home .opt-cats .mini-btn {
+    min-height: clamp(34px,5.4dvh,56px); font-size: clamp(13px,2.3dvh,23px);
+    padding: 4px clamp(12px,1.6vw,26px);
+  }
+  html[data-quiz-tv="1"] #screen-home .seg { gap: clamp(6px,1vw,16px); }
+  html[data-quiz-tv="1"] #screen-home .seg button {
+    min-height: clamp(58px,11dvh,118px);
+    font-size: clamp(16px,3.2dvh,34px);
+    padding: clamp(6px,1.2dvh,16px) 6px;
+    border-radius: clamp(13px,2.2dvh,24px);
+  }
+  html[data-quiz-tv="1"] #screen-home .seg button small { font-size: clamp(11px,2.1dvh,21px); }
+  html[data-quiz-tv="1"] #catGrid { gap: clamp(6px,1.2dvh,14px) clamp(6px,1vw,16px); }
+  html[data-quiz-tv="1"] #catGrid label {
+    font-size: clamp(14px,2.9dvh,30px);
+    padding: clamp(5px,1dvh,14px) clamp(10px,1.2vw,22px) clamp(5px,1dvh,14px) clamp(14px,1.5vw,28px);
+    border-radius: clamp(12px,2.2dvh,24px); gap: clamp(7px,1vw,16px);
+  }
+  html[data-quiz-tv="1"] #catGrid input {
+    width: clamp(18px,3.4dvh,36px); height: clamp(18px,3.4dvh,36px);
+  }
+  html[data-quiz-tv="1"] .cat-count { font-size: clamp(12px,2.3dvh,23px); }
+  html[data-quiz-tv="1"] #createBtn {
+    min-height: clamp(58px,10dvh,108px);
+    font-size: clamp(24px,4.4dvh,48px);
+    border-radius: clamp(16px,2.8dvh,30px);
+  }
+  /* Salon aussi plein écran sur TV */
+  html[data-quiz-tv="1"] #screen-lobby .lobby-grid { height: 100%; min-height: 0; align-items: stretch; }
+  html[data-quiz-tv="1"] #screen-lobby .card { height: 100%; min-height: 0; }
+  /* Aperçu tv=1 sur petit écran paysage : compact, mais toujours plein écran */
+  @media (max-height: 560px) {
+    html[data-quiz-tv="1"] .wrap { padding: 6px 12px; }
+    html[data-quiz-tv="1"] .topbar { margin-bottom: 4px; }
+    html[data-quiz-tv="1"] .brand .logo { width: 30px; height: 30px; font-size: 18px; border-radius: 9px; }
+    html[data-quiz-tv="1"] .brand .name { font-size: 21px; }
+    html[data-quiz-tv="1"] .mute-btn { min-height: 32px; font-size: 13px; padding: 4px 12px; }
+    html[data-quiz-tv="1"] #screen-home .card:first-child { padding: 8px 12px; row-gap: 3px; }
+    html[data-quiz-tv="1"] #hostTitle { font-size: 20px; }
+    html[data-quiz-tv="1"] #screen-home .opt-label { font-size: 11px; }
+    html[data-quiz-tv="1"] #screen-home .opt-cats .mini-btn { min-height: 26px; font-size: 12px; padding: 2px 10px; }
+    html[data-quiz-tv="1"] #screen-home .seg button { min-height: 44px; font-size: 14px; padding: 4px 3px; }
+    html[data-quiz-tv="1"] #screen-home .seg button small { font-size: 10.5px; }
+    html[data-quiz-tv="1"] #catGrid label { font-size: 13px; padding: 3px 8px 3px 12px; }
+    html[data-quiz-tv="1"] #catGrid input { width: 16px; height: 16px; }
+    html[data-quiz-tv="1"] #createBtn { min-height: 46px; font-size: 20px; }
+  }
 </style>
 </head>
 <body>
@@ -864,7 +953,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v12</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v13</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -964,12 +1053,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v12 · thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v13 · thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v12 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v13 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
