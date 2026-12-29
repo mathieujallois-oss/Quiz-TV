@@ -148,3 +148,30 @@ permanence. Plus d'animation d'entrée sur les fenêtres, fond stable, et
 plus de `scrollTo` à chaque écran sur TV. L'application Android TV charge
 le jeu depuis GitHub Pages : elle profitera de la v18 automatiquement
 après le push, sans réinstaller l'APK.
+
+## v19 : podium lisible, prénoms entiers, sans formes ni quasi-doublons
+
+Correction de la photo podium v18 : les boutons **Rejouer / Retour au
+salon** restent dans la zone sûre, avec hauteur et ombre bornées, sans
+bord bas rogné. Pendant la partie, le prénom de chaque joueur a une
+colonne prioritaire dans l'avancée : il ne peut plus être écrasé par le
+statut, le gain et le total jusqu'à ne laisser que la première lettre ;
+l'avatar-initiale redondant de cette ligne est retiré.
+
+Les formes triangle / losange / rond / carré sont retirées des boutons
+de réponse, de l'écran bonne réponse et de la lecture vocale : en mode
+**Tout lire**, la voix annonce simplement les 4 réponses, puis la bonne
+réponse sans nom de forme.
+
+Le tirage évite maintenant deux questions quasi identiques dans la même
+partie, y compris une question et son inverse : par exemple « Qui a
+écrit « Les Misérables » ? » ne peut plus être suivi de « Laquelle de
+ces œuvres a été écrite par Victor Hugo ? ». Même protection pour les
+capitales, dates, personnages, réalisateurs, éléments, planètes,
+lettres et chiffres romains générés dans les deux sens, plus comparaison
+du sujet et des mots significatifs pour les questions rédigées. Si une
+sélection très réduite ne permettait pas de remplir la partie, le tirage
+relâche progressivement la ressemblance, jamais le doublon exact.
+L'application Android TV charge le jeu depuis GitHub Pages : elle
+profitera de la v19 automatiquement après le push, sans réinstaller
+l'APK.

@@ -1175,6 +1175,87 @@
     html[data-quiz-tv="1"] #catGrid .cat-toggle { font-size: 13px; padding: 3px 8px 3px 12px; }
     html[data-quiz-tv="1"] #catGrid .cat-check { width: 20px; height: 20px; font-size: 14px; }
   }
+
+  /* ===== v19 : podium non rogné, prénoms entiers, réponses sans formes =====
+     Photo podium v18 : Rejouer arrivait au bord bas et son ombre était
+     rognée. Pendant la partie, le prénom dans l'avancée était écrasé par
+     le statut, le gain et le total : il ne restait souvent que l'initiale.
+     Le prénom a maintenant une colonne prioritaire, l'avatar-initiale
+     redondant disparaît de cette ligne, et les boutons du podium restent
+     dans la zone sûre avec une hauteur bornée. */
+  .answer .shape { display: none !important; }
+  #screen-game .progress-top {
+    display: grid;
+    grid-template-columns: auto minmax(9ch, 1fr) minmax(0, auto) auto auto;
+    align-items: center; column-gap: 9px; min-width: 0;
+  }
+  #screen-game .progress-avatar { display: none; }
+  #screen-game .progress-name {
+    min-width: 9ch; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #screen-game .progress-status {
+    min-width: 0; max-width: 24vw; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #screen-game .progress-gain { margin-left: 0; }
+  .rank-list li {
+    display: grid;
+    grid-template-columns: auto auto minmax(9ch, 1fr) auto auto;
+    align-items: center; column-gap: 10px;
+  }
+  .rank-name { min-width: 9ch; max-width: 100%; }
+  .rank-note { grid-column: 1 / -1; }
+  #screen-game.phase-podium { gap: clamp(6px, 1.2dvh, 12px); min-height: 0; }
+  #screen-game.phase-podium .podium-card {
+    flex: 1 1 auto; min-height: 0; overflow: hidden;
+    padding: clamp(7px, 1.6dvh, 18px) clamp(14px, 2vw, 30px);
+  }
+  #screen-game.phase-podium .podium-card h2 { font-size: clamp(25px, 4.6dvh, 44px); }
+  #screen-game.phase-podium .podium-sub { margin-bottom: clamp(3px, 1dvh, 10px); }
+  #screen-game.phase-podium .podium { margin-bottom: clamp(4px, 1.2dvh, 12px); }
+  #screen-game.phase-podium .podium-col { gap: 2px; min-width: 0; }
+  #screen-game.phase-podium .podium-col .pname {
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #screen-game.phase-podium .podium-col .medal { font-size: clamp(22px, 4dvh, 38px); }
+  #screen-game.phase-podium .podium-col .pie { width: clamp(22px, 3.6dvh, 34px); height: clamp(22px, 3.6dvh, 34px); }
+  #screen-game.phase-podium .podium-col.first .podium-block { height: clamp(36px, 9.5dvh, 102px); }
+  #screen-game.phase-podium .podium-col.second .podium-block { height: clamp(28px, 7dvh, 76px); }
+  #screen-game.phase-podium .podium-col.third .podium-block { height: clamp(22px, 5.2dvh, 56px); }
+  #screen-game.phase-podium .host-controls {
+    flex: none; margin-top: 0; padding: 2px 4px clamp(8px, 1.6dvh, 18px);
+    overflow: visible;
+  }
+  #screen-game.phase-podium .host-controls .big-btn,
+  #screen-game.phase-podium .host-controls .secondary-btn {
+    min-height: clamp(48px, 7.2dvh, 74px); margin-top: 0;
+    box-shadow: 0 4px 0 #9d174d, 0 8px 16px rgba(157,23,77,.28);
+  }
+  #screen-game.phase-podium .host-controls .secondary-btn {
+    box-shadow: 0 4px 0 #c7d2fe, 0 8px 16px rgba(49,46,129,.18);
+  }
+  html[data-quiz-tv="1"] #screen-game .progress-name {
+    font-size: clamp(19px, min(2.3vw, 3.4dvh), 34px);
+  }
+  html[data-quiz-tv="1"] #screen-game .progress-status { max-width: 19vw; }
+  html[data-quiz-tv="1"] #screen-game.phase-podium .host-controls {
+    padding-bottom: clamp(10px, 2dvh, 22px);
+  }
+  @media (max-width: 640px) {
+    #screen-game .progress-top {
+      grid-template-columns: auto minmax(8ch, 1fr) auto auto;
+      grid-template-areas: "rank name gain total" "rank status gain total";
+      row-gap: 1px;
+    }
+    #screen-game .progress-top .rank-pos { grid-area: rank; }
+    #screen-game .progress-name { grid-area: name; min-width: 8ch; }
+    #screen-game .progress-status { grid-area: status; max-width: 100%; }
+    #screen-game .progress-gain { grid-area: gain; }
+    #screen-game .progress-total { grid-area: total; }
+    .rank-list li { grid-template-columns: auto auto minmax(8ch, 1fr) auto; }
+    .rank-gain { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -1183,7 +1264,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v18</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v19</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1284,12 +1365,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v18 · navigation télécommande case par case, catégories en grandes tuiles OK pour activer/désactiver, changements de fenêtre sans clignotement. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v19 · podium et prénoms lisibles, réponses sans formes, tirage sans questions quasi identiques. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v18 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v19 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -1301,7 +1382,6 @@
    fausse2, fausse3] dans BANK, ou des entrées dans les listes des
    générateurs (capitales, dates) plus bas.
    ================================================================ */
-var SHAPES = ["▲", "◆", "●", "■"];
 var AVATAR_COLORS = ["#ec4899", "#0ea5e9", "#f59e0b", "#22c55e", "#8b5cf6", "#ef4444", "#14b8a6", "#f97316"];
 var MAX_PLAYERS = 8;
 var BOARD_CELLS = 24;
@@ -1841,7 +1921,7 @@ function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 /* Construit une question {cat, q, choices[4] mélangés, ok} depuis [q, bonne, d1, d2, d3] */
 function makeQuestion(cat, item) {
   var choices = shuffle([item[1], item[2], item[3], item[4]]);
-  return { cat: cat, q: item[0], a: choices, ok: choices.indexOf(item[1]), special: null };
+  return { cat: cat, q: item[0], a: choices, ok: choices.indexOf(item[1]), special: null, topic: item[5] || null };
 }
 function numericChoices(answer) {
   var set = [answer], guard = 0;
@@ -1859,9 +1939,9 @@ function genCapitals() {
   CAPITALS.forEach(function (pair, i) {
     var others = shuffle(CAPITALS.filter(function (o, j) { return j !== i && o[1] !== pair[1]; }))
       .filter(function (o, idx, arr) { return arr.findIndex(function (x) { return x[1] === o[1]; }) === idx; }).slice(0, 3);
-    out.push(["Quelle est la capitale de ce pays : " + pair[0] + " ?", pair[1], others[0][1], others[1][1], others[2][1]]);
+    out.push(["Quelle est la capitale de ce pays : " + pair[0] + " ?", pair[1], others[0][1], others[1][1], others[2][1], "capitale:" + pair[0] + "|" + pair[1]]);
     var others2 = shuffle(CAPITALS.filter(function (o, j) { return j !== i && o[1] !== pair[1]; })).slice(0, 3);
-    out.push([pair[1] + " est la capitale de quel pays ?", pair[0], others2[0][0], others2[1][0], others2[2][0]]);
+    out.push([pair[1] + " est la capitale de quel pays ?", pair[0], others2[0][0], others2[1][0], others2[2][0], "capitale:" + pair[0] + "|" + pair[1]]);
   });
   return out;
 }
@@ -1869,9 +1949,9 @@ function genDates() {
   var out = [], years = EVENTS.map(function (e) { return e[1]; });
   EVENTS.forEach(function (ev) {
     var wrong = shuffle(years.filter(function (y, idx) { return y !== ev[1] && years.indexOf(y) === idx; })).slice(0, 3);
-    out.push(["En quelle année a eu lieu : " + ev[0] + " ?", String(ev[1]), String(wrong[0]), String(wrong[1]), String(wrong[2])]);
+    out.push(["En quelle année a eu lieu : " + ev[0] + " ?", String(ev[1]), String(wrong[0]), String(wrong[1]), String(wrong[2]), "evenement:" + ev[0] + "|" + ev[1]]);
     var others = shuffle(EVENTS.filter(function (e) { return e[1] !== ev[1]; })).slice(0, 3);
-    out.push(["Que s'est-il passé en " + ev[1] + " ?", cap(ev[0]), cap(others[0][0]), cap(others[1][0]), cap(others[2][0])]);
+    out.push(["Que s'est-il passé en " + ev[1] + " ?", cap(ev[0]), cap(others[0][0]), cap(others[1][0]), cap(others[2][0]), "evenement:" + ev[0] + "|" + ev[1]]);
   });
   return out;
 }
@@ -1944,10 +2024,10 @@ function genPairQuestions(pairs, fwd, rev) {
   }
   pairs.forEach(function (pair, i) {
     var others = pickUnique(pairs.filter(function (o, j) { return j !== i && o[1] !== pair[1]; }), 1);
-    if (others.length === 3) out.push([fwd.replace("{a}", pair[0]).replace("{b}", pair[1]), pair[1], others[0][1], others[1][1], others[2][1]]);
+    if (others.length === 3) out.push([fwd.replace("{a}", pair[0]).replace("{b}", pair[1]), pair[1], others[0][1], others[1][1], others[2][1], "paire:" + pair[0] + "|" + pair[1]]);
     if (rev) {
       var others2 = pickUnique(pairs.filter(function (o, j) { return j !== i && o[1] !== pair[1] && o[0] !== pair[0]; }), 0);
-      if (others2.length === 3) out.push([rev.replace("{a}", pair[0]).replace("{b}", pair[1]), pair[0], others2[0][0], others2[1][0], others2[2][0]]);
+      if (others2.length === 3) out.push([rev.replace("{a}", pair[0]).replace("{b}", pair[1]), pair[0], others2[0][0], others2[1][0], others2[2][0], "paire:" + pair[0] + "|" + pair[1]]);
     }
   });
   return out;
@@ -1986,10 +2066,10 @@ function genRoman(count) {
     seen[n] = 1;
     if (out.length % 2 === 0) {
       var ch = numericChoices(n);
-      out.push(["Que vaut le nombre romain " + toRoman(n) + " ?", ch[0], ch[1], ch[2], ch[3]]);
+      out.push(["Que vaut le nombre romain " + toRoman(n) + " ?", ch[0], ch[1], ch[2], ch[3], "romain:" + n]);
     } else {
       var wrong = shuffle([n + 1, n - 1, n + 10, Math.max(2, n - 10), n + 5]).filter(function (v) { return v > 1 && v < 130 && v !== n; }).slice(0, 3);
-      out.push(["Comment s'écrit " + n + " en chiffres romains ?", toRoman(n), toRoman(wrong[0]), toRoman(wrong[1]), toRoman(wrong[2])]);
+      out.push(["Comment s'écrit " + n + " en chiffres romains ?", toRoman(n), toRoman(wrong[0]), toRoman(wrong[1]), toRoman(wrong[2]), "romain:" + n]);
     }
   }
   return out;
@@ -1998,9 +2078,9 @@ function genAlphabet() {
   var out = [], letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   letters.forEach(function (letter, i) {
     var ch = numericChoices(i + 1);
-    out.push(["Quelle est la position de la lettre " + letter + " dans l'alphabet ?", ch[0], ch[1], ch[2], ch[3]]);
+    out.push(["Quelle est la position de la lettre " + letter + " dans l'alphabet ?", ch[0], ch[1], ch[2], ch[3], "lettre:" + letter]);
     var others = shuffle(letters.filter(function (_, j) { return j !== i; })).slice(0, 3);
-    out.push(["Quelle est la " + (i + 1) + (i === 0 ? "re" : "e") + " lettre de l'alphabet ?", letter, others[0], others[1], others[2]]);
+    out.push(["Quelle est la " + (i + 1) + (i === 0 ? "re" : "e") + " lettre de l'alphabet ?", letter, others[0], others[1], others[2], "lettre:" + letter]);
   });
   return out;
 }
@@ -2010,7 +2090,7 @@ function genCenturies() {
     var century = Math.floor((ev[1] - 1) / 100) + 1;
     var wrong = shuffle([century - 2, century - 1, century + 1, century + 2].filter(function (c) { return c >= 1 && c <= 21; })).slice(0, 3);
     function label(c) { return toRoman(c) + (c === 1 ? "er" : "e") + " siècle"; }
-    out.push(["À quel siècle a eu lieu : " + ev[0] + " (" + ev[1] + ") ?", label(century), label(wrong[0]), label(wrong[1]), label(wrong[2])]);
+    out.push(["À quel siècle a eu lieu : " + ev[0] + " (" + ev[1] + ") ?", label(century), label(wrong[0]), label(wrong[1]), label(wrong[2]), "evenement:" + ev[0] + "|" + ev[1]]);
   });
   return out;
 }
@@ -2018,9 +2098,9 @@ function genPlanets() {
   var planets = ["Mercure","Vénus","Terre","Mars","Jupiter","Saturne","Uranus","Neptune"], out = [];
   planets.forEach(function (planet, i) {
     var ch = numericChoices(i + 1);
-    out.push(["À quelle position depuis le Soleil se trouve " + planet + " ?", ch[0], ch[1], ch[2], ch[3]]);
+    out.push(["À quelle position depuis le Soleil se trouve " + planet + " ?", ch[0], ch[1], ch[2], ch[3], "planete:" + planet]);
     var others = shuffle(planets.filter(function (_, j) { return j !== i; })).slice(0, 3);
-    out.push(["Quelle est la " + (i + 1) + (i === 0 ? "re" : "e") + " planète depuis le Soleil ?", planet, others[0], others[1], others[2]]);
+    out.push(["Quelle est la " + (i + 1) + (i === 0 ? "re" : "e") + " planète depuis le Soleil ?", planet, others[0], others[1], others[2], "planete:" + planet]);
   });
   return out;
 }
@@ -2086,28 +2166,112 @@ function markSeen(qText) {
   seenStore.save(Object.keys(seenQuestions));
 }
 
-/* Tirage sans doublon, catégories équilibrées, évite les questions déjà posées */
+/* Tirage sans doublon ni quasi-doublon, catégories équilibrées,
+   évite les questions déjà posées.
+   v19 : une même paire sujet/réponse ne peut pas revenir dans la partie
+   sous une autre formulation. Exemple écarté : « Qui a écrit
+   « Les Misérables » ? » puis « Laquelle de ces œuvres a été écrite par
+   Victor Hugo ? ». Les générateurs annotent leur paire (item[5]) ; pour
+   les questions rédigées, on compare aussi le sujet entre guillemets ou
+   après les deux-points, la bonne réponse et les mots significatifs.
+   Si une catégorie très réduite ne permettait pas de remplir la partie,
+   on relâche d'abord la ressemblance, puis le sujet, jamais le texte
+   exact : la partie garde toujours le nombre de questions demandé. */
+function normalizeQuestionText(text) {
+  return String(text == null ? "" : text).toLowerCase()
+    .replace(/œ/g, "oe").replace(/æ/g, "ae")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+}
+var QUESTION_STOPWORDS = {};
+("a au aux avec ce ces cet cette comme dans de des du elle en est et il ils je la le les leur lui mais me mon ne nos notre nous on ou par pas pour que quel quelle quelles quels qui sa se ses son sur ta te tes ton tu un une vos votre vous y " +
+ "combien comment lequel laquelle lesquels lesquelles pourquoi quand quelle quelles").split(" ")
+  .forEach(function (w) { QUESTION_STOPWORDS[w] = 1; });
+function questionContentTokens(text) {
+  var seen = {}, out = [];
+  normalizeQuestionText(text).split(" ").forEach(function (w) {
+    if (!w || QUESTION_STOPWORDS[w]) return;
+    if (w === "ecrite" || w === "ecrites" || w === "ecrivain") w = "ecrit";
+    if (w.length > 4 && /[sx]$/.test(w)) w = w.slice(0, -1);
+    if ((w.length > 2 || /^[0-9]+$/.test(w)) && !seen[w]) { seen[w] = 1; out.push(w); }
+  });
+  return out;
+}
+function questionTopicPhrases(item) {
+  var phrases = [], q = String(item[0] || ""), m;
+  var quoted = /«([^»]+)»/g;
+  while ((m = quoted.exec(q)) !== null) phrases.push(m[1]);
+  var colon = q.split(":");
+  if (colon.length > 1) phrases.push(colon.slice(1).join(":").replace(/\?+$/, ""));
+  return phrases.map(normalizeQuestionText).filter(function (phrase, i, arr) {
+    return phrase.length >= 4 && arr.indexOf(phrase) === i &&
+      ["ce pays", "cet animal", "cet element", "ce plat", "cette competition"].indexOf(phrase) === -1;
+  });
+}
+function questionConflict(a, b, level) {
+  if (a[0] === b[0]) return true;
+  if (level >= 2) return false;
+  if (a[5] && b[5] && a[5] === b[5]) return true;
+  var allA = " " + normalizeQuestionText(a.slice(0, 5).join(" ")) + " ";
+  var allB = " " + normalizeQuestionText(b.slice(0, 5).join(" ")) + " ";
+  var topicHit = questionTopicPhrases(a).some(function (phrase) {
+    return allB.indexOf(" " + phrase + " ") !== -1 || allB.indexOf(" " + phrase) !== -1;
+  }) || questionTopicPhrases(b).some(function (phrase) {
+    return allA.indexOf(" " + phrase + " ") !== -1 || allA.indexOf(" " + phrase) !== -1;
+  });
+  if (topicHit) return true;
+  if (level >= 1) return false;
+  var tokensA = questionContentTokens(a[0]), tokensB = questionContentTokens(b[0]);
+  var setB = {};
+  tokensB.forEach(function (w) { setB[w] = 1; });
+  var shared = tokensA.filter(function (w) { return setB[w]; }).length;
+  var overlap = shared / Math.max(1, Math.min(tokensA.length, tokensB.length));
+  var sameAnswer = normalizeQuestionText(a[1]) === normalizeQuestionText(b[1]);
+  if (sameAnswer && shared >= 2) return true;
+  if (shared >= 3 && overlap >= 0.72) return true;
+  var answerA = normalizeQuestionText(a[1]), answerB = normalizeQuestionText(b[1]);
+  var questionA = " " + normalizeQuestionText(a[0]) + " ";
+  var questionB = " " + normalizeQuestionText(b[0]) + " ";
+  if (answerA.length >= 4 && answerB.length >= 4 && shared >= 1 &&
+      questionB.indexOf(" " + answerA + " ") !== -1 &&
+      (questionA.indexOf(" " + answerB + " ") !== -1 || allA.indexOf(" " + answerB + " ") !== -1)) return true;
+  return false;
+}
 function drawQuestions(cats, total) {
   var buckets = {};
   cats.forEach(function (cat) {
     var fresh = POOL[cat].filter(function (item) { return !seenQuestions[item[0]]; });
     buckets[cat] = shuffle(fresh.length >= 2 ? fresh : POOL[cat].slice());
   });
-  var order = shuffle(cats), picked = [], used = {}, round = 0;
-  while (picked.length < total && round < 60) {
-    var progressed = false;
-    for (var i = 0; i < order.length && picked.length < total; i++) {
-      var bucket = buckets[order[i]];
-      while (bucket.length && used[bucket[0][0]]) bucket.shift();
-      if (bucket.length) {
-        var item = bucket.shift();
+  var order = shuffle(cats), picked = [], pickedItems = [], used = {};
+  function takeFrom(cat, level) {
+    var bucket = buckets[cat];
+    for (var i = 0; i < bucket.length; i++) {
+      var item = bucket[i];
+      if (used[item[0]]) continue;
+      var conflict = pickedItems.some(function (other) {
+        return questionConflict(item, other, level);
+      });
+      if (!conflict) {
+        bucket.splice(i, 1);
         used[item[0]] = 1;
-        picked.push(makeQuestion(order[i], item));
-        progressed = true;
+        pickedItems.push(item);
+        picked.push(makeQuestion(cat, item));
+        return true;
       }
     }
-    if (!progressed) break;
-    round++;
+    return false;
+  }
+  for (var level = 0; level <= 2 && picked.length < total; level++) {
+    var round = 0;
+    while (picked.length < total && round < 80) {
+      var progressed = false;
+      for (var i = 0; i < order.length && picked.length < total; i++) {
+        if (takeFrom(order[i], level)) progressed = true;
+      }
+      if (!progressed) break;
+      round++;
+    }
   }
   picked = shuffle(picked);
   /* Questions bonus/malus aléatoires : 1+1 en rapide, 2+2 en classique, 4+4 en longue (jamais la première) */
@@ -2502,12 +2666,11 @@ function resumeSpeech() {
   }
   if (window.speechSynthesis) { try { window.speechSynthesis.resume(); } catch (e) {} }
 }
-var SHAPE_NAMES = ["Triangle", "Losange", "Rond", "Carré"];
 function questionSpeechText(q, includeAnswers) {
   var text = "Question " + (H.qi + 1) + ". " + q.cat + ". " + q.q;
   if ((includeAnswers == null ? H.voiceAnswers : includeAnswers) && q.a && q.a.length === 4) {
-    text += " Les réponses. " + q.a.map(function (choice, i) {
-      return SHAPE_NAMES[i] + " : " + choice + ".";
+    text += " Les réponses. " + q.a.map(function (choice) {
+      return choice + ".";
     }).join(" ");
   }
   return text;
@@ -2518,7 +2681,7 @@ function speakQuestion(q, onStarted, onDone, includeAnswers) {
 }
 function speakCorrectAnswer(q) {
   if (!q || !H.voiceAnswers) return 0;
-  return speakText("Bonne réponse : " + SHAPE_NAMES[q.ok] + ", " + q.a[q.ok] + ".", false);
+  return speakText("Bonne réponse : " + q.a[q.ok] + ".", false);
 }
 if ("speechSynthesis" in window) {
   refreshSpeechVoices();
@@ -2824,7 +2987,7 @@ function renderGame(state) {
       if (role === "player" && P.myChoice === i) cls += " picked";
       var hostMe = role === "host" ? state.players.filter(function (pl) { return pl.id === "host-local"; })[0] : null;
       if (hostMe && hostMe.choice === i) cls += " picked";
-      var inner = '<span class="shape" aria-hidden="true">' + SHAPES[i] + "</span><span>" + esc(choice) + "</span>";
+      var inner = "<span>" + esc(choice) + "</span>";
       if ((role === "player" && !isSpectator) || role === "host") {
         var already = state.paused || state.waitingVoice || (role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered));
         return '<button type="button" class="' + cls + '" data-choice="' + i + '"' +
@@ -2907,7 +3070,7 @@ function revealHtml(state, myId) {
   }).join("");
   return '<section class="card correct-card">' +
       '<div class="correct-label">✅ Bonne réponse</div>' +
-      '<div class="correct-answer">' + SHAPES[state.ok] + " " + esc(state.a[state.ok]) + "</div>" +
+      '<div class="correct-answer">' + esc(state.a[state.ok]) + "</div>" +
       '<p class="correct-note">Question ' + (state.qi + 1) + " / " + state.total +
         (state.special ? " · " + specialLabel(state.special) : " · plus la bonne réponse est rapide, plus elle rapporte de points.") + "</p>" +
     "</section>" +
@@ -4071,7 +4234,7 @@ function init() {
     H.voiceAnswers = voiceMode === 2;
     try { localStorage.setItem("quiztv-google-voice", String(voiceMode)); } catch (e) {}
     updateVoiceNote();
-    if (voiceMode === 2) speakText("Voix Google activée. Question, puis les réponses : Triangle, Losange, Rond, Carré.", true);
+    if (voiceMode === 2) speakText("Voix Google activée. Question, puis les réponses.", true);
     else if (voiceMode === 1) speakText("Voix Google activée. Voici la question.", true);
     else stopSpeech();
   });
