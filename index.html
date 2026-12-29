@@ -98,6 +98,7 @@
   .cat-dot { width: 13px; height: 13px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 2px rgba(255,255,255,.65); }
   .cat-name { flex: 0 1 auto; min-width: 0; line-height: 1.12; white-space: nowrap; }
   .cat-count { flex: none; color: #8b85b8; font-size: 12px; font-weight: 900; }
+  .voice-note { color: #5b5580; font-weight: 800; font-size: 13.5px; line-height: 1.45; margin-top: 7px; }
   .bank-note { color: #5b5580; font-weight: 800; font-size: 13.5px; margin-top: 10px; line-height: 1.45; }
   .big-btn {
     width: 100%; min-height: 60px; margin-top: 18px; border: 0; border-radius: 18px;
@@ -184,6 +185,7 @@
   .answer.c1 { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
   .answer.c2 { background: linear-gradient(145deg, #fde047, #eab308); color: #422006; }
   .answer.c3 { background: linear-gradient(145deg, #22c55e, #15803d); }
+  button.answer{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
   button.answer:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 3px 0 rgba(0,0,0,.32); }
   .answer:disabled { cursor: default; }
   .answer.dim { opacity: .32; filter: grayscale(.5); }
@@ -226,6 +228,26 @@
   .rank-gain.zero { color: #b6b0d8; }
   .rank-score { font-family: "Baloo 2", sans-serif; font-size: 20px; white-space: nowrap; }
   .pie { width: 30px; height: 30px; flex: none; }
+  .correct-card { text-align: center; padding: clamp(22px, 4vh, 38px) 24px; margin-bottom: 16px; background: linear-gradient(145deg, #ecfdf5, #ffffff); box-shadow: 0 24px 48px rgba(10,6,40,.42), inset 0 0 0 3px #86efac; }
+  .correct-label { font-family: "Baloo 2", sans-serif; font-size: clamp(20px, 3vw, 28px); font-weight: 800; color: #15803d; text-transform: uppercase; letter-spacing: .04em; }
+  .correct-answer { font-family: "Baloo 2", sans-serif; font-size: clamp(36px, 6.5vw, 68px); font-weight: 800; line-height: 1.08; color: #312e81; margin: 8px 0; overflow-wrap: anywhere; }
+  .correct-note { color: #5b5580; font-weight: 800; font-size: 16px; margin: 0; }
+  .progress-card { padding: 20px; }
+  .progress-card h3 { margin: 0 0 14px; font-family: "Baloo 2", sans-serif; font-size: clamp(25px, 4vw, 36px); }
+  .progress-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .progress-list li { background: #eef2ff; border-radius: 18px; padding: 12px 16px; animation: rankIn .5s cubic-bezier(.22,1,.36,1) backwards; }
+  .progress-list li.me { background: #fef9c3; box-shadow: inset 0 0 0 3px #facc15; }
+  .progress-list li.off { opacity: .55; }
+  .progress-top { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; font-weight: 900; }
+  .progress-avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-family: "Baloo 2", sans-serif; font-size: 19px; flex: none; }
+  .progress-name { font-family: "Baloo 2", sans-serif; font-size: clamp(19px, 2.8vw, 26px); min-width: 0; overflow-wrap: anywhere; }
+  .progress-status { color: #5b5580; font-size: 15px; }
+  .progress-gain { margin-left: auto; color: #16a34a; font-family: "Baloo 2", sans-serif; font-size: clamp(19px, 2.8vw, 27px); white-space: nowrap; }
+  .progress-gain.zero { color: #94a3b8; }
+  .progress-total { font-family: "Baloo 2", sans-serif; font-size: clamp(19px, 2.8vw, 27px); white-space: nowrap; }
+  .progress-track { height: 16px; background: #dbeafe; border-radius: 999px; overflow: hidden; margin: 10px 0 7px; }
+  .progress-fill { height: 100%; min-width: 0; border-radius: 999px; background: linear-gradient(90deg, #8b5cf6, #ec4899, #f59e0b); transition: width .7s cubic-bezier(.22,1,.36,1); }
+  .progress-detail { color: #5b5580; font-size: 14.5px; font-weight: 800; }
   .feedback { text-align: center; padding: 24px 22px; }
   .feedback .big-emoji { font-size: 60px; line-height: 1; }
   .feedback h3 { font-family: "Baloo 2", sans-serif; font-size: clamp(27px, 4.5vw, 39px); margin: 8px 0 4px; }
@@ -444,6 +466,12 @@
           <button type="button" data-value="20" aria-pressed="true">20 s</button>
           <button type="button" data-value="30" aria-pressed="false">30 s</button>
         </div>
+        <div class="opt-label">Voix Google</div>
+        <div class="seg" id="segVoice" role="group" aria-label="Voix Google pour poser la question">
+          <button type="button" data-value="1" aria-pressed="false">Oui<small>pose la question à voix haute</small></button>
+          <button type="button" data-value="0" aria-pressed="true">Non<small>lecture à l'écran seulement</small></button>
+        </div>
+        <div class="voice-note" id="voiceNote">La voix Google française du navigateur sera utilisée si elle est disponible.</div>
         <div class="opt-label">Catégories
           <button class="mini-btn" id="allCatsBtn" type="button">Toutes mélangées</button>
         </div>
@@ -461,7 +489,7 @@
         <input id="joinName" type="text" maxlength="20" autocomplete="nickname" placeholder="Ex. : Léa">
         <button class="big-btn blue" id="joinBtn" type="button">Rejoindre</button>
         <div class="how" style="grid-template-columns:1fr; margin-top:18px">
-          <div style="background:#eef2ff;border-color:#e0e7ff;color:#3730a3"><b style="color:#6d28d9">Le principe :</b> les questions défilent sur la télé, chacun répond au tactile sur son téléphone. Bonne réponse = ton pion avance sur le plateau et tu gagnes le quartier de camembert de la catégorie !</div>
+          <div style="background:#eef2ff;border-color:#e0e7ff;color:#3730a3"><b style="color:#6d28d9">Le principe :</b> les questions défilent sur la télé, chacun répond au tactile sur son téléphone. Chaque joueur répond sur son téléphone. Bonne réponse = de 100 à 1 000 points selon ta rapidité, ton pion avance et tu gagnes le quartier de camembert de la catégorie !</div>
         </div>
       </section>
     </div>
@@ -469,7 +497,7 @@
     <div class="how">
       <div><b>1.</b> Un appareil lance la partie et l'affiche sur la télé (cast, HDMI ou navigateur de la TV).</div>
       <div><b>2.</b> Chaque joueur scanne le QR code avec son téléphone et choisit un prénom (8 max).</div>
-      <div><b>3.</b> Le plus rapide marque le plus de points, collectionne les camemberts et finit sur le podium !</div>
+      <div><b>3.</b> Entre chaque question, on voit seulement la bonne réponse et l'avancée de chaque joueur : temps de réponse, points gagnés et score total.</div>
     </div>
   </main>
 
@@ -1139,6 +1167,7 @@ document.addEventListener("visibilitychange", function () {
 $("muteBtn").addEventListener("click", function () {
   ensureAudio();
   muted = !muted;
+  if (muted) stopSpeech();
   if (masterGain) masterGain.gain.value = muted ? 0 : 0.9;
   $("muteBtn").setAttribute("aria-pressed", String(muted));
   $("muteLabel").textContent = muted ? "Son coupé" : "Son activé";
@@ -1146,6 +1175,85 @@ $("muteBtn").addEventListener("click", function () {
   if (!muted) sounds.click();
 });
 document.addEventListener("pointerdown", function () { ensureAudio(); }, { once: true });
+
+/* ---------------- Voix Google : poser la question à voix haute ----------------
+   Utilise la synthèse vocale du navigateur et choisit en priorité une voix
+   Google française. Si l'appareil n'en propose pas, repli sur une autre
+   voix française du navigateur, sans serveur ni clé API. */
+var speechVoices = [];
+var speechToken = 0;
+function refreshSpeechVoices() {
+  if (!("speechSynthesis" in window)) { speechVoices = []; return speechVoices; }
+  try { speechVoices = window.speechSynthesis.getVoices() || []; } catch (e) { speechVoices = []; }
+  return speechVoices;
+}
+function pickGoogleVoice() {
+  var voices = speechVoices.length ? speechVoices : refreshSpeechVoices();
+  var french = voices.filter(function (v) { return /^fr($|[-_])/i.test(v.lang || ""); });
+  return french.filter(function (v) { return /google/i.test(v.name || ""); })[0] ||
+    voices.filter(function (v) { return /google/i.test(v.name || "") && /^fr/i.test(v.lang || ""); })[0] ||
+    french[0] || null;
+}
+function updateVoiceNote() {
+  var note = $("voiceNote");
+  if (!note) return;
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+    note.textContent = "Synthèse vocale non disponible dans ce navigateur : l'option restera sans effet.";
+    return;
+  }
+  var voice = pickGoogleVoice();
+  if (voice && /google/i.test(voice.name || "")) {
+    note.textContent = "Voix Google française détectée : " + voice.name + ".";
+  } else if (voice) {
+    note.textContent = "Aucune voix Google française détectée sur cet appareil : voix française du navigateur utilisée (" + voice.name + ").";
+  } else {
+    note.textContent = "La voix Google française du navigateur sera utilisée si elle est disponible.";
+  }
+}
+function restoreMusicAfterSpeech(token) {
+  if (token !== speechToken || !masterGain || !audioCtx) return;
+  try { masterGain.gain.setTargetAtTime(muted ? 0 : 0.9, audioCtx.currentTime, 0.08); } catch (e) {}
+}
+function stopSpeech() {
+  speechToken++;
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  restoreMusicAfterSpeech(speechToken);
+}
+function speakText(text, force) {
+  if ((!force && !H.voiceGoogle) || muted) return;
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+  stopSpeech();
+  var token = ++speechToken;
+  var utterance = new SpeechSynthesisUtterance(text);
+  var voice = pickGoogleVoice();
+  utterance.lang = voice && voice.lang ? voice.lang : "fr-FR";
+  if (voice) utterance.voice = voice;
+  utterance.rate = 0.96;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+  utterance.onend = function () { restoreMusicAfterSpeech(token); };
+  utterance.onerror = function () { restoreMusicAfterSpeech(token); };
+  ensureAudio();
+  if (masterGain && audioCtx) {
+    try { masterGain.gain.setTargetAtTime(0.28, audioCtx.currentTime, 0.05); } catch (e) {}
+  }
+  try { window.speechSynthesis.speak(utterance); } catch (e) { restoreMusicAfterSpeech(token); }
+}
+function speakQuestion(q) {
+  if (!q) return;
+  speakText("Question " + (H.qi + 1) + ". " + q.cat + ". " + q.q, false);
+}
+if ("speechSynthesis" in window) {
+  refreshSpeechVoices();
+  if (window.speechSynthesis.addEventListener) {
+    window.speechSynthesis.addEventListener("voiceschanged", function () {
+      refreshSpeechVoices();
+      updateVoiceNote();
+    });
+  }
+}
 
 /* ---------------- Confettis ---------------- */
 function confetti() {
@@ -1217,7 +1325,7 @@ function boardHtml(players) {
   var cells = "";
   for (var i = 0; i < BOARD_CELLS; i++) {
     var fam = FAMILIES[i % 6];
-    var special = STAR_CELLS.indexOf(i) !== -1 ? "★" : (CHANCE_CELLS.indexOf(i) !== -1 ? "🍀" : "");
+    var special = "";
     var pawns = players.filter(function (p) { return (p.pos || 0) % BOARD_CELLS === i; }).map(function (p) {
       return '<span class="pawn' + (p.connected ? "" : " off") + '" title="' + esc(p.name) +
         '" style="background:' + avatarColor(p.name) + '">' +
@@ -1228,7 +1336,7 @@ function boardHtml(players) {
   }
   return '<section class="card board-card"><div class="board-head">' +
     '<span class="board-title">🎲 Le plateau</span>' +
-    '<span class="board-legend">Bonne réponse = ton pion avance · ★ points doublés à la question suivante · 🍀 bonus chance +150</span>' +
+    '<span class="board-legend">Chaque joueur répond · bonne réponse = 100 à 1 000 points selon le temps · ton pion avance</span>' +
     '</div><div class="board">' + cells + "</div></section>";
 }
 function showScreen(name) {
@@ -1310,60 +1418,45 @@ function renderGame(state) {
       state.total + " questions · " + state.temps + " secondes par question · " +
       state.players.filter(function (p) { return p.connected; }).length + " / " + MAX_PLAYERS + " joueurs</p>" +
       '<div class="pills">' + state.players.map(pillHtml).join("") + "</div></section>";
-  } else if (state.phase === "question" || state.phase === "reveal") {
+  } else if (state.phase === "reveal") {
+    /* Entre les questions : uniquement la bonne réponse et l'avancée des joueurs. */
+    html += revealHtml(state, myId);
+    if (role === "host") {
+      html += '<div class="host-controls"><button class="big-btn" id="nextBtn" type="button">' +
+        (state.qi + 1 >= state.total ? "🏆 Voir le podium" : "Question suivante ➡️") + "</button></div>";
+    }
+  } else if (state.phase === "question") {
     var fam = FAMILIES[state.family || 0];
     html += '<div class="game-head">' +
       '<span class="chip">Question ' + (state.qi + 1) + " / " + state.total + "</span>" +
       '<span class="chip"><span class="cat-dot" style="background:' + fam.color + '"></span>' + esc(state.cat) + "</span>" +
-      (state.phase === "question"
-        ? '<span class="chip answered" id="answeredChip">' + answeredText(state) + "</span>"
-        : '<span class="chip answered">Bonne réponse : ' + SHAPES[state.ok] + " " + esc(state.a[state.ok]) + "</span>") +
+      '<span class="chip answered" id="answeredChip">' + answeredText(state) + "</span>" +
       "</div>";
-    if (state.phase === "question") {
-      html += '<div class="timer-row"><div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>' +
-        '<div class="timer-num" id="timerNum">' + Math.ceil(state.remaining) + "</div></div>";
-    }
+    html += '<div class="timer-row"><div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>' +
+      '<div class="timer-num" id="timerNum">' + Math.ceil(state.remaining) + "</div></div>";
     html += '<section class="card question-card"><p class="question-text">' + esc(state.q) + "</p></section>";
     html += '<div class="answers">' + state.a.map(function (choice, i) {
       var cls = "answer c" + i;
-      var votes = "";
-      if (state.phase === "reveal") {
-        cls += i === state.ok ? " correct" : " dim";
-        votes = '<span class="votes">' + (state.counts ? state.counts[i] : 0) + " vote" + ((state.counts && state.counts[i] > 1) ? "s" : "") + "</span>";
-      }
       if (role === "player" && P.myChoice === i) cls += " picked";
-      var inner = '<span class="shape" aria-hidden="true">' + SHAPES[i] + "</span><span>" + esc(choice) + "</span>" + votes;
-      if (role === "player" && state.phase === "question" && !isSpectator) {
+      var hostMe = role === "host" ? state.players.filter(function (pl) { return pl.id === "host-local"; })[0] : null;
+      if (hostMe && hostMe.choice === i) cls += " picked";
+      var inner = '<span class="shape" aria-hidden="true">' + SHAPES[i] + "</span><span>" + esc(choice) + "</span>";
+      if ((role === "player" && !isSpectator) || role === "host") {
+        var already = role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered);
         return '<button type="button" class="' + cls + '" data-choice="' + i + '"' +
-          (P.myChoice != null ? " disabled" : "") + ">" + inner + "</button>";
+          (already ? " disabled" : "") + ">" + inner + "</button>";
       }
       return '<div class="' + cls + '">' + inner + "</div>";
     }).join("") + "</div>";
 
-    if (role === "player" && state.phase === "question" && !isSpectator && P.myChoice != null) {
-      html += '<div class="sent-note">✅ Réponse envoyée !<small>Regarde la télé pour la révélation…</small></div>';
+    if (role === "host") {
+      var hm = state.players.filter(function (pl) { return pl.id === "host-local"; })[0];
+      html += '<div class="sent-note">' + (hm && hm.answered ? "✅ Réponse de l'animateur envoyée !" : "👆 Chaque joueur répond sur son téléphone — ou clique une réponse ici pour jouer aussi comme animateur.") + "</div>";
+    }
+    if (role === "player" && !isSpectator && P.myChoice != null) {
+      html += '<div class="sent-note">✅ Réponse envoyée !<small>En attente des autres joueurs…</small></div>';
     }
     html += boardHtml(state.players);
-
-    if (state.phase === "reveal") {
-      html += '<div class="reveal-grid"><section class="card rank-card"><h3>🏆 Classement</h3>' +
-        rankListHtml(state.players, myId, true) + "</section>";
-      if (role === "player" && !isSpectator) {
-        html += feedbackHtml(state, myId);
-      } else if (role === "host") {
-        var last = state.qi + 1 >= state.total;
-        html += '<section class="card feedback"><div class="big-emoji">' + (last ? "🏁" : "➡️") + "</div>" +
-          "<h3>" + (last ? "Dernière question !" : "Question suivante ?") + "</h3>" +
-          "<p>Quand tout le monde a vu le classement, lance la suite.</p></section>";
-      } else {
-        html += '<section class="card feedback"><div class="big-emoji">👀</div><h3>Mode spectateur</h3><p>La partie continue sur la télé.</p></section>';
-      }
-      html += "</div>";
-      if (role === "host") {
-        html += '<div class="host-controls"><button class="big-btn" id="nextBtn" type="button">' +
-          (state.qi + 1 >= state.total ? "🏆 Voir le podium" : "Question suivante ➡️") + "</button></div>";
-      }
-    }
   } else if (state.phase === "podium") {
     html += podiumHtml(state, myId, isSpectator);
   }
@@ -1374,9 +1467,7 @@ function renderGame(state) {
   flipRank();
   if (state.phase === "question") updateTimerDom(state.remaining, state.temps);
 
-  document.querySelectorAll("[data-choice]").forEach(function (btn) {
-    btn.addEventListener("click", function () { playerAnswer(parseInt(btn.getAttribute("data-choice"), 10)); });
-  });
+  /* clics réponses gérés en délégation globale (voir plus bas) */
   var nextBtn = $("nextBtn");
   if (nextBtn) nextBtn.addEventListener("click", function () { sounds.click(); hostNext(); });
   var replayBtn = $("replayBtn");
@@ -1392,6 +1483,43 @@ function answeredText(state) {
   var connected = state.players.filter(function (p) { return p.connected; });
   var done = connected.filter(function (p) { return p.answered; }).length;
   return done + " / " + connected.length + " ont répondu";
+}
+function formatAnswerTime(ms) {
+  if (ms == null) return "pas de réponse";
+  return (ms / 1000).toFixed(1).replace(".", ",") + " s";
+}
+function revealHtml(state, myId) {
+  var ranked = sortedPlayers(state.players);
+  var maxScore = ranked.reduce(function (max, p) { return Math.max(max, p.score || 0); }, 0);
+  var rows = ranked.map(function (p, i) {
+    var status = p.lastOk === true ? "✅ Bonne réponse" : (p.answered ? "❌ Mauvaise réponse" : "⏰ Pas de réponse");
+    var pct = maxScore > 0 ? Math.max(0, Math.min(100, ((p.score || 0) / maxScore) * 100)) : 0;
+    var wedges = p.wedges ? p.wedges.filter(Boolean).length : 0;
+    var initial = esc((p.name || "?").trim().charAt(0).toUpperCase() || "?");
+    return '<li class="' + (p.id === myId ? "me " : "") + (p.connected ? "" : "off") + '">' +
+      '<div class="progress-top">' +
+        '<span class="rank-pos">' + (["🥇", "🥈", "🥉"][i] || (i + 1)) + "</span>" +
+        '<span class="progress-avatar" style="background:' + avatarColor(p.name || "?") + '">' + initial + "</span>" +
+        '<span class="progress-name">' + esc(p.name) + (p.connected ? "" : " (déconnecté)") + "</span>" +
+        '<span class="progress-status">' + status + " · " + formatAnswerTime(p.answerMs) + "</span>" +
+        '<span class="progress-gain' + (p.gain > 0 ? "" : " zero") + '">+' + fmt(p.gain || 0) + " pts</span>" +
+        '<span class="progress-total">' + fmt(p.score || 0) + " pts</span>" +
+      "</div>" +
+      '<div class="progress-track" role="progressbar" aria-label="Avancée de ' + esc(p.name) + '" aria-valuemin="0" aria-valuemax="' + maxScore + '" aria-valuenow="' + (p.score || 0) + '">' +
+        '<div class="progress-fill" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+      '<div class="progress-detail">Case ' + ((p.pos || 0) % BOARD_CELLS + 1) + " / " + BOARD_CELLS +
+        " · Camemberts : " + wedges + " / 6</div>" +
+    "</li>";
+  }).join("");
+  return '<section class="card correct-card">' +
+      '<div class="correct-label">✅ Bonne réponse</div>' +
+      '<div class="correct-answer">' + SHAPES[state.ok] + " " + esc(state.a[state.ok]) + "</div>" +
+      '<p class="correct-note">Question ' + (state.qi + 1) + " / " + state.total +
+        " · plus la bonne réponse est rapide, plus elle rapporte de points.</p>" +
+    "</section>" +
+    '<section class="card progress-card"><h3>📈 Avancée des joueurs</h3>' +
+      (rows ? '<ol class="progress-list">' + rows + "</ol>" : '<p class="empty-note">Aucun joueur dans la partie.</p>') +
+    "</section>";
 }
 function feedbackHtml(state, myId) {
   var ranked = sortedPlayers(state.players);
@@ -1455,21 +1583,25 @@ var H = {
 function hostPlayersArray() {
   return Object.keys(H.players).map(function (id) { return H.players[id]; });
 }
-function publicPlayers() {
+function publicPlayers(includeChoices) {
+  var revealChoices = includeChoices || H.phase === "reveal" || H.phase === "podium";
   return hostPlayersArray().map(function (p) {
     return {
       id: p.id, name: p.name, score: p.score, connected: p.connected,
-      answered: !!p.answered, gain: p.gain || 0, lastOk: p.lastOk == null ? null : p.lastOk,
+      answered: !!p.answered,
+      choice: revealChoices && p.choice != null ? p.choice : null,
+      answerMs: revealChoices && p.answerMs != null ? Math.round(p.answerMs) : null,
+      gain: p.gain || 0, lastOk: p.lastOk == null ? null : p.lastOk,
       pos: p.pos || 0, wedges: p.wedges || [false, false, false, false, false, false],
       note: p.note || ""
     };
   });
 }
-function hostState() {
+function hostState(includeChoices) {
   var q = H.questions[H.qi];
   var state = {
     type: "state", phase: H.phase, qi: H.qi, total: H.total, temps: H.temps,
-    players: publicPlayers(), remaining: Math.max(0, Math.round(H.remaining * 10) / 10),
+    players: publicPlayers(includeChoices), remaining: Math.max(0, Math.round(H.remaining * 10) / 10),
     cat: q && H.phase !== "lobby" ? q.cat : "", family: q ? CAT_FAMILY[q.cat] : 0,
     q: q && H.phase !== "lobby" ? q.q : "", a: q && H.phase !== "lobby" ? q.a : []
   };
@@ -1483,14 +1615,14 @@ function hostState() {
   return state;
 }
 function broadcast() {
-  var state = hostState();
+  var publicState = hostState(false);
   hostPlayersArray().forEach(function (p) {
-    if (p.conn && p.conn.open) { try { p.conn.send(state); } catch (e) {} }
+    if (p.conn && p.conn.open) { try { p.conn.send(publicState); } catch (e) {} }
   });
   H.spectators.forEach(function (conn) {
-    if (conn.open) { try { conn.send(state); } catch (e) {} }
+    if (conn.open) { try { conn.send(publicState); } catch (e) {} }
   });
-  return state;
+  return hostState(true);
 }
 function genCode() {
   var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", code = "";
@@ -1525,6 +1657,7 @@ function hostOpenPeer() {
     $("lobbyCode").textContent = H.code;
     $("joinLink").textContent = url;
     $("lobbySettings").textContent = H.total + " questions · " + H.temps + " s par question · " +
+      (H.voiceGoogle ? "voix Google activée · " : "") +
       (H.cats.length === CATEGORIES.length ? "toutes catégories mélangées" : H.cats.join(", "));
     hostUpdateLobby();
     showScreen("lobby");
@@ -1580,7 +1713,7 @@ function hostOnJoin(conn, data) {
     conn.spectator = true;
     if (H.spectators.indexOf(conn) === -1) H.spectators.push(conn);
     try { conn.send({ type: "welcome", id: id, spectator: true }); } catch (e) {}
-    try { conn.send(hostState()); } catch (e) {}
+    try { conn.send(hostState(false)); } catch (e) {}
     return;
   }
   if (!player) {
@@ -1647,14 +1780,16 @@ function hostStartQuestion() {
   markSeen(q.q);
   H.phase = "question";
   H.remaining = H.temps;
-  H.deadline = Date.now() + H.temps * 1000;
+  H.questionStartedAt = Date.now();
+  H.deadline = H.questionStartedAt + H.temps * 1000;
   H.lastTickSec = -1;
   hostPlayersArray().forEach(function (p) {
-    p.answered = false; p.choice = null; p.gain = 0; p.lastOk = null; p.note = ""; p.remainingAtAnswer = 0;
+    p.answered = false; p.choice = null; p.gain = 0; p.lastOk = null; p.note = ""; p.remainingAtAnswer = 0; p.answerMs = null;
   });
   lastRenderKey = "";
   renderGame(broadcast());
   music.start("question");
+  speakQuestion(q);
   clearInterval(H.timer);
   var lastBroadcastSec = -1;
   H.timer = setInterval(function () {
@@ -1683,9 +1818,11 @@ function hostOnAnswer(playerId, choice) {
   if (H.phase !== "question") return;
   var player = H.players[playerId];
   if (!player || player.answered || typeof choice !== "number" || choice < 0 || choice > 3) return;
+  var now = Date.now();
   player.answered = true;
   player.choice = choice;
-  player.remainingAtAnswer = Math.max(0, (H.deadline - Date.now()) / 1000);
+  player.answerMs = Math.max(0, Math.min(H.temps * 1000, now - (H.questionStartedAt || now)));
+  player.remainingAtAnswer = Math.max(0, (H.deadline - now) / 1000);
   broadcast();
   renderGame(hostState());
   hostMaybeEndQuestion();
@@ -1705,29 +1842,19 @@ function hostReveal() {
   hostPlayersArray().forEach(function (p) {
     p.gain = 0;
     p.note = "";
-    if (p.choice == null) { p.lastOk = null; p.doubleNext = false; return; }
+    p.doubleNext = false;
+    if (p.choice == null) { p.lastOk = null; p.answerMs = null; return; }
     p.lastOk = p.choice === q.ok;
-    if (p.lastOk) {
-      var gain = 500 + Math.round(500 * (p.remainingAtAnswer / H.temps));
-      if (p.doubleNext) { gain *= 2; p.note = "★ Points doublés grâce à la case étoile !"; }
-      p.doubleNext = false;
-      p.pos = (p.pos || 0) + 1;
-      p.wedges[famIdx] = true;
-      var cell = p.pos % BOARD_CELLS;
-      if (STAR_CELLS.indexOf(cell) !== -1) {
-        p.doubleNext = true;
-        p.note = (p.note ? p.note + " " : "") + "★ Case étoile : points doublés à la prochaine question !";
-      } else if (CHANCE_CELLS.indexOf(cell) !== -1) {
-        gain += 150;
-        p.note = (p.note ? p.note + " " : "") + "🍀 Case chance : +150 points bonus !";
-      }
-      p.gain = gain;
-      p.score += gain;
-    } else {
-      p.doubleNext = false;
-    }
+    if (!p.lastOk) return;
+    var durationMs = Math.max(1, H.temps * 1000);
+    var ratio = Math.max(0, Math.min(1, (p.answerMs == null ? durationMs : p.answerMs) / durationMs));
+    p.gain = Math.round(1000 - 900 * ratio);
+    p.score += p.gain;
+    p.pos = (p.pos || 0) + 1;
+    p.wedges[famIdx] = true;
   });
   H.phase = "reveal";
+  stopSpeech();
   music.stop();
   sounds.drumroll();
   setTimeout(function () { sounds.correct(); }, 1050);
@@ -1740,6 +1867,7 @@ function hostNext() {
 }
 function hostPodium() {
   H.phase = "podium";
+  stopSpeech();
   music.stop();
   lastRenderKey = "";
   renderGame(broadcast());
@@ -1747,6 +1875,7 @@ function hostPodium() {
   confetti();
 }
 function hostBackToLobby() {
+  stopSpeech();
   H.phase = "lobby";
   hostPlayersArray().forEach(function (p) {
     p.score = 0; p.pos = 0; p.wedges = [false, false, false, false, false, false];
@@ -1790,6 +1919,13 @@ function playerConnect() {
   P.conn = P.peer.connect("quiztv-" + P.code.toLowerCase(), { reliable: true });
   P.conn.on("open", function () {
     P.conn.send({ type: "join", id: P.id, name: P.name });
+    if (P.myChoice != null && P.state && P.state.phase === "question") {
+      setTimeout(function () {
+        if (P.conn && P.conn.open && P.myChoice != null) {
+          try { P.conn.send({ type: "answer", choice: P.myChoice }); } catch (e) {}
+        }
+      }, 400);
+    }
   });
   P.conn.on("data", function (data) {
     if (!data || typeof data !== "object") return;
@@ -1867,8 +2003,38 @@ function playerOnState(state) {
   }
   P.state = state;
   P.deadline = Date.now() + state.remaining * 1000;
+  /* Si ma réponse n'est pas arrivée à l'hôte, je la renvoie */
+  if (state.phase === "question" && P.myChoice != null && P.conn && P.conn.open) {
+    var meNow = state.players.filter(function (pl) { return pl.id === P.id; })[0];
+    if (meNow && !meNow.answered) {
+      try { P.conn.send({ type: "answer", choice: P.myChoice }); } catch (e) {}
+    }
+  }
   renderGame(state);
 }
+function hostLocalAnswer(choice) {
+  if (role !== "host" || H.phase !== "question") return;
+  if (!H.players["host-local"]) {
+    H.players["host-local"] = {
+      id: "host-local", name: "Animateur", score: 0, connected: true,
+      answered: false, choice: null, gain: 0, lastOk: null, pos: 0,
+      wedges: [false, false, false, false, false, false], note: "", doubleNext: false, isBot: false
+    };
+  }
+  sounds.validate();
+  if (navigator.vibrate) navigator.vibrate(30);
+  lastRenderKey = "";
+  hostOnAnswer("host-local", choice);
+  renderGame(hostState());
+}
+document.addEventListener("click", function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest("[data-choice]") : null;
+  if (!btn || btn.disabled) return;
+  var choice = parseInt(btn.getAttribute("data-choice"), 10);
+  if (isNaN(choice)) return;
+  if (role === "host") hostLocalAnswer(choice);
+  else if (role === "player") playerAnswer(choice);
+});
 function playerAnswer(choice) {
   if (P.spectator || P.myChoice != null || !P.state || P.state.phase !== "question") return;
   P.myChoice = choice;
@@ -1940,6 +2106,20 @@ function init() {
   buildCategoryGrid();
   wireSeg("segQuestions");
   wireSeg("segTemps");
+  var savedVoice = false;
+  try { savedVoice = localStorage.getItem("quiztv-google-voice") === "1"; } catch (e) {}
+  $("segVoice").querySelectorAll("button").forEach(function (btn) {
+    btn.setAttribute("aria-pressed", String((btn.getAttribute("data-value") === "1") === savedVoice));
+  });
+  H.voiceGoogle = savedVoice;
+  updateVoiceNote();
+  wireSeg("segVoice", function () {
+    H.voiceGoogle = segValue("segVoice") === 1;
+    try { localStorage.setItem("quiztv-google-voice", H.voiceGoogle ? "1" : "0"); } catch (e) {}
+    updateVoiceNote();
+    if (H.voiceGoogle) speakText("Voix Google activée. Voici la question.", true);
+    else stopSpeech();
+  });
   $("allCatsBtn").addEventListener("click", function () {
     ensureAudio(); sounds.click();
     $("catGrid").querySelectorAll("input").forEach(function (box) { box.checked = true; });
@@ -1948,6 +2128,7 @@ function init() {
   $("createBtn").addEventListener("click", function () {
     H.total = segValue("segQuestions") || 10;
     H.temps = segValue("segTemps") || 20;
+    H.voiceGoogle = segValue("segVoice") === 1;
     H.cats = selectedCats();
     if (!H.cats.length) { showError("Choisis au moins une catégorie pour créer la partie."); return; }
     H.phase = "lobby";
