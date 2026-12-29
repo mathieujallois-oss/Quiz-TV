@@ -1127,6 +1127,54 @@
   /* v17 : voix en 3 choix (Non / Question / Tout lire), libellés entiers sur TV */
   html[data-quiz-tv="1"] #segVoice button { font-size: clamp(13px, 2.7dvh, 28px); }
   html[data-quiz-tv="1"] #segVoice button small { font-size: clamp(10px, 1.8dvh, 18px); }
+
+  /* ===== v18 : navigation télécommande fiable, catégories grandes, sans clignotement =====
+     Causes corrigées :
+     1) la page ET le script injecté par l'APK déplaçaient le focus pour la
+        même flèche, donc on sautait des cases ; le gestionnaire de la page
+        intercepte maintenant en capture et bloque le second déplacement.
+     2) les catégories étaient de petites cases à cocher dans des libellés ;
+        ce sont maintenant de grandes tuiles-boutons entières, activées ou
+        désactivées d'un OK, avec ✓ / ✕ bien visible.
+     3) les cartes/réponses repartaient d'une opacité 0 à chaque fenêtre
+        (innerHTML reconstruit) et le fond animé repeignait en permanence,
+        d'où le clignotement HTML : plus d'animation d'entrée, fond stable. */
+  html { background: #171238; }
+  body::before, body::after { animation: none !important; }
+  .card, .answers .answer, .rank-list li, .progress-list li, .pill, .pawn,
+  .waiting .big-emoji, .podium-col.first { animation: none !important; }
+  .cat-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .cat-grid .cat-toggle {
+    min-width: 0; width: 100%; display: flex; align-items: center; gap: 8px;
+    background: #ede9fe; border: 3px solid #8b5cf6; color: #312e81;
+    border-radius: 14px; padding: 8px 10px; font-weight: 900; font-size: 14px;
+    min-height: 46px; line-height: 1.15; text-align: left; cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .cat-grid .cat-toggle .cat-check {
+    width: 26px; height: 26px; flex: none; display: grid; place-items: center;
+    border-radius: 8px; background: #6d28d9; color: #fff; font-size: 17px; font-weight: 900;
+  }
+  .cat-grid .cat-toggle[aria-pressed="false"] {
+    background: #f1f5f9; border-color: #cbd5e1; color: #94a3b8;
+  }
+  .cat-grid .cat-toggle[aria-pressed="false"] .cat-check { background: #cbd5e1; color: #64748b; }
+  .cat-grid .cat-toggle[aria-pressed="false"] .cat-name { text-decoration: line-through; text-decoration-thickness: 2px; }
+  .cat-grid .cat-toggle:focus-visible { outline: 5px solid #facc15; outline-offset: 2px; }
+  html[data-quiz-tv="1"] #catGrid .cat-toggle {
+    height: 100%; min-height: 0;
+    font-size: clamp(14px,2.9dvh,30px);
+    padding: clamp(5px,1dvh,14px) clamp(10px,1.2vw,22px) clamp(5px,1dvh,14px) clamp(14px,1.5vw,28px);
+    border-radius: clamp(12px,2.2dvh,24px); gap: clamp(7px,1vw,16px);
+  }
+  html[data-quiz-tv="1"] #catGrid .cat-check {
+    width: clamp(24px,4.2dvh,44px); height: clamp(24px,4.2dvh,44px);
+    font-size: clamp(16px,3dvh,32px); border-radius: clamp(7px,1.2dvh,13px);
+  }
+  @media (max-height: 560px) {
+    html[data-quiz-tv="1"] #catGrid .cat-toggle { font-size: 13px; padding: 3px 8px 3px 12px; }
+    html[data-quiz-tv="1"] #catGrid .cat-check { width: 20px; height: 20px; font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -1135,7 +1183,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v17</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v18</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1182,7 +1230,7 @@
         </div>
         <div class="voice-note">Illustrations générées dans la page : aucun lien externe, donc pas d'image cassée ni de ralentissement.</div>
         <div class="opt-label opt-cats">Catégories
-          <button class="mini-btn" id="allCatsBtn" type="button">Toutes mélangées</button>
+          <span class="cat-actions"><button class="mini-btn" id="allCatsBtn" type="button">Toutes</button><button class="mini-btn" id="noCatsBtn" type="button">Tout décocher</button></span>
         </div>
         <div class="cat-grid" id="catGrid"></div>
         <div class="bank-note" id="bankNote"></div>
@@ -1236,12 +1284,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v17 · lecture des réponses en option, niveaux anti-saturation, musique d’ambiance du menu principal, thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v18 · navigation télécommande case par case, catégories en grandes tuiles OK pour activer/désactiver, changements de fenêtre sans clignotement. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v17 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v18 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -2572,7 +2620,8 @@ function showScreen(name) {
   document.body.classList.toggle("fit-screen", name !== "home" || document.documentElement.dataset.quizTv === "1");
   document.body.dataset.screen = name;
   if (name === "home") music.start("menu");
-  window.scrollTo(0, 0);
+  /* v18 : pas de scrollTo à chaque fenêtre sur TV (source de clignotement) */
+  if (document.documentElement.dataset.quizTv !== "1" && window.scrollY > 0) window.scrollTo(0, 0);
 }
 function showError(msg) {
   var el = $("globalError");
@@ -3952,10 +4001,15 @@ function wireSeg(id, onChange) {
 }
 function selectedCats() {
   var cats = [];
-  $("catGrid").querySelectorAll("input[type=checkbox]").forEach(function (box) {
-    if (box.checked) cats.push(box.value);
+  $("catGrid").querySelectorAll(".cat-toggle[aria-pressed=\"true\"]").forEach(function (btn) {
+    cats.push(btn.getAttribute("data-cat"));
   });
   return cats;
+}
+function setCatPressed(btn, on) {
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  btn.querySelector(".cat-check").textContent = on ? "✓" : "✕";
+  btn.setAttribute("aria-label", "Catégorie " + btn.getAttribute("data-cat") + (on ? ", activée. OK pour désactiver." : ", désactivée. OK pour activer."));
 }
 function refreshBankNote() {
   var cats = selectedCats();
@@ -3968,11 +4022,18 @@ function refreshBankNote() {
 function buildCategoryGrid() {
   $("catGrid").innerHTML = CATEGORIES.map(function (cat) {
     var fam = FAMILIES[CAT_FAMILY[cat]];
-    return '<label style="box-shadow: inset 6px 0 0 ' + fam.color + '"><input type="checkbox" value="' + esc(cat) + '" checked>' +
-      "<span class=\"cat-name\">" + esc(cat) + '</span><span class="cat-count">' + POOL[cat].length + "</span></label>";
+    return '<button type="button" class="cat-toggle" data-cat="' + esc(cat) + '" aria-pressed="true" ' +
+      'aria-label="Catégorie ' + esc(cat) + ', activée. OK pour désactiver." ' +
+      'style="box-shadow: inset 6px 0 0 ' + fam.color + '">' +
+      '<span class="cat-check" aria-hidden="true">✓</span>' +
+      "<span class=\"cat-name\">" + esc(cat) + '</span><span class="cat-count">' + POOL[cat].length + "</span></button>";
   }).join("");
-  $("catGrid").querySelectorAll("input").forEach(function (box) {
-    box.addEventListener("change", function () { sounds.click(); refreshBankNote(); });
+  $("catGrid").querySelectorAll(".cat-toggle").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      ensureAudio(); sounds.click();
+      setCatPressed(btn, btn.getAttribute("aria-pressed") !== "true");
+      refreshBankNote();
+    });
   });
   refreshBankNote();
 }
@@ -4016,7 +4077,12 @@ function init() {
   });
   $("allCatsBtn").addEventListener("click", function () {
     ensureAudio(); sounds.click();
-    $("catGrid").querySelectorAll("input").forEach(function (box) { box.checked = true; });
+    $("catGrid").querySelectorAll(".cat-toggle").forEach(function (btn) { setCatPressed(btn, true); });
+    refreshBankNote();
+  });
+  $("noCatsBtn").addEventListener("click", function () {
+    ensureAudio(); sounds.click();
+    $("catGrid").querySelectorAll(".cat-toggle").forEach(function (btn) { setCatPressed(btn, false); });
     refreshBankNote();
   });
   $("createBtn").addEventListener("click", function () {
@@ -4066,33 +4132,70 @@ function init() {
      l'appareil l'autorise (APK TV), sinon au premier geste. */
   document.body.dataset.screen = "home";
   music.start("menu");
-  /* Navigation télécommande / clavier : flèches = déplacement spatial du focus */
+  /* Navigation télécommande / clavier v18.
+     Un seul déplacement par flèche : interception en phase capture +
+     stopImmediatePropagation, car l'APK Android TV injecte aussi son
+     propre script de navigation ; avant, les deux déplaçaient le focus
+     à la suite et on sautait des cases sur l'accueil.
+     Déplacement par bords et recouvrement (pas par centres) : gauche/
+     droite restent sur la même rangée, haut/bas sur la même colonne.
+     Dans la grille des catégories, gauche/droite avance tuile par tuile
+     (fin de rangée -> début de la suivante) et haut/bas saute d'une
+     rangée entière : désactiver des catégories devient prévisible. */
   document.addEventListener("keydown", function (e) {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.key) === -1) return;
     var focusables = Array.prototype.slice.call(
       document.querySelectorAll("button:not(:disabled), input:not(:disabled)")
-    ).filter(function (el) { return el.offsetParent !== null; });
+    ).filter(function (el) {
+      var r = el.getBoundingClientRect();
+      return el.offsetParent !== null && r.width > 4 && r.height > 4;
+    });
     if (!focusables.length) return;
+    /* Dans un champ texte, gauche/droite déplacent le curseur normalement. */
+    if (document.activeElement && document.activeElement.tagName === "INPUT" &&
+        (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
     var current = document.activeElement;
-    if (focusables.indexOf(current) === -1) { focusables[0].focus({ preventScroll: true }); e.preventDefault(); window.scrollTo(0,0); return; }
+    if (focusables.indexOf(current) === -1) {
+      var first = $("createBtn") && focusables.indexOf($("createBtn")) !== -1 ? $("createBtn") : focusables[0];
+      first.focus({ preventScroll: true });
+      return;
+    }
+    /* Grille des catégories : parcours tuile par tuile, rangée par rangée. */
+    var cats = Array.prototype.slice.call(document.querySelectorAll("#catGrid .cat-toggle"));
+    var catIndex = cats.indexOf(current);
+    if (catIndex !== -1) {
+      var cols = 1, firstTop = cats[0].getBoundingClientRect().top;
+      while (cols < cats.length && Math.abs(cats[cols].getBoundingClientRect().top - firstTop) < 4) cols++;
+      var target = null;
+      if (e.key === "ArrowRight" && catIndex + 1 < cats.length) target = cats[catIndex + 1];
+      else if (e.key === "ArrowLeft" && catIndex > 0) target = cats[catIndex - 1];
+      else if (e.key === "ArrowDown" && catIndex + cols < cats.length) target = cats[catIndex + cols];
+      else if (e.key === "ArrowUp" && catIndex - cols >= 0) target = cats[catIndex - cols];
+      if (target) { target.focus({ preventScroll: true }); return; }
+      /* Bord de grille : on sort vers le réglage au-dessus / Créer en dessous. */
+    }
     var r = current.getBoundingClientRect();
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var horizontal = e.key === "ArrowLeft" || e.key === "ArrowRight";
     var best = null, bestScore = Infinity;
     focusables.forEach(function (el) {
       if (el === current) return;
       var b = el.getBoundingClientRect();
-      var dx = (b.left + b.width / 2) - cx, dy = (b.top + b.height / 2) - cy;
-      var primary, secondary;
-      if (e.key === "ArrowRight") { primary = dx; secondary = Math.abs(dy); }
-      else if (e.key === "ArrowLeft") { primary = -dx; secondary = Math.abs(dy); }
-      else if (e.key === "ArrowDown") { primary = dy; secondary = Math.abs(dx); }
-      else { primary = -dy; secondary = Math.abs(dx); }
-      if (primary <= 4) return;
-      var score = primary + secondary * 2.2;
+      var bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      var gap, align, overlap;
+      if (e.key === "ArrowRight") { gap = b.left - r.right; align = Math.abs(by - cy); overlap = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top); }
+      else if (e.key === "ArrowLeft") { gap = r.left - b.right; align = Math.abs(by - cy); overlap = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top); }
+      else if (e.key === "ArrowDown") { gap = b.top - r.bottom; align = Math.abs(bx - cx); overlap = Math.min(r.right, b.right) - Math.max(r.left, b.left); }
+      else { gap = r.top - b.bottom; align = Math.abs(bx - cx); overlap = Math.min(r.right, b.right) - Math.max(r.left, b.left); }
+      if (gap < -2) return; /* pas dans la direction demandée */
+      /* Même rangée/colonne d'abord ; sinon candidat le plus proche et aligné. */
+      var score = Math.max(gap, 0) * 3 + align * (overlap > 0 ? 1 : 4) + (overlap > 0 ? 0 : 400);
       if (score < bestScore) { bestScore = score; best = el; }
     });
-    if (best) { best.focus({ preventScroll: true }); e.preventDefault(); window.scrollTo(0,0); }
-  });
+    if (best) best.focus({ preventScroll: true });
+  }, true);
 }
 init();
 </script>

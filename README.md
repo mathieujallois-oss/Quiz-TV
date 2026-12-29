@@ -126,3 +126,25 @@ d'ouverture, tic-tac) et enveloppes sur les bruits pour supprimer les
 clics. L'application Android TV charge le jeu depuis GitHub Pages :
 elle profitera de la v17 automatiquement après le push, sans
 réinstaller l'APK.
+
+
+## v18 : navigation télécommande, catégories faciles, sans clignotement
+
+Correction de l'accueil à la télécommande : la page et le script injecté
+par l'application Android TV déplaçaient tous les deux le focus pour la
+même flèche, donc on sautait des cases. Un seul déplacement par flèche
+maintenant, par rangée et par colonne : gauche/droite restent sur la
+même rangée, haut/bas sur la même colonne.
+
+Les catégories deviennent de grandes tuiles-boutons entières : OK active
+ou désactive la tuile visée (✓ vert / ✕ gris barré), gauche/droite
+avance tuile par tuile y compris en fin de rangée, haut/bas saute d'une
+rangée. Boutons **Toutes** et **Tout décocher** pour repartir vite d'une
+sélection vide et ne garder que quelques catégories.
+
+Clignotement HTML corrigé : les cartes et réponses repartaient d'une
+opacité 0 à chaque changement de fenêtre et le fond animé repeignait en
+permanence. Plus d'animation d'entrée sur les fenêtres, fond stable, et
+plus de `scrollTo` à chaque écran sur TV. L'application Android TV charge
+le jeu depuis GitHub Pages : elle profitera de la v18 automatiquement
+après le push, sans réinstaller l'APK.
