@@ -82,3 +82,25 @@ focus télécommande entièrement dans la zone sûre. Smartphone et tablette
 inchangés. L'application Android TV charge le jeu depuis GitHub Pages :
 elle profitera de la v15 automatiquement après le push, sans réinstaller
 l'APK.
+
+## v16 : musique d'ambiance du menu principal
+
+Petite boucle originale 100 % synthétisée dans la page, esprit lounge
+funky : accords jazzy Dm9 – G13 – Cmaj9 – Am9 façon piano électrique,
+basse syncopée, batterie feutrée et mélodie espacée, à volume doux pour
+rester une ambiance. Elle démarre sur le menu principal (dès l'ouverture
+dans l'APK Android TV ; au premier toucher ou à la première touche de
+télécommande dans un navigateur, qui exige un geste avant le son), se
+coupe avec le bouton Son, s'arrête proprement quand on crée ou rejoint
+une partie, et revient si l'on retourne au menu. Aucun fichier audio,
+aucune mélodie protégée. L'application Android TV charge le jeu depuis
+GitHub Pages : elle profitera de la v16 automatiquement après le push,
+sans réinstaller l'APK.
+
+Synchro voix : le chrono de chaque question part au vrai démarrage de
+la lecture (signal `onStart` du navigateur, ou pont natif de l'APK
+Android TV v1.3.1), avec préchauffage du moteur vocal dans le salon.
+La question s'affiche, la voix se lance, puis seulement le temps et les
+réponses s'ouvrent ; filet de sécurité si le signal ne revient pas.
+Avec l'ancien APK v1.3 (sans signal de démarrage), pas d'attente
+ajoutée : le chrono part comme avant.

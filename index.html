@@ -1131,7 +1131,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v15</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v16</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1231,12 +1231,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v15 · thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v16 · musique d’ambiance du menu principal, thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v15 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v16 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -2142,12 +2142,28 @@ var sounds = {
   }
 };
 
-/* Boucle musicale : progression originale I–vi–IV–V, basse + arpège doux.
-   Modes : "lobby" (légère), "question" (entraînante), "tension" (5 dernières secondes). */
+/* Boucle musicale 100 % originale et synthétisée.
+   Modes : "menu" (lounge funky du menu principal), "lobby" (légère),
+   "question" (entraînante), "tension" (5 dernières secondes). */
 var music = {
   mode: null, timer: null, step: 0, nextTime: 0,
   chords: [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]],
   bass: [131, 110, 87, 98],
+  /* Menu principal : Dm9 – G13 – Cmaj9 – Am9, piano électrique doux,
+     basse syncopée, petite batterie feutrée et mélodie espacée. */
+  menuChords: [
+    [293.66, 349.23, 440, 659.25],
+    [293.66, 349.23, 493.88, 659.25],
+    [329.63, 392, 493.88, 587.33],
+    [329.63, 440, 523.25, 659.25]
+  ],
+  menuBass: [73.42, 98, 65.41, 55],
+  menuMelody: {
+    4: 587.33, 7: 659.25, 10: 523.25, 14: 440,
+    20: 493.88, 23: 587.33, 26: 659.25, 30: 587.33,
+    36: 659.25, 39: 783.99, 42: 659.25, 46: 587.33,
+    52: 523.25, 55: 440, 58: 493.88, 62: 587.33
+  },
   start: function (mode) {
     ensureAudio();
     if (!audioCtx) return;
@@ -2166,14 +2182,42 @@ var music = {
   },
   schedule: function () {
     if (!audioCtx || !this.mode || document.hidden) return;
-    var stepDur = this.mode === "tension" ? 0.155 : (this.mode === "question" ? 0.21 : 0.27);
+    var stepDur = this.mode === "tension" ? 0.155 : (this.mode === "question" ? 0.21 : (this.mode === "menu" ? 0.205 : 0.27));
     while (this.nextTime < audioCtx.currentTime + 0.28) {
       this.playStep(this.step, Math.max(0, this.nextTime - audioCtx.currentTime));
       this.nextTime += stepDur;
       this.step = (this.step + 1) % 64;
     }
   },
+  playMenuStep: function (step, delay) {
+    var bar = Math.floor(step / 16) % 4, s = step % 16;
+    var chord = this.menuChords[bar], bass = this.menuBass[bar];
+    /* Basse ronde et syncopée, jamais envahissante. */
+    if (s === 0) tone(bass, delay, 0.42, "sine", 0.085);
+    if (s === 7) tone(bass * 1.5, delay, 0.25, "sine", 0.052);
+    if (s === 10) tone(bass * 2, delay, 0.3, "triangle", 0.045);
+    if (s === 14 && bar % 2 === 1) tone(bass * 1.335, delay, 0.22, "sine", 0.04);
+    /* Accords façon piano électrique : attaque douce, longue résonance. */
+    if (s === 0 || s === 6 || s === 11) {
+      var chordVol = s === 0 ? 0.026 : 0.018;
+      chord.forEach(function (freq) {
+        tone(freq, delay, 0.78, "sine", chordVol);
+        tone(freq * 2, delay, 0.34, "triangle", chordVol * 0.32);
+      });
+    }
+    /* Batterie feutrée : grosse caisse sourde, rimshot et charleston léger. */
+    if (s === 0 || s === 8) tone(64, delay, 0.16, "sine", 0.055);
+    if (s === 4 || s === 12) noiseBurst(delay, 0.045, 0.016, 1750);
+    if (s % 4 === 2) noiseBurst(delay, 0.025, 0.007, 6800);
+    /* Petite mélodie originale, espacée pour rester une ambiance. */
+    var melody = this.menuMelody[step];
+    if (melody) {
+      tone(melody, delay, 0.46, "sine", 0.052);
+      tone(melody * 2, delay, 0.22, "triangle", 0.014);
+    }
+  },
   playStep: function (step, delay) {
+    if (this.mode === "menu") { this.playMenuStep(step, delay); return; }
     var bar = Math.floor(step / 16) % 4, s = step % 16;
     var chord = this.chords[bar];
     var vol = this.mode === "lobby" ? 0.55 : 1;
@@ -2196,14 +2240,28 @@ document.addEventListener("visibilitychange", function () {
 $("muteBtn").addEventListener("click", function () {
   ensureAudio();
   muted = !muted;
-  if (muted) stopSpeech();
+  if (muted) {
+    stopSpeech();
+    if (typeof H !== "undefined" && H.waitingVoice) hostBeginQuestionClock();
+  }
   if (masterGain) masterGain.gain.value = muted ? 0 : 0.9;
   $("muteBtn").setAttribute("aria-pressed", String(muted));
   $("muteLabel").textContent = muted ? "Son coupé" : "Son activé";
   $("muteBtn").querySelector(".sound-waves").style.opacity = muted ? "0.2" : "1";
-  if (!muted) sounds.click();
+  if (!muted) {
+    sounds.click();
+    if (!document.body.dataset.screen || document.body.dataset.screen === "home") music.start("menu");
+  }
 });
-document.addEventListener("pointerdown", function () { ensureAudio(); }, { once: true });
+/* Les navigateurs exigent souvent un premier geste avant le son : la musique
+   du menu démarre alors au premier toucher ou à la première touche télécommande.
+   Dans l'APK Android TV, elle peut démarrer dès l'ouverture. */
+function startMenuMusicFromGesture() {
+  ensureAudio();
+  if (!document.body.dataset.screen || document.body.dataset.screen === "home") music.start("menu");
+}
+document.addEventListener("pointerdown", startMenuMusicFromGesture);
+document.addEventListener("keydown", startMenuMusicFromGesture);
 
 /* ---------------- Voix Google : poser la question à voix haute ----------------
    Dans l'APK Android TV, la WebView n'a pas la synthèse vocale de Chrome :
@@ -2212,6 +2270,7 @@ document.addEventListener("pointerdown", function () { ensureAudio(); }, { once:
    synthèse vocale du navigateur, voix Google française en priorité. */
 var speechVoices = [];
 var speechToken = 0;
+var speechStartCallbacks = {};
 function nativeTts() {
   try {
     var n = window.QuizTVNative;
@@ -2219,6 +2278,43 @@ function nativeTts() {
   } catch (e) { return null; }
 }
 window.__quizTvTtsDone = function (token) { restoreMusicAfterSpeech(token); };
+/* v16 synchro voix : l'APK signale le vrai démarrage de la lecture,
+   le chrono de la question part à cet instant, pas avant. */
+window.__quizTvTtsStarted = function (token) {
+  var cb = speechStartCallbacks[token];
+  delete speechStartCallbacks[token];
+  if (cb) cb();
+};
+function canSyncVoiceStart() {
+  var native = nativeTts();
+  if (native) {
+    try { return typeof native.hasStartCallback === "function" && !!native.hasStartCallback(); }
+    catch (e) { return false; }
+  }
+  return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+}
+/* Préchauffage du moteur vocal dans le salon : la première question
+   ne paie plus le temps d'initialisation de la voix. */
+function prepareVoice() {
+  if (!H.voiceGoogle || muted) return;
+  var native = nativeTts();
+  if (native) {
+    try { if (typeof native.prepare === "function") native.prepare(); } catch (e) {}
+    return;
+  }
+  refreshSpeechVoices();
+  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+  try {
+    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) return;
+    var warm = new SpeechSynthesisUtterance("Quiz TV");
+    var voice = pickGoogleVoice();
+    warm.lang = voice && voice.lang ? voice.lang : "fr-FR";
+    if (voice) warm.voice = voice;
+    warm.volume = 0;
+    warm.rate = 2;
+    window.speechSynthesis.speak(warm);
+  } catch (e) {}
+}
 function refreshSpeechVoices() {
   if (!("speechSynthesis" in window)) { speechVoices = []; return speechVoices; }
   try { speechVoices = window.speechSynthesis.getVoices() || []; } catch (e) { speechVoices = []; }
@@ -2261,6 +2357,7 @@ function restoreMusicAfterSpeech(token) {
 }
 function stopSpeech() {
   speechToken++;
+  speechStartCallbacks = {};
   var native = nativeTts();
   if (native) { try { native.stop(); } catch (e) {} }
   if ("speechSynthesis" in window) {
@@ -2268,12 +2365,13 @@ function stopSpeech() {
   }
   restoreMusicAfterSpeech(speechToken);
 }
-function speakText(text, force) {
-  if ((!force && !H.voiceGoogle) || muted) return;
+function speakText(text, force, onStarted) {
+  if ((!force && !H.voiceGoogle) || muted) return 0;
   var native = nativeTts();
-  if (!native && (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window))) return;
+  if (!native && (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window))) return 0;
   stopSpeech();
   var token = ++speechToken;
+  if (onStarted) speechStartCallbacks[token] = onStarted;
   ensureAudio();
   if (masterGain && audioCtx) {
     try { masterGain.gain.setTargetAtTime(0.28, audioCtx.currentTime, 0.05); } catch (e) {}
@@ -2285,10 +2383,12 @@ function speakText(text, force) {
       /* Filet de sécurité si le rappel de fin ne revient pas. */
       setTimeout(function () { restoreMusicAfterSpeech(token); },
         Math.max(4000, String(text).length * 95));
-      return;
+      return token;
     }
+    delete speechStartCallbacks[token];
     restoreMusicAfterSpeech(token);
-    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return 0;
+    if (onStarted) speechStartCallbacks[token] = onStarted;
   }
   var utterance = new SpeechSynthesisUtterance(text);
   var voice = pickGoogleVoice();
@@ -2297,9 +2397,11 @@ function speakText(text, force) {
   utterance.rate = 0.96;
   utterance.pitch = 1;
   utterance.volume = 1;
+  utterance.onstart = function () { window.__quizTvTtsStarted(token); };
   utterance.onend = function () { restoreMusicAfterSpeech(token); };
   utterance.onerror = function () { restoreMusicAfterSpeech(token); };
   try { window.speechSynthesis.speak(utterance); } catch (e) { restoreMusicAfterSpeech(token); }
+  return token;
 }
 function pauseSpeech() {
   var native = nativeTts();
@@ -2314,9 +2416,9 @@ function resumeSpeech() {
   }
   if (window.speechSynthesis) { try { window.speechSynthesis.resume(); } catch (e) {} }
 }
-function speakQuestion(q) {
-  if (!q) return;
-  speakText("Question " + (H.qi + 1) + ". " + q.cat + ". " + q.q, false);
+function speakQuestion(q, onStarted) {
+  if (!q) return 0;
+  return speakText("Question " + (H.qi + 1) + ". " + q.cat + ". " + q.q, false, onStarted);
 }
 if ("speechSynthesis" in window) {
   refreshSpeechVoices();
@@ -2417,6 +2519,7 @@ function showScreen(name) {
   /* v5 : salon et partie tiennent sur un seul écran, sans défilement */
   document.body.classList.toggle("fit-screen", name !== "home" || document.documentElement.dataset.quizTv === "1");
   document.body.dataset.screen = name;
+  if (name === "home") music.start("menu");
   window.scrollTo(0, 0);
 }
 function showError(msg) {
@@ -2555,7 +2658,7 @@ function questionVisualHtml(visual) {
 function renderGame(state) {
   var myId = role === "player" ? P.id : null;
   var isSpectator = role === "player" && P.spectator;
-  var key = state.phase + ":" + state.qi + ":" + (role === "player" ? P.myChoice : "") + ":" + isSpectator + ":" + (state.paused ? "pause" : "") + ":" + (state.special || "");
+  var key = state.phase + ":" + state.qi + ":" + (role === "player" ? P.myChoice : "") + ":" + isSpectator + ":" + (state.paused ? "pause" : "") + ":" + (state.waitingVoice ? "voice" : "") + ":" + (state.special || "");
   if (state.phase === "question" && key === lastRenderKey && $("timerFill")) {
     updateTimerDom(state.remaining, state.temps);
     var ac = $("answeredChip");
@@ -2622,7 +2725,7 @@ function renderGame(state) {
       if (hostMe && hostMe.choice === i) cls += " picked";
       var inner = '<span class="shape" aria-hidden="true">' + SHAPES[i] + "</span><span>" + esc(choice) + "</span>";
       if ((role === "player" && !isSpectator) || role === "host") {
-        var already = state.paused || (role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered));
+        var already = state.paused || state.waitingVoice || (role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered));
         return '<button type="button" class="' + cls + '" data-choice="' + i + '"' +
           (already ? " disabled" : "") + ">" + inner + "</button>";
       }
@@ -2633,9 +2736,12 @@ function renderGame(state) {
       state.players.filter(function (pl) { return pl.connected; }).every(function (pl) { return pl.answered; });
     if (role === "host") {
       var hm = state.players.filter(function (pl) { return pl.id === "host-local"; })[0];
-      html += '<div class="sent-note">' + (state.paused ? "⏸️ Jeu en pause" :
+      html += '<div class="sent-note">' + (state.waitingVoice ? "🎙️ La voix démarre… le chrono part avec la question." : (state.paused ? "⏸️ Jeu en pause" :
         (allAnswered ? "✅ Tout le monde a répondu — on attend la fin du chrono…" :
-        (hm && hm.answered ? "✅ Réponse de l'animateur envoyée !" : "👆 Chaque joueur répond sur son téléphone — ou clique une réponse ici pour jouer aussi comme animateur."))) + "</div>";
+        (hm && hm.answered ? "✅ Réponse de l'animateur envoyée !" : "👆 Chaque joueur répond sur son téléphone — ou clique une réponse ici pour jouer aussi comme animateur.")))) + "</div>";
+    }
+    if (role === "player" && !isSpectator && state.waitingVoice) {
+      html += '<div class="sent-note">🎙️ Écoute la question… le chrono part avec la voix.</div>';
     }
     if (role === "player" && !isSpectator && P.myChoice != null) {
       html += '<div class="sent-note">✅ Réponse envoyée !<small>' +
@@ -2876,6 +2982,7 @@ var H = {
   total: 10, temps: 20, cats: CATEGORIES.slice(), phase: "lobby",
   remaining: 0, deadline: 0, timer: null, botTimers: [], botPlan: [], lastTickSec: -1, retries: 0,
   paused: false, images: true, pauseStartedAt: 0, revealDeadline: 0, revealRemaining: 0, autoTimer: null,
+  waitingVoice: false, voiceWaitTimer: null, clockStarted: false,
   transport: null, lobbyReady: false, mqttClient: null, mqttConns: {},
   mqttStarting: false, mqttRetries: 0, peerWatchdog: null, heartbeatTimer: null
 };
@@ -2901,7 +3008,7 @@ function hostState(includeChoices) {
   var state = {
     type: "state", phase: H.phase, qi: H.qi, total: H.total, temps: H.temps,
     players: publicPlayers(includeChoices), remaining: Math.max(0, Math.round(H.remaining * 10) / 10),
-    paused: !!H.paused, special: q && H.phase !== "lobby" ? (q.special || null) : null,
+    paused: !!H.paused, waitingVoice: !!H.waitingVoice, special: q && H.phase !== "lobby" ? (q.special || null) : null,
     autoIn: H.phase === "reveal" ? Math.max(0, Math.ceil((H.paused ? H.revealRemaining : Math.max(0, H.revealDeadline - Date.now())) / 1000)) : null,
     cat: q && H.phase !== "lobby" ? q.cat : "", family: q ? CAT_FAMILY[q.cat] : 0,
     q: q && H.phase !== "lobby" ? q.q : "", a: q && H.phase !== "lobby" ? q.a : [],
@@ -2942,6 +3049,7 @@ function joinUrl(code) {
 }
 function hostCreate() {
   ensureAudio();
+  music.stop();
   showError("");
   role = "host";
   H.code = genCode();
@@ -3042,8 +3150,10 @@ function hostLobbyReady() {
     (H.transport === "mqtt" ? " · connexion de secours" : " · connexion directe + secours");
   hostUpdateLobby();
   showScreen("lobby");
+  music.stop();
   sounds.opening();
   setTimeout(function () { if (H.phase === "lobby") music.start("lobby"); }, 1700);
+  setTimeout(function () { if (H.phase === "lobby") prepareVoice(); }, 1900);
   /* Écoute aussi le relais : un téléphone dont le direct échoue basculera dessus */
   hostStartMqttListener(null);
   clearInterval(H.heartbeatTimer);
@@ -3222,18 +3332,54 @@ function hostStartQuestion() {
   markSeen(q.q);
   H.paused = false;
   clearInterval(H.autoTimer);
+  clearTimeout(H.voiceWaitTimer);
   H.phase = "question";
   H.remaining = H.temps;
   H.questionStartedAt = Date.now();
   H.deadline = H.questionStartedAt + H.temps * 1000;
   H.lastTickSec = -1;
+  H.waitingVoice = false;
+  H.clockStarted = false;
   hostPlayersArray().forEach(function (p) {
     p.answered = false; p.choice = null; p.gain = 0; p.lastOk = null; p.note = ""; p.remainingAtAnswer = 0; p.answerMs = null;
   });
+  /* Synchro voix : si la voix Google est active, la question s'affiche,
+     la lecture se lance, et le chrono (et les réponses) ne partent qu'au
+     vrai démarrage de la voix. Filet de sécurité si le signal ne revient
+     pas : on démarre quand même, sans bloquer la partie. */
+  if (H.voiceGoogle && !muted && canSyncVoiceStart()) {
+    H.waitingVoice = true;
+    lastRenderKey = "";
+    renderGame(broadcast());
+    music.stop();
+    var started = speakQuestion(q, function () { hostBeginQuestionClock(); });
+    if (!started) { hostBeginQuestionClock(); return; }
+    clearTimeout(H.voiceWaitTimer);
+    H.voiceWaitTimer = setTimeout(function () { hostBeginQuestionClock(); },
+      H.qi === 0 ? 3500 : 2000);
+    return;
+  }
+  lastRenderKey = "";
+  renderGame(broadcast());
+  speakQuestion(q);
+  hostBeginQuestionClock();
+}
+/* Départ réel du chrono, synchronisé avec la voix quand elle est active. */
+function hostBeginQuestionClock() {
+  if (H.phase !== "question" || H.paused) return;
+  if (H.clockStarted) return;
+  var q = H.questions[H.qi];
+  if (!q) return;
+  clearTimeout(H.voiceWaitTimer);
+  H.waitingVoice = false;
+  H.clockStarted = true;
+  H.remaining = H.temps;
+  H.questionStartedAt = Date.now();
+  H.deadline = H.questionStartedAt + H.temps * 1000;
+  H.lastTickSec = -1;
   lastRenderKey = "";
   renderGame(broadcast());
   music.start("question");
-  speakQuestion(q);
   hostStartQuestionTimer();
   /* Robots démo : délai aléatoire, ~62 % de bonnes réponses (plan conservé pour la pause) */
   H.botPlan.forEach(function (entry) { clearTimeout(entry.timer); });
@@ -3276,12 +3422,17 @@ function hostTogglePause() {
     H.paused = true;
     H.pauseStartedAt = Date.now();
     if (H.phase === "question") {
-      H.remaining = Math.max(0, (H.deadline - H.pauseStartedAt) / 1000);
-      H.botPlan.forEach(function (entry) {
-        entry.remaining = Math.max(0, entry.dueAt - H.pauseStartedAt);
-        clearTimeout(entry.timer);
-      });
-      pauseSpeech();
+      if (H.waitingVoice) {
+        clearTimeout(H.voiceWaitTimer);
+        stopSpeech();
+      } else {
+        H.remaining = Math.max(0, (H.deadline - H.pauseStartedAt) / 1000);
+        H.botPlan.forEach(function (entry) {
+          entry.remaining = Math.max(0, entry.dueAt - H.pauseStartedAt);
+          clearTimeout(entry.timer);
+        });
+        pauseSpeech();
+      }
     } else {
       H.revealRemaining = Math.max(0, H.revealDeadline - H.pauseStartedAt);
       clearInterval(H.autoTimer);
@@ -3290,6 +3441,20 @@ function hostTogglePause() {
   } else {
     var shift = Date.now() - H.pauseStartedAt;
     H.paused = false;
+    if (H.phase === "question" && H.waitingVoice) {
+      /* Reprise pendant l'attente voix : on relit et le chrono repart
+         au vrai démarrage de la voix. */
+      lastRenderKey = "";
+      renderGame(broadcast());
+      var qResume = H.questions[H.qi];
+      var startedResume = speakQuestion(qResume, function () { hostBeginQuestionClock(); });
+      if (!startedResume) hostBeginQuestionClock();
+      else {
+        clearTimeout(H.voiceWaitTimer);
+        H.voiceWaitTimer = setTimeout(function () { hostBeginQuestionClock(); }, 2500);
+      }
+      return;
+    }
     if (H.phase === "question") {
       H.deadline += shift;
       H.questionStartedAt += shift;
@@ -3321,7 +3486,7 @@ function hostScheduleAutoNext() {
   }, 200);
 }
 function hostOnAnswer(playerId, choice) {
-  if (H.phase !== "question" || H.paused) return;
+  if (H.phase !== "question" || H.paused || H.waitingVoice) return;
   var player = H.players[playerId];
   if (!player || player.answered || typeof choice !== "number" || choice < 0 || choice > 3) return;
   var now = Date.now();
@@ -3380,6 +3545,8 @@ function hostReveal() {
     p.score += p.gain;
     p.wedges[famIdx] = true;
   });
+  H.waitingVoice = false;
+  clearTimeout(H.voiceWaitTimer);
   H.phase = "reveal";
   H.revealRemaining = 6000;
   H.revealDeadline = Date.now() + H.revealRemaining;
@@ -3611,6 +3778,7 @@ function playerOnState(state) {
   if (first) {
     $("joinBtn").disabled = false;
     $("joinBtn").textContent = "Rejoindre";
+    music.stop();
     sounds.opening();
   }
   var wasPaused = !!(P.state && P.state.paused);
@@ -3653,7 +3821,7 @@ function playerOnState(state) {
   renderGame(state);
 }
 function hostLocalAnswer(choice) {
-  if (role !== "host" || H.phase !== "question" || H.paused) return;
+  if (role !== "host" || H.phase !== "question" || H.paused || H.waitingVoice) return;
   if (!H.players["host-local"]) {
     H.players["host-local"] = {
       id: "host-local", name: "Animateur", score: 0, connected: true,
@@ -3676,7 +3844,7 @@ document.addEventListener("click", function (e) {
   else if (role === "player") playerAnswer(choice);
 });
 function playerAnswer(choice) {
-  if (P.spectator || P.myChoice != null || !P.state || P.state.phase !== "question" || P.state.paused) return;
+  if (P.spectator || P.myChoice != null || !P.state || P.state.phase !== "question" || P.state.paused || P.state.waitingVoice) return;
   P.myChoice = choice;
   sounds.validate();
   if (navigator.vibrate) navigator.vibrate(30);
@@ -3688,7 +3856,7 @@ function playerAnswer(choice) {
 }
 /* Compte à rebours local du joueur entre deux états de l'hôte */
 setInterval(function () {
-  if (role !== "player" || !P.state || P.state.phase !== "question" || P.state.paused) return;
+  if (role !== "player" || !P.state || P.state.phase !== "question" || P.state.paused || P.state.waitingVoice) return;
   var remaining = Math.max(0, (P.deadline - Date.now()) / 1000);
   updateTimerDom(remaining, P.state.temps);
   if (remaining <= 5.05 && remaining > 0) {
@@ -3792,6 +3960,7 @@ function init() {
     var name = $("joinName").value.trim();
     if (code.length !== 6) { showError("Le code de la partie compte 6 caractères, comme affiché sur la télé."); $("joinCode").focus(); return; }
     if (!name) { showError("Choisis un prénom ou un pseudo pour rejoindre la partie."); $("joinName").focus(); return; }
+    music.stop();
     playerJoin(code, name.slice(0, 20));
   });
   ["joinCode", "joinName"].forEach(function (id) {
@@ -3815,6 +3984,10 @@ function init() {
   if (document.documentElement.dataset.hatchTarget === "tv" || document.documentElement.dataset.quizTv === "1") {
     setTimeout(function () { $("createBtn").focus({ preventScroll: true }); }, 80);
   }
+  /* Musique d'ambiance du menu principal : démarrage immédiat quand
+     l'appareil l'autorise (APK TV), sinon au premier geste. */
+  document.body.dataset.screen = "home";
+  music.start("menu");
   /* Navigation télécommande / clavier : flèches = déplacement spatial du focus */
   document.addEventListener("keydown", function (e) {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.key) === -1) return;
