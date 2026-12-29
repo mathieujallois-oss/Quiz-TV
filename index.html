@@ -9,6 +9,10 @@
 <script id="hatch-space-target">
   (() => {
     const params = new URLSearchParams(location.hash.slice(1));
+    const search = new URLSearchParams(location.search);
+    if (search.get("tv") === "1" || /QuizTVAndroidTV/.test(navigator.userAgent)) {
+      document.documentElement.dataset.quizTv = "1";
+    }
     const root = document.documentElement;
     const target = params.get("hatch_target");
     if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
@@ -58,6 +62,7 @@
     font-family: "Baloo 2", sans-serif; box-shadow: 0 8px 20px rgba(0,0,0,.35);
   }
   .brand .name { font-family: "Baloo 2", sans-serif; font-size: clamp(26px, 4vw, 38px); font-weight: 800; line-height: 1; }
+  .brand .version { display: inline-block; vertical-align: super; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.45); color: #e0e7ff; font-family: Arial, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
   .brand .tag { color: #c7d2fe; font-weight: 700; font-size: 14px; margin-top: 3px; }
   .mute-btn {
     min-height: 48px; padding: 8px 18px; border-radius: 999px; border: 2px solid rgba(255,255,255,.4);
@@ -575,6 +580,57 @@
     .waiting .big-emoji, .timer-num.low { animation: none; }
     .confetti-piece { display: none; }
   }
+
+  /* ===== v10 : mode Android TV paysage, un seul écran, zéro défilement ===== */
+  html[data-quiz-tv="1"], html[data-quiz-tv="1"] body { height: 100dvh; overflow: hidden; }
+  html[data-quiz-tv="1"] body { min-height: 0; }
+  html[data-quiz-tv="1"] .wrap { max-width: none; height: 100dvh; display: flex; flex-direction: column; padding: 10px 18px; }
+  html[data-quiz-tv="1"] .topbar { flex: none; margin-bottom: 7px; }
+  html[data-quiz-tv="1"] .brand .logo { width: 40px; height: 40px; font-size: 24px; border-radius: 12px; }
+  html[data-quiz-tv="1"] .brand .name { font-size: 28px; }
+  html[data-quiz-tv="1"] .brand .tag, html[data-quiz-tv="1"] footer, html[data-quiz-tv="1"] .how { display: none; }
+  html[data-quiz-tv="1"] .mute-btn { min-height: 42px; padding: 6px 16px; }
+  html[data-quiz-tv="1"] main { flex: 1 1 auto; min-height: 0; }
+  html[data-quiz-tv="1"] #screen-home .home-grid { height: 100%; grid-template-columns: minmax(0,1fr); gap: 0; }
+  html[data-quiz-tv="1"] #joinCard { display: none; }
+  html[data-quiz-tv="1"] #screen-home .card {
+    height: 100%; min-height: 0; overflow: hidden; padding: 12px 18px; border-radius: 22px;
+    display: grid; grid-template-columns: repeat(12, minmax(0,1fr));
+    grid-template-rows: auto auto minmax(58px,auto) auto minmax(0,1fr) auto;
+    column-gap: 14px; row-gap: 5px; align-content: stretch;
+  }
+  html[data-quiz-tv="1"] #screen-home .card > * { min-width: 0; min-height: 0; }
+  html[data-quiz-tv="1"] #hostTitle { grid-column: 1 / -1; grid-row: 1; font-size: clamp(24px,4dvh,34px); margin: 0; }
+  html[data-quiz-tv="1"] #screen-home .card .sub, html[data-quiz-tv="1"] .voice-note,
+  html[data-quiz-tv="1"] .bank-note { display: none; }
+  html[data-quiz-tv="1"] #screen-home .opt-label { margin: 0; align-self: end; font-size: 13px; }
+  /* Durée / temps / voix / images côte à côte */
+  html[data-quiz-tv="1"] #screen-home .opt-duration { grid-column: 1 / 4; grid-row: 2; }
+  html[data-quiz-tv="1"] #segQuestions { grid-column: 1 / 4; grid-row: 3; }
+  html[data-quiz-tv="1"] #screen-home .opt-time { grid-column: 4 / 7; grid-row: 2; }
+  html[data-quiz-tv="1"] #segTemps { grid-column: 4 / 7; grid-row: 3; }
+  html[data-quiz-tv="1"] #screen-home .opt-voice { grid-column: 7 / 10; grid-row: 2; }
+  html[data-quiz-tv="1"] #segVoice { grid-column: 7 / 10; grid-row: 3; }
+  html[data-quiz-tv="1"] #screen-home .opt-images { grid-column: 10 / 13; grid-row: 2; }
+  html[data-quiz-tv="1"] #segImages { grid-column: 10 / 13; grid-row: 3; }
+  html[data-quiz-tv="1"] #screen-home .seg { flex-wrap: nowrap; gap: 6px; }
+  html[data-quiz-tv="1"] #screen-home .seg button { min-height: 58px; padding: 6px 5px; font-size: clamp(15px,2.5dvh,20px); border-radius: 13px; }
+  html[data-quiz-tv="1"] #screen-home .seg button small { font-size: 11.5px; }
+  html[data-quiz-tv="1"] #screen-home .opt-cats { grid-column: 1 / -1; grid-row: 4; }
+  html[data-quiz-tv="1"] #catGrid {
+    grid-column: 1 / -1; grid-row: 5; min-height: 0;
+    grid-template-columns: repeat(9, minmax(0,1fr)); grid-auto-rows: minmax(0,1fr); gap: 6px;
+  }
+  html[data-quiz-tv="1"] #catGrid label { min-height: 0; height: 100%; padding: 5px 8px; font-size: clamp(13px,2.2dvh,17px); border-radius: 12px; }
+  html[data-quiz-tv="1"] #catGrid input { width: 20px; height: 20px; }
+  html[data-quiz-tv="1"] #createBtn { grid-column: 4 / 10; grid-row: 6; min-height: clamp(52px,8dvh,68px); margin: 2px 0 0; font-size: clamp(22px,3.6dvh,30px); }
+  /* Salon, question, avancée, podium : hauteur bornée aussi en mode TV */
+  html[data-quiz-tv="1"] body.fit-screen .wrap, html[data-quiz-tv="1"] .wrap { height: 100dvh; }
+  html[data-quiz-tv="1"] #screen-game .progress-list { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  html[data-quiz-tv="1"] #screen-game .answers { grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: minmax(0,1fr) minmax(0,1fr); }
+  html[data-quiz-tv="1"] button:focus-visible, html[data-quiz-tv="1"] input:focus-visible {
+    outline: 5px solid #facc15; outline-offset: 2px; box-shadow: 0 0 0 8px rgba(250,204,21,.35);
+  }
 </style>
 </head>
 <body>
@@ -583,7 +639,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV</div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v10</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -604,31 +660,31 @@
       <section class="card" aria-labelledby="hostTitle">
         <h2 id="hostTitle">📺 Lancer une partie sur la télé</h2>
         <p class="sub">Ouvre cette page sur l'écran à caster, crée la partie, et jusqu'à 8 joueurs rejoignent en scannant le QR code.</p>
-        <div class="opt-label">Durée de la partie</div>
+        <div class="opt-label opt-duration">Durée de la partie</div>
         <div class="seg" id="segQuestions" role="group" aria-label="Durée de la partie">
           <button type="button" data-value="5" aria-pressed="false">Rapide<small>5 questions · ~5 min</small></button>
           <button type="button" data-value="10" aria-pressed="true">Classique<small>10 questions</small></button>
           <button type="button" data-value="20" aria-pressed="false">Longue<small>20 questions · soirée</small></button>
         </div>
-        <div class="opt-label">Temps par question</div>
+        <div class="opt-label opt-time">Temps par question</div>
         <div class="seg" id="segTemps" role="group" aria-label="Temps par question">
           <button type="button" data-value="15" aria-pressed="false">15 s</button>
           <button type="button" data-value="20" aria-pressed="true">20 s</button>
           <button type="button" data-value="30" aria-pressed="false">30 s</button>
         </div>
-        <div class="opt-label">Voix Google</div>
+        <div class="opt-label opt-voice">Voix Google</div>
         <div class="seg" id="segVoice" role="group" aria-label="Voix Google pour poser la question">
           <button type="button" data-value="1" aria-pressed="false">Oui<small>pose la question à voix haute</small></button>
           <button type="button" data-value="0" aria-pressed="true">Non<small>lecture à l'écran seulement</small></button>
         </div>
         <div class="voice-note" id="voiceNote">La voix Google française du navigateur sera utilisée si elle est disponible.</div>
-        <div class="opt-label">Images des questions</div>
+        <div class="opt-label opt-images">Images des questions</div>
         <div class="seg" id="segImages" role="group" aria-label="Images illustrant les questions">
           <button type="button" data-value="1" aria-pressed="true">Oui<small>illustration intégrée, sans spoiler</small></button>
           <button type="button" data-value="0" aria-pressed="false">Non<small>question en texte seul</small></button>
         </div>
         <div class="voice-note">Illustrations générées dans la page : aucun lien externe, donc pas d'image cassée ni de ralentissement.</div>
-        <div class="opt-label">Catégories
+        <div class="opt-label opt-cats">Catégories
           <button class="mini-btn" id="allCatsBtn" type="button">Toutes mélangées</button>
         </div>
         <div class="cat-grid" id="catGrid"></div>
@@ -683,12 +739,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v8 · illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v10 · thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v8 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v10 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -714,7 +770,7 @@ var FAMILIES = [
   { name: "Sport & Jeux", color: "#f97316", cats: ["Sport", "Jeux vidéo"] },
   { name: "Monde", color: "#0ea5e9", cats: ["Géographie", "Histoire"] },
   { name: "Nature & Sciences", color: "#22c55e", cats: ["Sciences", "Animaux", "Nature"] },
-  { name: "Culture & Goûts", color: "#eab308", cats: ["Culture générale", "Cuisine", "Littérature", "La folle du bus"] }
+  { name: "Culture & Goûts", color: "#eab308", cats: ["Culture générale", "Cuisine", "Littérature", "Absurde"] }
 ];
 var CATEGORIES = [];
 var CAT_FAMILY = {};
@@ -724,47 +780,47 @@ FAMILIES.forEach(function (fam, fi) {
 
 /* ---------------- Banque rédigée : [question, bonne réponse, 3 distracteurs] ---------------- */
 var BANK = {
-"La folle du bus": [
-["🚌 Si un bus pouvait parler, que dirait-il en arrivant à l'arrêt ?", "« Tout le monde descend, même les chaussettes ! »", "« Je suis un avion »", "« Silence, je dors »", "« On va à la lune »"],
-["🚌 Pourquoi la folle du bus met-elle un casque de chantier ?", "Au cas où les idées lui tombent dessus", "Pour conduire le bus", "Pour écouter la radio", "Parce qu'il pleut des spaghettis"],
-["🚌 Que fait un poisson dans un bus ?", "Il demande un ticket « eau » simple", "Il conduit", "Il chante l'opéra", "Il répare le moteur"],
-["🚌 Si les sièges du bus avaient des jambes, où iraient-ils ?", "Prendre un café en terrasse", "À l'école", "Sur la lune", "Dans la piscine"],
-["🚌 Pourquoi le chauffeur de bus rit-il tout seul ?", "Parce que le klaxon lui a raconté une blague", "Parce qu'il a perdu ses clés", "Parce que le bus est en retard", "Parce qu'il pleut"],
-["🚌 Que met-on dans un bus pour le faire danser ?", "Un peu de musique et beaucoup d'imagination", "Des patins à roulettes", "Un éléphant", "De la soupe"],
-["🚌 Si tu croises un pingouin à l'arrêt de bus, tu lui dis quoi ?", "« Tu attends le bus pour le pôle Sud ? »", "« Bonjour monsieur le maire »", "« Tu as ton ticket ? »", "« Il fait chaud, non ? »"],
-["🚌 Pourquoi les bananes ne prennent-elles jamais le bus ?", "Parce qu'elles ont peur de glisser", "Parce qu'elles sont jaunes", "Parce qu'elles dorment", "Parce qu'elles n'ont pas de ticket"],
-["🚌 Que se passe-t-il quand la folle du bus appuie sur le bouton d'arrêt ?", "Tout le monde fait « ding ! » en chœur", "Le bus s'envole", "Il pleut des confettis", "Le chauffeur chante"],
-["🚌 Si le bus était un animal, ce serait lequel ?", "Une tortue géante très ponctuelle", "Un kangourou pressé", "Un chat qui dort", "Un poisson rouge"],
-["🚌 Pourquoi la valise veut-elle toujours la place près de la fenêtre ?", "Pour regarder le paysage défiler", "Pour conduire", "Pour dormir debout", "Pour compter les arrêts"],
-["🚌 Que dit un ticket de bus à un autre ticket ?", "« On se retrouve au prochain arrêt ! »", "« Je suis un billet de cinéma »", "« Chut, je suis composté »", "« Tu es très froissé aujourd'hui »"],
-["🚌 Si on mettait des ailes au bus, il irait où en premier ?", "Chercher les voyageurs en retard", "Sur Mars", "Dans la baignoire", "Au supermarché"],
-["🚌 Pourquoi le parapluie prend-il le bus quand il pleut ?", "Pour rester au sec, pardi !", "Pour faire du sport", "Pour voir du monde", "Parce qu'il a perdu ses chaussures"],
-["🚌 Que fait la folle du bus quand elle oublie son arrêt ?", "Elle fait semblant que c'était prévu et découvre un nouveau quartier", "Elle crie très fort", "Elle s'endort", "Elle appelle un hélicoptère"],
-["🚌 Si les feux rouges clignotaient en rythme, les bus feraient quoi ?", "Une chorégraphie à chaque carrefour", "La sieste", "Des crêpes", "Un concours de klaxon"],
-["🚌 Pourquoi le croissant ne prend-il le bus que le matin ?", "Parce qu'après, il est tout ramolli", "Parce qu'il travaille la nuit", "Parce qu'il a peur du noir", "Parce que le bus est plein de pains au chocolat"],
-["🚌 Que dit le rétroviseur au chauffeur ?", "« Je te surveille le dos, chef ! »", "« Tu es très beau aujourd'hui »", "« On est perdus »", "« J'ai vu un dragon »"],
-["🚌 Si un escargot monte dans le bus, combien de temps met-il à s'asseoir ?", "Tout le trajet, mais il arrive quand même à l'heure", "Deux secondes", "Il ne s'assoit jamais", "Le temps d'un clin d'œil"],
-["🚌 Pourquoi la folle du bus parle-t-elle aux affiches ?", "Parce qu'elles ont toujours l'air de l'écouter", "Parce qu'elles répondent", "Pour leur raconter sa journée", "Toutes ces réponses à la fois"],
-["🚌 Que se passe-t-il si on sonne l'arrêt dix fois de suite ?", "Le bus fait semblant de ne pas entendre", "Il s'arrête dix fois", "Le chauffeur applaudit", "Les sièges se lèvent"],
-["🚌 Si le bus traversait un arc-en-ciel, de quelle couleur ressortirait-il ?", "Toutes les couleurs à la fois", "Gris souris", "Transparent", "Noir et blanc"],
-["🚌 Pourquoi les chaussettes voyagent-elles toujours par deux dans le bus ?", "Parce qu'une seule se sentirait perdue", "Pour payer moins cher", "Parce qu'elles sont timides", "Pour tenir chaud aux pieds du chauffeur"],
-["🚌 Que fait un nuage quand il rate son bus ?", "Il pleut un petit coup, puis il attend le suivant", "Il appelle un taxi volant", "Il devient un brouillard", "Il s'en va en courant"],
-["🚌 Si la folle du bus devenait chauffeur un jour, son premier arrêt serait où ?", "Devant la boulangerie, évidemment", "Sur la lune", "Au fond de la mer", "Dans un champ de tournesols"],
-["🚌 Pourquoi le sandwich regarde-t-il toujours par la fenêtre du bus ?", "Pour vérifier qu'on ne va pas au parc à pique-nique sans lui", "Pour compter les voitures", "Parce qu'il a le mal des transports", "Pour saluer les pigeons"],
-["🚌 Que dit une roue de bus à l'autre roue ?", "« On tourne en rond ensemble, c'est notre métier ! »", "« Tu as pris du poids »", "« Arrête de me suivre »", "« On fait la course ? »"],
-["🚌 Si on mettait un toboggan à la sortie du bus, que se passerait-il ?", "Tout le monde voudrait descendre deux fois", "Le bus irait plus vite", "Le chauffeur glisserait aussi", "Les tickets deviendraient gratuits"],
-["🚌 Pourquoi la girafe ne prend-elle jamais le bus ?", "Parce qu'elle dépasse toujours par le toit", "Parce qu'elle préfère marcher", "Parce qu'elle a peur des arrêts", "Parce qu'elle ne rentre pas dans les sièges"],
-["🚌 Que fait la folle du bus avec un ticket périmé ?", "Elle en fait un avion en papier souvenir", "Elle le mange", "Elle le cache sous le siège", "Elle le donne au pigeon"],
-["🚌 Si les arrêts de bus avaient des prénoms rigolos, lequel serait le meilleur ?", "« Arrêt-toi-là »", "« Paris »", "« Gare »", "« Centre-ville »"],
-["🚌 Pourquoi le bus s'arrête-t-il toujours devant la boulangerie ?", "Parce que même les bus aiment l'odeur du pain chaud", "Parce que le chauffeur a faim", "Par hasard", "Pour acheter des croissants aux voyageurs"],
-["🚌 Que se passe-t-il quand deux bus se croisent ?", "Ils se font un petit salut de phares", "Ils font la course", "Ils échangent leurs voyageurs", "Ils klaxonnent en morse"],
-["🚌 Si tu devais inventer un arrêt de bus, tu l'appellerais comment ?", "« Ici, tout le monde sourit »", "« Nulle part »", "« Arrêt secret »", "« Le bout du monde »"],
-["🚌 Pourquoi la folle du bus rit-elle quand le bus freine ?", "Parce que tout le monde penche en même temps, comme une chorégraphie", "Parce qu'elle a peur", "Parce que le chauffeur chante", "Parce que les sièges grincent"],
-["🚌 Que dit le plan du réseau à la folle du bus ?", "« Toutes les lignes mènent à une aventure »", "« Tu es perdue »", "« Replie-moi correctement »", "« Je suis très compliqué »"],
-["🚌 Si un chat conduisait le bus, où irait-on ?", "Là où il y a des croquettes, évidemment", "À la piscine", "Chez le vétérinaire", "Sur le toit des maisons"],
-["🚌 Pourquoi les voyageurs regardent-ils leur téléphone dans le bus ?", "Pour faire semblant de ne pas écouter les conversations des autres", "Pour conduire à distance", "Pour compter les arrêts", "Parce que le bus est ennuyeux"],
-["🚌 Que fait la folle du bus le dimanche ?", "Elle prend le bus juste pour le plaisir du voyage", "Elle dort toute la journée", "Elle répare les arrêts", "Elle compte les bus depuis sa fenêtre"],
-["🚌 Si le bus avait une chanson préférée, ce serait laquelle ?", "« En route vers l'aventure »", "Une berceuse", "Le silence", "Le bruit du moteur en boucle"]
+"Absurde": [
+["🤪 Si une chaussette pouvait parler, que dirait-elle à sa jumelle perdue ?", "« Tu me manques, on formait une belle paire ! »", "« Je suis un chapeau »", "« Silence, je dors »", "« On va sur la lune »"],
+["🤪 Pourquoi la banane porte-t-elle des lunettes de soleil ?", "Pour avoir l'air cool avant d'être épluchée", "Pour lire le journal", "Pour conduire une voiture", "Parce qu'elle a peur du noir"],
+["🤪 Que fait un poisson quand il gagne au loto ?", "Il achète un aquarium avec vue sur la mer", "Il devient chauffeur de taxi", "Il s'achète des chaussures", "Il part vivre dans le désert"],
+["🤪 Si les nuages avaient des poches, qu'y mettraient-ils ?", "Des gouttes de pluie de secours", "Des clés de voiture", "Des sandwichs", "Des chaussettes propres"],
+["🤪 Pourquoi le fromage ne joue-t-il jamais à cache-cache ?", "Parce qu'on le repère toujours à l'odeur", "Parce qu'il est trop petit", "Parce qu'il déteste les jeux", "Parce qu'il court trop vite"],
+["🤪 Que dit une cuillère à une fourchette ?", "« Arrête de piquer ma place ! »", "« Tu es très salée »", "« On se retrouve dans la soupe »", "« Je suis un avion »"],
+["🤪 Si un pingouin ouvrait un restaurant, quel serait son plat star ?", "La glace aux glaçons fondants", "La soupe de sable", "Les spaghettis au soleil", "Le steak de banane"],
+["🤪 Pourquoi les escargots ne font-ils jamais de course ?", "Parce qu'ils arrivent toujours après la remise des prix", "Parce qu'ils n'aiment pas le sport", "Parce qu'ils ont perdu leurs baskets", "Parce qu'ils préfèrent la sieste"],
+["🤪 Que fait une pomme de terre quand elle est en colère ?", "Elle devient toute rouge… enfin, elle essaie", "Elle téléphone à la lune", "Elle se transforme en frite", "Elle chante très fort"],
+["🤪 Si la lune avait un surnom, ce serait lequel ?", "« La veilleuse géante »", "« Le gros fromage »", "« Madame Soleil »", "« Le ballon perdu »"],
+["🤪 Pourquoi le parapluie est-il toujours de bonne humeur sous la pluie ?", "Parce que c'est son moment de gloire", "Parce qu'il aime être mouillé", "Parce qu'il chante dans les flaques", "Parce qu'il a gagné un concours"],
+["🤪 Que dit un œuf à un autre œuf avant la cuisson ?", "« On va se faire des amis dans la poêle ! »", "« Je suis un caillou »", "« Chut, je couve »", "« Tu as l'air cassé »"],
+["🤪 Si les arbres pouvaient danser, quelle serait leur danse préférée ?", "La valse des feuilles", "Le tango des racines", "La danse des troncs", "Toutes, selon le vent"],
+["🤪 Pourquoi le croissant se lève-t-il toujours tôt ?", "Parce qu'après, il devient tout ramolli", "Parce qu'il travaille de nuit", "Parce qu'il a peur du noir", "Parce qu'il veut voir le soleil"],
+["🤪 Que fait un robot quand il a un petit creux ?", "Il grignote des piles au chocolat", "Il commande une pizza", "Il mange des boulons", "Il boit de l'huile d'olive"],
+["🤪 Si un chat devenait maire, quelle serait sa première loi ?", "Sieste obligatoire pour tout le monde", "Interdiction des chiens", "Croquettes gratuites le vendredi", "Toutes ces réponses à la fois"],
+["🤪 Pourquoi les chaussettes disparaissent-elles dans la machine à laver ?", "Elles partent en vacances secrètes", "Elles deviennent invisibles", "Elles se cachent dans les poches", "Elles ont peur de l'eau"],
+["🤪 Que dit une étoile à une autre étoile ?", "« Tu brilles plus que moi ce soir ! »", "« Éteins la lumière »", "« On se retrouve demain »", "« Tu as pris du poids »"],
+["🤪 Si le vent avait un métier, ce serait lequel ?", "Coiffeur pour nuages", "Chauffeur de train", "Boulanger", "Professeur de natation"],
+["🤪 Pourquoi le sandwich regarde-t-il toujours par la fenêtre ?", "Pour vérifier qu'on ne part pas en pique-nique sans lui", "Pour compter les voitures", "Parce qu'il a le mal des transports", "Pour saluer les pigeons"],
+["🤪 Que fait une girafe quand elle a mal à la gorge ?", "Elle prend un très long bonbon au miel", "Elle appelle un hélicoptère", "Elle boit un verre d'eau géant", "Elle chuchote aux nuages"],
+["🤪 Si les livres pouvaient rire, quand riraient-ils le plus ?", "Quand on tourne leurs pages trop vite, ça les chatouille", "Quand on les ferme", "Quand il fait nuit", "Quand on les range"],
+["🤪 Pourquoi la carotte est-elle toujours optimiste ?", "Parce qu'elle voit la vie en orange", "Parce qu'elle a des lunettes", "Parce qu'elle pousse dans la terre", "Parce qu'elle aime les lapins"],
+["🤪 Que dit un glaçon à un autre glaçon en été ?", "« On fond, mais avec style ! »", "« Il fait trop froid »", "« Je suis un diamant »", "« Cache-toi dans le congélateur »"],
+["🤪 Si un éléphant faisait du ballet, que faudrait-il prévoir ?", "Un plancher très, très solide", "Des chaussons géants", "Un orchestre courageux", "Toutes ces réponses à la fois"],
+["🤪 Pourquoi le téléphone ne dort-il jamais vraiment ?", "Parce qu'il attend toujours un message", "Parce qu'il a peur du noir", "Parce qu'il ronfle en vibrant", "Parce qu'il compte les notifications"],
+["🤪 Que fait une araignée quand elle s'ennuie ?", "Elle tisse un hamac et fait la sieste", "Elle regarde la télé", "Elle joue aux cartes", "Elle tricote des chaussettes"],
+["🤪 Si les montagnes pouvaient parler, que diraient-elles aux nuages ?", "« Vous me chatouillez le sommet ! »", "« Descendez de là »", "« Il va pleuvoir »", "« Vous êtes trop légers »"],
+["🤪 Pourquoi le pain de mie est-il si doux ?", "Parce qu'il a un cœur tendre", "Parce qu'il dort dans un grille-pain", "Parce qu'il a peur des couteaux", "Parce qu'il est en vacances"],
+["🤪 Que dit une clé à une serrure ?", "« On est faits l'un pour l'autre ! »", "« Ouvre-toi, s'il te plaît »", "« Je suis perdue »", "« Tu grinces trop »"],
+["🤪 Si un kangourou devenait facteur, où mettrait-il les lettres ?", "Dans sa poche, évidemment", "Sur son dos", "Dans ses oreilles", "Sous ses pieds"],
+["🤪 Pourquoi les fantômes sont-ils de mauvais menteurs ?", "Parce qu'on voit à travers eux", "Parce qu'ils rougissent", "Parce qu'ils parlent trop fort", "Parce qu'ils ont peur du noir"],
+["🤪 Que fait un champignon quand il gagne un concours ?", "Il devient le roi de la forêt pour un jour", "Il pousse de joie", "Il invite tous les escargots", "Il se fait un chapeau neuf"],
+["🤪 Si la mer avait un prénom, ce serait lequel ?", "« Madame Vague »", "« Monsieur Sable »", "« Capitaine Poisson »", "« La Grande Bleue »"],
+["🤪 Pourquoi le citron fait-il toujours la grimace ?", "Parce qu'il est né acide, c'est son style", "Parce qu'il a mal aux dents", "Parce qu'il n'aime pas les photos", "Parce qu'il a mangé un bonbon"],
+["🤪 Que dit un ballon à un autre ballon avant la fête ?", "« Tiens bon, ça va gonfler ! »", "« Je suis un œuf »", "« Ne me lâche pas »", "« On va exploser de rire »"],
+["🤪 Si un hibou travaillait de jour, que lui faudrait-il ?", "Des lunettes de soleil et beaucoup de café", "Un réveil géant", "Un chapeau de paille", "Des vacances"],
+["🤪 Pourquoi les vagues reviennent-elles toujours sur la plage ?", "Parce qu'elles ont oublié quelque chose", "Parce qu'elles aiment le sable", "Parce qu'elles font leur sport", "Parce qu'elles cherchent les coquillages"],
+["🤪 Que fait une tortue quand elle est pressée ?", "Elle met ses baskets… et avance quand même doucement", "Elle appelle un taxi", "Elle court très vite", "Elle prend l'avion"],
+["🤪 Si tu devais inventer un animal absurde, ce serait lequel ?", "Un lapin avec des ailes de papillon", "Un poisson à roulettes", "Un chat qui miaule en chantant", "Toutes ces réponses à la fois"]
 ],
 "Film": [
 ["Dans « Le Roi lion », comment s'appelle le lionceau héros ?", "Simba", "Mufasa", "Scar", "Timon"],
@@ -1823,7 +1879,7 @@ function showScreen(name) {
     $("screen-" + s).classList.toggle("hidden", s !== name);
   });
   /* v5 : salon et partie tiennent sur un seul écran, sans défilement */
-  document.body.classList.toggle("fit-screen", name !== "home");
+  document.body.classList.toggle("fit-screen", name !== "home" || document.documentElement.dataset.quizTv === "1");
   window.scrollTo(0, 0);
 }
 function showError(msg) {
@@ -1831,7 +1887,7 @@ function showError(msg) {
   if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
   el.textContent = msg;
   el.classList.remove("hidden");
-  el.scrollIntoView({ block: "nearest" });
+  if (document.documentElement.dataset.quizTv !== "1") el.scrollIntoView({ block: "nearest" });
 }
 
 /* ---------------- État et rendu de partie ---------------- */
@@ -1894,7 +1950,7 @@ var CATEGORY_VISUALS = {
   "Culture générale": { icon: "💡", label: "Culture", scene: "idea", c1: "#713f12", c2: "#ea580c", accent: "#fef08a" },
   "Cuisine": { icon: "🍽️", label: "Cuisine", scene: "kitchen", c1: "#7f1d1d", c2: "#f97316", accent: "#ffedd5" },
   "Littérature": { icon: "📚", label: "Livres", scene: "books", c1: "#3b0764", c2: "#9333ea", accent: "#fde68a" },
-  "La folle du bus": { icon: "🚌", label: "Folle du bus", scene: "bus", c1: "#713f12", c2: "#f59e0b", accent: "#ec4899" }
+  "Absurde": { icon: "🤪", label: "Absurde", scene: "absurd", c1: "#7c2d12", c2: "#db2777", accent: "#fde047" }
 };
 var QUESTION_VISUAL_RULES = [
   [/tour eiffel|paris/i, "🗼", "Paris"], [/lune|apollo|espace|planète|astronaute/i, "🚀", "Espace"],
@@ -1914,11 +1970,12 @@ var QUESTION_VISUAL_RULES = [
   [/livre|roman|auteur|poète/i, "📖", "Lecture"], [/peinture|peintre|tableau|musée/i, "🎨", "Art"],
   [/capitale|pays|continent|fleuve/i, "🧭", "Carte"], [/roi|reine|empereur|révolution|guerre/i, "👑", "Histoire"],
   [/atome|chimie|élément|molécule/i, "⚛️", "Atomes"], [/calcul|addition|multiplication|nombre/i, "🧮", "Calcul"],
-  [/bus|arrêt|chauffeur/i, "🚌", "Bus"], [/console|nintendo|playstation|xbox|game boy|arcade/i, "🕹️", "Rétro gaming"]
+  [/chaussette|banane|pingouin|absurde|girafe|kangourou/i, "🤪", "Absurde"], [/console|nintendo|playstation|xbox|game boy|arcade/i, "🕹️", "Rétro gaming"]
 ];
 function visualForQuestion(cat, qText) {
   var base = CATEGORY_VISUALS[cat] || { icon: "❓", label: cat || "Quiz", scene: "idea", c1: "#312e81", c2: "#7c3aed", accent: "#fde68a" };
   var visual = { icon: base.icon, label: base.label, scene: base.scene, c1: base.c1, c2: base.c2, accent: base.accent };
+  if (cat === "Absurde") return visual; /* le thème Absurde garde toujours son illustration dédiée */
   var text = String(qText || "");
   for (var i = 0; i < QUESTION_VISUAL_RULES.length; i++) {
     if (QUESTION_VISUAL_RULES[i][0].test(text)) {
@@ -1943,6 +2000,7 @@ function questionVisualHtml(visual) {
   else if (visual.scene === "stage") deco = '<path d="M28 0 L126 0 L176 204 L74 204 Z" fill="rgba(255,255,255,.16)"/><path d="M194 0 L292 0 L246 204 L144 204 Z" fill="rgba(255,255,255,.13)"/><ellipse cx="160" cy="188" rx="126" ry="24" fill="rgba(0,0,0,.25)"/>';
   else if (visual.scene === "globe") deco = '<circle cx="160" cy="104" r="76" fill="rgba(125,211,252,.35)" stroke="rgba(255,255,255,.75)" stroke-width="5"/><path d="M84 104h152M160 28c34 38 34 114 0 152M160 28c-34 38-34 114 0 152" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="4"/>';
   else if (visual.scene === "pixels") deco = '<g fill="rgba(255,255,255,.2)"><rect x="34" y="34" width="24" height="24"/><rect x="262" y="42" width="18" height="18"/><rect x="48" y="146" width="18" height="18"/><rect x="250" y="142" width="28" height="28"/></g>';
+  else if (visual.scene === "absurd") deco = '<circle cx="52" cy="52" r="26" fill="rgba(253,224,71,.85)"/><path d="M268 30 l10 24 24 10 -24 10 -10 24 -10 -24 -24 -10 24 -10 Z" fill="rgba(255,255,255,.85)"/><path d="M0 178 C60 140 110 200 170 168 C230 136 280 188 320 160 L320 210 L0 210 Z" fill="rgba(0,0,0,.22)"/><circle cx="52" cy="150" r="14" fill="rgba(255,255,255,.75)"/><rect x="252" y="138" width="30" height="30" rx="7" fill="rgba(255,255,255,.65)" transform="rotate(18 267 153)"/>';
   else if (visual.scene === "bus") deco = '<path d="M0 176 C70 150 120 196 190 172 C240 156 286 178 320 164 L320 210 L0 210 Z" fill="rgba(0,0,0,.24)"/><path d="M0 188 C80 168 150 202 320 178" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="18 14" opacity=".75"/>';
   else if (visual.scene === "nature") deco = '<path d="M0 168 C62 118 112 178 176 142 C232 112 278 150 320 128 L320 210 L0 210 Z" fill="rgba(0,0,0,.22)"/><circle cx="264" cy="48" r="27" fill="rgba(254,240,138,.9)"/>';
   else deco = '<circle cx="160" cy="104" r="80" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.45)" stroke-width="4"/><ellipse cx="160" cy="190" rx="118" ry="20" fill="rgba(0,0,0,.22)"/>';
@@ -3217,7 +3275,7 @@ function init() {
       try { P.conn.send({ type: "bye" }); } catch (e) {}
     }
   });
-  if (document.documentElement.dataset.hatchTarget === "tv") {
+  if (document.documentElement.dataset.hatchTarget === "tv" || document.documentElement.dataset.quizTv === "1") {
     setTimeout(function () { $("createBtn").focus({ preventScroll: true }); }, 80);
   }
   /* Navigation télécommande / clavier : flèches = déplacement spatial du focus */
@@ -3228,7 +3286,7 @@ function init() {
     ).filter(function (el) { return el.offsetParent !== null; });
     if (!focusables.length) return;
     var current = document.activeElement;
-    if (focusables.indexOf(current) === -1) { focusables[0].focus(); e.preventDefault(); return; }
+    if (focusables.indexOf(current) === -1) { focusables[0].focus({ preventScroll: true }); e.preventDefault(); window.scrollTo(0,0); return; }
     var r = current.getBoundingClientRect();
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     var best = null, bestScore = Infinity;
@@ -3245,7 +3303,7 @@ function init() {
       var score = primary + secondary * 2.2;
       if (score < bestScore) { bestScore = score; best = el; }
     });
-    if (best) { best.focus(); e.preventDefault(); }
+    if (best) { best.focus({ preventScroll: true }); e.preventDefault(); window.scrollTo(0,0); }
   });
 }
 init();

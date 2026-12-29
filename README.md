@@ -22,10 +22,18 @@ Chaque question va jusqu'à la fin du timing, même si tous les joueurs ont déj
 
 Questions spéciales aléatoires (jamais la première) : **⭐ BONUS** = points doublés et avance de 2 cases si la réponse est bonne ; **💥 MALUS** = −400 points et recul d'une case si la réponse est mauvaise, −150 points sans réponse (score jamais négatif). Répartition : 1 bonus + 1 malus en partie rapide, 2 + 2 en classique, 4 + 4 en longue.
 
-Banque très agrandie : **2 901 questions** différentes (contre 902), dont une nouvelle catégorie **🚌 La folle du bus** (40 questions absurdes et drôles), des questions K-pop supplémentaires (bias, BIGBANG « Bang Bang Bang » / « Fantastic Baby », LNGSHOT débuté en 2026), beaucoup de jeux vidéo rétro gaming et modernes (178 questions), et des générateurs pour toutes les catégories (personnages, réalisateurs, capitales, dates, éléments chimiques, calcul, conversions…).
+Banque très agrandie : **2 901 questions** différentes (contre 902), dont une nouvelle catégorie de questions absurdes et drôles (40 questions), des questions K-pop supplémentaires (bias, BIGBANG « Bang Bang Bang » / « Fantastic Baby », LNGSHOT débuté en 2026), beaucoup de jeux vidéo rétro gaming et modernes (178 questions), et des générateurs pour toutes les catégories (personnages, réalisateurs, capitales, dates, éléments chimiques, calcul, conversions…).
 
 ## v7 : classiques cinéma/séries et K-pop
 Ajout de questions sur les classiques demandés : Breaking Bad, The Shield, Prison Break, The Wire, Stranger Things, Buffy contre les vampires, Vampire Diaries, Alice in Borderland, Squid Game, Pulp Fiction, Kill Bill, Scarface, Le Parrain et Le Cinquième Élément. Ajout des questions K-pop fournies : TREASURE chez YG Entertainment, « BAD » d'ATEEZ sorti en 2026, le maknae comme plus jeune membre, et Seungmin comme membre de Stray Kids. Banque portée à **2 962 questions différentes**, dédoublonnage global par texte de question.
 
 ## v8 : illustrations liées aux questions
-Chaque question peut afficher une illustration à côté du texte, sur la télé comme sur les téléphones. Choix fiable : illustrations SVG générées localement dans la page selon la catégorie et les mots de la question (cinéma, K-pop, sport, géographie, bus…), sans photo externe. Donc aucun lien d'image cassé, aucun ralentissement, aucun problème de droits sur les affiches de films/séries, et aucun spoiler car les réponses ne sont jamais utilisées pour choisir l'image. Option **Images des questions : Oui/Non** à la création, mémorisée.
+Chaque question peut afficher une illustration à côté du texte, sur la télé comme sur les téléphones. Choix fiable : illustrations SVG générées localement dans la page selon la catégorie et les mots de la question (cinéma, K-pop, sport, géographie, absurde…), sans photo externe. Donc aucun lien d'image cassé, aucun ralentissement, aucun problème de droits sur les affiches de films/séries, et aucun spoiler car les réponses ne sont jamais utilisées pour choisir l'image. Option **Images des questions : Oui/Non** à la création, mémorisée.
+
+## v9 : thème Absurde
+L'ancienne catégorie est remplacée par le thème **🤪 Absurde** : 40 questions absurdes et drôles réécrites (chaussettes qui parlent, banane cool, pingouin restaurateur…), icône et illustration dédiées, sans aucune référence à l'ancien thème. Banque inchangée : **2 962 questions différentes**.
+
+
+## v10 : mode Android TV paysage sans défilement
+
+Avec `?tv=1` (ajouté automatiquement par l’application Android TV v1.2), l’accueil hôte tient sur un seul écran paysage : durée, temps, voix et images côte à côte, catégories en 9 colonnes, bouton Créer la partie toujours visible, carte Rejoindre masquée sur la télé. Salon, question, avancée et podium restent bornés à la hauteur de l’écran ; la navigation télécommande ne fait jamais défiler la page.
