@@ -50,3 +50,20 @@ Correction de la capture v11 en paysage (catégories coupées, Rapide/Classique/
 ## v13 : TV plein écran
 
 Correction de la photo v12 sur vraie TV (interface sur la moitié haute, moitié basse vide) : la chaîne de hauteurs `html → body → .wrap → main → section → grille → carte` est rétablie (`#screen-home` n'avait pas de hauteur, le `height:100%` de la carte se calculait donc sur le contenu). En mode TV, l'accueil remplit tout l'écran : titre, réglages, catégories en 6 x 3 dans la rangée extensible et bouton Créer se partagent la hauteur réelle (tailles en `dvh`), salon plein écran aussi. Smartphone et tablette inchangés.
+
+## v14 : question et avancée TV, réponses visibles, voix native APK
+
+Correction des photos v13 sur vraie TV (question seule sur tout l'écran,
+réponses invisibles ; bonne réponse seule, avancée invisible) : la règle
+v13 `main > section` gonflait aussi les sections dans `main#screen-game`.
+En mode TV, l'écran question est maintenant borné : en-tête, chrono et
+question compacts, 4 réponses en 2x2 extensibles toujours visibles,
+plateau compact en bas. Entre les questions : bonne réponse compacte en
+haut, avancée de chaque joueur extensible, bouton toujours visible.
+Marge de sécurité renforcée sur les côtés (surbalayage TV).
+
+Voix : dans l'APK Android TV v1.3, la page utilise le pont natif
+`QuizTVNative` (TextToSpeech Android, moteur Google en priorité) car la
+WebView n'a pas la synthèse vocale de Chrome. Dans un navigateur, la
+synthèse du navigateur reste utilisée. Pause coupe la voix, reprise relit
+la question, révélation coupe la voix, musique baissée pendant la lecture.

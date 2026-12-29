@@ -945,6 +945,129 @@
     html[data-quiz-tv="1"] #catGrid input { width: 16px; height: 16px; }
     html[data-quiz-tv="1"] #createBtn { min-height: 46px; font-size: 20px; }
   }
+
+  /* ===== v14 : question et avancée TV plein écran, réponses visibles =====
+     Cause photos v13 : la règle v13 "main > section" visait aussi les
+     sections DANS main#screen-game (question, bonne réponse, plateau) :
+     flex:1 + height:100% les gonflait à tout l'écran et poussait les
+     réponses et l'avancée hors champ. Ici on borne chaque écran de jeu :
+     en-tête + chrono + question compacts, réponses en 2x2 extensibles,
+     plateau compact ; bonne réponse compacte, avancée extensible. */
+  html[data-quiz-tv="1"] .wrap { padding: clamp(8px,1.8dvh,22px) clamp(18px,3vw,58px); }
+  html[data-quiz-tv="1"] body[data-screen="game"] .topbar,
+  html[data-quiz-tv="1"] body[data-screen="lobby"] .topbar { margin-bottom: clamp(4px,1dvh,10px); }
+  html[data-quiz-tv="1"] body[data-screen="game"] .brand .logo,
+  html[data-quiz-tv="1"] body[data-screen="lobby"] .brand .logo {
+    width: clamp(34px,5.4dvh,54px); height: clamp(34px,5.4dvh,54px);
+    font-size: clamp(20px,3.4dvh,34px); border-radius: clamp(10px,1.6dvh,16px);
+  }
+  html[data-quiz-tv="1"] body[data-screen="game"] .brand .name,
+  html[data-quiz-tv="1"] body[data-screen="lobby"] .brand .name { font-size: clamp(24px,4dvh,40px); }
+  html[data-quiz-tv="1"] body[data-screen="game"] .mute-btn,
+  html[data-quiz-tv="1"] body[data-screen="lobby"] .mute-btn {
+    min-height: clamp(38px,5.6dvh,56px); font-size: clamp(14px,2.3dvh,22px);
+  }
+  html[data-quiz-tv="1"] #screen-game {
+    height: 100%; min-height: 0; overflow: hidden;
+    display: flex; flex-direction: column; gap: clamp(5px,1.1dvh,12px);
+  }
+  html[data-quiz-tv="1"] #screen-game > * { flex: none; min-height: 0; min-width: 0; }
+  html[data-quiz-tv="1"] #screen-game .game-head { flex-wrap: nowrap; overflow: hidden; }
+  html[data-quiz-tv="1"] #screen-game .chip {
+    font-size: clamp(14px,2.5dvh,25px); padding: clamp(4px,.9dvh,10px) clamp(12px,1.4vw,24px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  }
+  html[data-quiz-tv="1"] #screen-game .pause-btn { font-size: clamp(14px,2.5dvh,25px); padding: 6px 18px; flex: none; }
+  html[data-quiz-tv="1"] #screen-game .timer-row { gap: clamp(10px,1.4vw,24px); }
+  html[data-quiz-tv="1"] #screen-game .timer-track { height: clamp(14px,2.4dvh,26px); }
+  html[data-quiz-tv="1"] #screen-game .timer-num {
+    font-size: clamp(26px,4.6dvh,48px); min-width: clamp(62px,7vw,110px);
+    border-radius: clamp(12px,1.8dvh,20px);
+  }
+  html[data-quiz-tv="1"] #screen-game .question-card {
+    flex: 0 1 auto; height: auto; max-height: 27dvh; overflow: hidden;
+    padding: clamp(10px,2dvh,24px) clamp(18px,2.6vw,48px);
+    border-radius: clamp(18px,2.8dvh,32px);
+  }
+  html[data-quiz-tv="1"] #screen-game .question-card.has-visual {
+    grid-template-columns: clamp(120px,16vw,280px) minmax(0,1fr);
+    gap: clamp(14px,2vw,36px);
+  }
+  html[data-quiz-tv="1"] #screen-game .question-visual {
+    height: clamp(84px,16dvh,176px); max-height: 100%;
+  }
+  html[data-quiz-tv="1"] #screen-game .question-text {
+    font-size: clamp(26px, min(3.6vw,5.4dvh), 58px); line-height: 1.16;
+    min-width: 0; overflow-wrap: break-word;
+  }
+  html[data-quiz-tv="1"] #screen-game .answers {
+    flex: 1 1 auto; min-height: 0; height: auto;
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr) minmax(0,1fr);
+    gap: clamp(8px,1.6dvh,18px) clamp(10px,1.4vw,24px);
+  }
+  html[data-quiz-tv="1"] #screen-game .answer {
+    min-height: 0; height: auto; overflow: hidden;
+    padding: clamp(10px,2dvh,24px) clamp(16px,2vw,36px);
+    font-size: clamp(20px, min(2.6vw,4dvh), 42px); line-height: 1.16;
+    border-radius: clamp(16px,2.6dvh,30px); gap: clamp(10px,1.2vw,22px);
+  }
+  html[data-quiz-tv="1"] #screen-game .answer .shape { font-size: clamp(26px,4.4dvh,48px); }
+  html[data-quiz-tv="1"] #screen-game .sent-note {
+    font-size: clamp(16px,2.7dvh,28px); white-space: normal; overflow: visible;
+  }
+  html[data-quiz-tv="1"] #screen-game .board-card {
+    flex: none; height: auto; max-height: 15dvh; overflow: hidden;
+    padding: clamp(7px,1.4dvh,16px) clamp(14px,1.8vw,30px);
+    border-radius: clamp(16px,2.6dvh,30px);
+  }
+  html[data-quiz-tv="1"] #screen-game .board-head .board-title { font-size: clamp(16px,2.7dvh,28px); }
+  html[data-quiz-tv="1"] #screen-game .board-legend { font-size: clamp(12px,2dvh,20px); }
+  html[data-quiz-tv="1"] #screen-game .cell { height: clamp(26px,4.6dvh,50px); font-size: clamp(14px,2.4dvh,24px); }
+  html[data-quiz-tv="1"] #screen-game .pawn { width: clamp(20px,3.2dvh,34px); height: clamp(20px,3.2dvh,34px); font-size: clamp(11px,1.9dvh,18px); }
+  /* Entre les questions : bonne réponse compacte en haut, avancée extensible */
+  html[data-quiz-tv="1"] #screen-game .correct-card {
+    flex: none; height: auto; max-height: 24dvh; overflow: hidden;
+    padding: clamp(10px,2.2dvh,28px) clamp(18px,2.6vw,48px);
+    border-radius: clamp(18px,2.8dvh,32px);
+  }
+  html[data-quiz-tv="1"] #screen-game .correct-label { font-size: clamp(18px,3.2dvh,34px); }
+  html[data-quiz-tv="1"] #screen-game .correct-answer {
+    font-size: clamp(34px, min(5vw,7.4dvh), 78px); margin: 4px 0; line-height: 1.08;
+    overflow-wrap: break-word;
+  }
+  html[data-quiz-tv="1"] #screen-game .correct-note { font-size: clamp(14px,2.3dvh,23px); white-space: normal; overflow: visible; }
+  html[data-quiz-tv="1"] #screen-game .progress-card {
+    flex: 1 1 auto; min-height: 0; height: auto; overflow: hidden;
+    padding: clamp(10px,2dvh,26px) clamp(16px,2.2vw,40px);
+    border-radius: clamp(18px,2.8dvh,32px);
+  }
+  html[data-quiz-tv="1"] #screen-game .progress-card h3 { font-size: clamp(24px,4.2dvh,44px); margin-bottom: clamp(6px,1.2dvh,14px); }
+  html[data-quiz-tv="1"] #screen-game .progress-list {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    gap: clamp(6px,1.3dvh,14px) clamp(10px,1.4vw,24px);
+  }
+  html[data-quiz-tv="1"] #screen-game .progress-list li { padding: clamp(6px,1.2dvh,14px) clamp(12px,1.5vw,26px); border-radius: clamp(13px,2.2dvh,24px); }
+  html[data-quiz-tv="1"] #screen-game .progress-name { font-size: clamp(18px, min(2.4vw,3.5dvh), 36px); }
+  html[data-quiz-tv="1"] #screen-game .progress-status { font-size: clamp(13px,2.2dvh,22px); }
+  html[data-quiz-tv="1"] #screen-game .progress-gain,
+  html[data-quiz-tv="1"] #screen-game .progress-total { font-size: clamp(18px, min(2.4vw,3.5dvh), 36px); }
+  html[data-quiz-tv="1"] #screen-game .progress-avatar { width: clamp(30px,4.6dvh,50px); height: clamp(30px,4.6dvh,50px); font-size: clamp(15px,2.6dvh,26px); }
+  html[data-quiz-tv="1"] #screen-game .rank-pos { width: clamp(34px,4vw,58px); font-size: clamp(18px,3.2dvh,34px); }
+  html[data-quiz-tv="1"] #screen-game .progress-track { height: clamp(9px,1.8dvh,20px); }
+  html[data-quiz-tv="1"] #screen-game .progress-detail { font-size: clamp(12.5px,2.1dvh,21px); }
+  html[data-quiz-tv="1"] #screen-game .host-controls .big-btn,
+  html[data-quiz-tv="1"] #screen-game .host-controls .secondary-btn {
+    min-height: clamp(54px,8.6dvh,92px); font-size: clamp(21px,3.6dvh,38px);
+    border-radius: clamp(16px,2.6dvh,30px);
+  }
+  html[data-quiz-tv="1"] #screen-game .waiting,
+  html[data-quiz-tv="1"] #screen-game .podium-card { flex: 1 1 auto; min-height: 0; height: auto; }
+  @media (max-height: 620px) {
+    html[data-quiz-tv="1"] #screen-game .board-card { display: none; }
+    html[data-quiz-tv="1"] #screen-game .question-card { max-height: 30dvh; }
+    html[data-quiz-tv="1"] #screen-game .question-visual { height: 72px; }
+  }
 </style>
 </head>
 <body>
@@ -953,7 +1076,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v13</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v14</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1053,12 +1176,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v13 · thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v14 · thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v13 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v14 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -2028,11 +2151,19 @@ $("muteBtn").addEventListener("click", function () {
 document.addEventListener("pointerdown", function () { ensureAudio(); }, { once: true });
 
 /* ---------------- Voix Google : poser la question à voix haute ----------------
-   Utilise la synthèse vocale du navigateur et choisit en priorité une voix
-   Google française. Si l'appareil n'en propose pas, repli sur une autre
-   voix française du navigateur, sans serveur ni clé API. */
+   Dans l'APK Android TV, la WebView n'a pas la synthèse vocale de Chrome :
+   on passe par le pont natif QuizTVNative (TextToSpeech Android, moteur
+   Google en priorité, voix française). Dans un navigateur classique,
+   synthèse vocale du navigateur, voix Google française en priorité. */
 var speechVoices = [];
 var speechToken = 0;
+function nativeTts() {
+  try {
+    var n = window.QuizTVNative;
+    return (n && typeof n.speak === "function") ? n : null;
+  } catch (e) { return null; }
+}
+window.__quizTvTtsDone = function (token) { restoreMusicAfterSpeech(token); };
 function refreshSpeechVoices() {
   if (!("speechSynthesis" in window)) { speechVoices = []; return speechVoices; }
   try { speechVoices = window.speechSynthesis.getVoices() || []; } catch (e) { speechVoices = []; }
@@ -2048,6 +2179,14 @@ function pickGoogleVoice() {
 function updateVoiceNote() {
   var note = $("voiceNote");
   if (!note) return;
+  var native = nativeTts();
+  if (native) {
+    var engine = "";
+    try { engine = native.engineName ? String(native.engineName() || "") : ""; } catch (e) {}
+    note.textContent = "Voix native de la télé activée" + (engine ? " (" + engine + ")" : "") +
+      " : les questions seront lues à voix haute par l'application Quiz TV.";
+    return;
+  }
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
     note.textContent = "Synthèse vocale non disponible dans ce navigateur : l'option restera sans effet.";
     return;
@@ -2067,6 +2206,8 @@ function restoreMusicAfterSpeech(token) {
 }
 function stopSpeech() {
   speechToken++;
+  var native = nativeTts();
+  if (native) { try { native.stop(); } catch (e) {} }
   if ("speechSynthesis" in window) {
     try { window.speechSynthesis.cancel(); } catch (e) {}
   }
@@ -2074,9 +2215,26 @@ function stopSpeech() {
 }
 function speakText(text, force) {
   if ((!force && !H.voiceGoogle) || muted) return;
-  if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+  var native = nativeTts();
+  if (!native && (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window))) return;
   stopSpeech();
   var token = ++speechToken;
+  ensureAudio();
+  if (masterGain && audioCtx) {
+    try { masterGain.gain.setTargetAtTime(0.28, audioCtx.currentTime, 0.05); } catch (e) {}
+  }
+  if (native) {
+    var ok = false;
+    try { ok = native.speak(String(text), token); } catch (e) { ok = false; }
+    if (ok) {
+      /* Filet de sécurité si le rappel de fin ne revient pas. */
+      setTimeout(function () { restoreMusicAfterSpeech(token); },
+        Math.max(4000, String(text).length * 95));
+      return;
+    }
+    restoreMusicAfterSpeech(token);
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+  }
   var utterance = new SpeechSynthesisUtterance(text);
   var voice = pickGoogleVoice();
   utterance.lang = voice && voice.lang ? voice.lang : "fr-FR";
@@ -2086,11 +2244,20 @@ function speakText(text, force) {
   utterance.volume = 1;
   utterance.onend = function () { restoreMusicAfterSpeech(token); };
   utterance.onerror = function () { restoreMusicAfterSpeech(token); };
-  ensureAudio();
-  if (masterGain && audioCtx) {
-    try { masterGain.gain.setTargetAtTime(0.28, audioCtx.currentTime, 0.05); } catch (e) {}
-  }
   try { window.speechSynthesis.speak(utterance); } catch (e) { restoreMusicAfterSpeech(token); }
+}
+function pauseSpeech() {
+  var native = nativeTts();
+  if (native) { stopSpeech(); return; }
+  if (window.speechSynthesis) { try { window.speechSynthesis.pause(); } catch (e) {} }
+}
+function resumeSpeech() {
+  var native = nativeTts();
+  if (native) {
+    if (H.phase === "question" && H.questions && H.questions[H.qi]) speakQuestion(H.questions[H.qi]);
+    return;
+  }
+  if (window.speechSynthesis) { try { window.speechSynthesis.resume(); } catch (e) {} }
 }
 function speakQuestion(q) {
   if (!q) return;
@@ -2194,6 +2361,7 @@ function showScreen(name) {
   });
   /* v5 : salon et partie tiennent sur un seul écran, sans défilement */
   document.body.classList.toggle("fit-screen", name !== "home" || document.documentElement.dataset.quizTv === "1");
+  document.body.dataset.screen = name;
   window.scrollTo(0, 0);
 }
 function showError(msg) {
@@ -3058,7 +3226,7 @@ function hostTogglePause() {
         entry.remaining = Math.max(0, entry.dueAt - H.pauseStartedAt);
         clearTimeout(entry.timer);
       });
-      if (window.speechSynthesis) { try { window.speechSynthesis.pause(); } catch (e) {} }
+      pauseSpeech();
     } else {
       H.revealRemaining = Math.max(0, H.revealDeadline - H.pauseStartedAt);
       clearInterval(H.autoTimer);
@@ -3073,7 +3241,7 @@ function hostTogglePause() {
       H.botPlan.forEach(function (entry) {
         if (!entry.bot.answered) { entry.dueAt = Date.now() + entry.remaining; hostScheduleBot(entry); }
       });
-      if (window.speechSynthesis) { try { window.speechSynthesis.resume(); } catch (e) {} }
+      resumeSpeech();
       music.start(H.remaining <= 5.05 ? "tension" : "question");
     } else {
       H.revealDeadline = Date.now() + H.revealRemaining;
