@@ -5,7 +5,7 @@ Jeu de quiz HTML à caster sur la TV. Jusqu'à 8 joueurs rejoignent depuis leur 
 ## Jouer
 Ouvre l'adresse GitHub Pages du dépôt sur l'écran à caster (ou dans le navigateur de la télé), crée une partie, les joueurs scannent le QR code.
 
-Chaque joueur répond à chaque question sur son téléphone. En option, la voix Google française du navigateur peut poser chaque question à voix haute sur l'écran TV (repli sur une autre voix française si Google n'est pas disponible sur l'appareil). Une bonne réponse rapporte de 100 à 1 000 points selon le temps de réponse : plus elle est rapide, plus elle rapporte. Entre les questions, l'écran affiche uniquement la bonne réponse et l'avancée de chaque joueur (temps, points gagnés, score total, case et camemberts).
+Chaque joueur répond à chaque question sur son téléphone. En option, la voix Google peut poser chaque question à voix haute sur l'écran TV, avec en option la lecture des 4 réponses puis de la bonne réponse (repli sur une autre voix française si Google n'est pas disponible sur l'appareil). Une bonne réponse rapporte de 100 à 1 000 points selon le temps de réponse : plus elle est rapide, plus elle rapporte. Entre les questions, l'écran affiche uniquement la bonne réponse et l'avancée de chaque joueur (temps, points gagnés, score total, case et camemberts).
 
 ## Écran v5
 Salon et partie tiennent sur un seul écran, sans défilement : question, 4 réponses et plateau pendant la question ; entre les questions, la bonne réponse, l'avancée des 8 joueurs et le bouton Question suivante sont toujours visibles.
@@ -104,3 +104,25 @@ La question s'affiche, la voix se lance, puis seulement le temps et les
 réponses s'ouvrent ; filet de sécurité si le signal ne revient pas.
 Avec l'ancien APK v1.3 (sans signal de démarrage), pas d'attente
 ajoutée : le chrono part comme avant.
+
+
+## v17 : lecture des réponses en option, anti-saturation
+
+Le réglage **Voix Google** devient un choix en trois positions, mémorisé :
+**Non** (à l'écran), **Question** (question seule, chrono synchronisé au
+démarrage de la voix comme en v16) et **Tout lire** (question puis les
+4 réponses annoncées par leur forme : Triangle, Losange, Rond, Carré).
+En mode Tout lire, le chrono et les réponses ne s'ouvrent qu'à la fin de
+la lecture complète, pour que tout le monde ait entendu les réponses ;
+la bonne réponse est aussi annoncée à voix haute entre les questions.
+Pause pendant la lecture gèle l'attente, reprise relit ; filet de
+sécurité si le signal de fin de lecture ne revient pas. Aucun nouvel APK
+requis : le pont natif existant signale déjà la fin de lecture.
+
+Anti-saturation : niveau général abaissé (0,9 → 0,68), limiteur doux
+(compresseur) en sortie, musique davantage baissée pendant la voix,
+effets de crête réduits (fanfare, applaudissements, roulement, thème
+d'ouverture, tic-tac) et enveloppes sur les bruits pour supprimer les
+clics. L'application Android TV charge le jeu depuis GitHub Pages :
+elle profitera de la v17 automatiquement après le push, sans
+réinstaller l'APK.

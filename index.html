@@ -657,7 +657,8 @@
   #joinCard { display: block; }
   html[data-quiz-tv="1"] #joinCard, html[data-quiz-tv="1"] .how { display: none !important; }
   .seg { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
-  #segVoice, #segImages { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  #segVoice { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  #segImages { grid-template-columns: repeat(2, minmax(0,1fr)); }
 
   /* Tablette et plus : réglages en 2x2 dans la carte hôte (4 côte à côte
      seulement sur TV pleine largeur, sinon les boutons seraient trop étroits) */
@@ -1123,6 +1124,9 @@
   @media (max-height: 620px) {
     html[data-quiz-tv="1"] .wrap { padding: 12px 22px; }
   }
+  /* v17 : voix en 3 choix (Non / Question / Tout lire), libellés entiers sur TV */
+  html[data-quiz-tv="1"] #segVoice button { font-size: clamp(13px, 2.7dvh, 28px); }
+  html[data-quiz-tv="1"] #segVoice button small { font-size: clamp(10px, 1.8dvh, 18px); }
 </style>
 </head>
 <body>
@@ -1131,7 +1135,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v16</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v17</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1165,9 +1169,10 @@
           <button type="button" data-value="30" aria-pressed="false">30 s</button>
         </div>
         <div class="opt-label opt-voice">Voix Google</div>
-        <div class="seg" id="segVoice" role="group" aria-label="Voix Google pour poser la question">
-          <button type="button" data-value="1" aria-pressed="false">Oui<small>à voix haute</small></button>
-          <button type="button" data-value="0" aria-pressed="true">Non<small>à l'écran</small></button>
+        <div class="seg" id="segVoice" role="group" aria-label="Lecture à voix haute : aucune, question seule, ou question et réponses">
+          <button type="button" data-value="0" aria-pressed="true" aria-label="Voix Google : non">Non<small>à l'écran</small></button>
+          <button type="button" data-value="1" aria-pressed="false" aria-label="Voix Google : question seule">Question<small>seulement</small></button>
+          <button type="button" data-value="2" aria-pressed="false" aria-label="Voix Google : question et réponses">Tout lire<small>Q + réponses</small></button>
         </div>
         <div class="voice-note" id="voiceNote">La voix Google française du navigateur sera utilisée si elle est disponible.</div>
         <div class="opt-label opt-images">Images des questions</div>
@@ -1231,12 +1236,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v16 · musique d’ambiance du menu principal, thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v17 · lecture des réponses en option, niveaux anti-saturation, musique d’ambiance du menu principal, thème Absurde, illustrations intégrées liées aux questions, sans image externe ni spoiler. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v16 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v17 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -2078,13 +2083,29 @@ function gainText(gain) {
 
 /* ---------------- Audio : 100 % synthétisé, aucune mélodie protégée ---------------- */
 var audioCtx = null, masterGain = null, muted = false;
+/* v17 anti-saturation : niveau général abaissé et limiteur doux en sortie.
+   Les sons synthétisés se superposent (musique + effets + applaudissements) :
+   sans limiteur, leurs crêtes additionnées saturaient sur les haut-parleurs TV. */
+var MASTER_VOLUME = 0.68;
+var SPEECH_DUCK_VOLUME = 0.17;
 function ensureAudio() {
   if (!audioCtx) {
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       masterGain = audioCtx.createGain();
-      masterGain.gain.value = muted ? 0 : 0.9;
-      masterGain.connect(audioCtx.destination);
+      masterGain.gain.value = muted ? 0 : MASTER_VOLUME;
+      if (audioCtx.createDynamicsCompressor) {
+        var limiter = audioCtx.createDynamicsCompressor();
+        limiter.threshold.value = -18;
+        limiter.knee.value = 18;
+        limiter.ratio.value = 12;
+        limiter.attack.value = 0.003;
+        limiter.release.value = 0.24;
+        masterGain.connect(limiter);
+        limiter.connect(audioCtx.destination);
+      } else {
+        masterGain.connect(audioCtx.destination);
+      }
     } catch (e) { audioCtx = null; }
   }
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
@@ -2109,7 +2130,10 @@ function noiseBurst(start, dur, vol, filterFreq) {
   for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
   var src = audioCtx.createBufferSource(); src.buffer = buffer;
   var filter = audioCtx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = filterFreq || 1800; filter.Q.value = 0.8;
-  var gain = audioCtx.createGain(); gain.gain.value = vol || 0.08;
+  var gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(vol || 0.08, t + Math.min(0.012, dur / 3));
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
   src.connect(filter); filter.connect(gain); gain.connect(masterGain);
   src.start(t);
 }
@@ -2117,28 +2141,28 @@ var sounds = {
   click: function () { tone(740, 0, 0.07, "triangle", 0.07); },
   join: function () { tone(880, 0, 0.13, "sine", 0.13); tone(1318, 0.1, 0.2, "sine", 0.13); },
   validate: function () { tone(587, 0, 0.1, "triangle", 0.13); tone(880, 0.08, 0.16, "triangle", 0.13); },
-  tick: function () { tone(1180, 0, 0.06, "square", 0.045); },
+  tick: function () { tone(1180, 0, 0.06, "square", 0.03); },
   correct: function () {
-    [659, 880, 1046, 1318].forEach(function (f, i) { tone(f, i * 0.09, 0.3, "triangle", 0.16); });
-    for (var i = 0; i < 14; i++) noiseBurst(0.15 + Math.random() * 0.9, 0.07, 0.035, 1400 + Math.random() * 1600);
+    [659, 880, 1046, 1318].forEach(function (f, i) { tone(f, i * 0.09, 0.3, "triangle", 0.11); });
+    for (var i = 0; i < 14; i++) noiseBurst(0.15 + Math.random() * 0.9, 0.07, 0.022, 1400 + Math.random() * 1600);
   },
   wrong: function () { tone(392, 0, 0.22, "sine", 0.1); tone(330, 0.16, 0.34, "sine", 0.1); },
   drumroll: function () {
-    for (var i = 0; i < 22; i++) noiseBurst(i * 0.045, 0.05, 0.03 + i * 0.0022, 900);
-    noiseBurst(1.02, 0.28, 0.11, 2400);
+    for (var i = 0; i < 22; i++) noiseBurst(i * 0.045, 0.05, 0.02 + i * 0.0015, 900);
+    noiseBurst(1.02, 0.28, 0.07, 2400);
   },
   fanfare: function () {
-    [523, 659, 784, 1046, 784, 1046, 1318].forEach(function (f, i) { tone(f, i * 0.17, 0.4, "triangle", 0.17); });
-    [262, 330, 392, 523].forEach(function (f, i) { tone(f, i * 0.17, 0.4, "sine", 0.09); });
-    for (var i = 0; i < 26; i++) noiseBurst(0.2 + Math.random() * 1.8, 0.08, 0.04, 1500 + Math.random() * 1800);
-    for (var j = 0; j < 8; j++) tone(1500 + Math.random() * 900, 0.3 + j * 0.22, 0.12, "sine", 0.05);
+    [523, 659, 784, 1046, 784, 1046, 1318].forEach(function (f, i) { tone(f, i * 0.17, 0.4, "triangle", 0.115); });
+    [262, 330, 392, 523].forEach(function (f, i) { tone(f, i * 0.17, 0.4, "sine", 0.06); });
+    for (var i = 0; i < 26; i++) noiseBurst(0.2 + Math.random() * 1.8, 0.08, 0.024, 1500 + Math.random() * 1800);
+    for (var j = 0; j < 8; j++) tone(1500 + Math.random() * 900, 0.3 + j * 0.22, 0.12, "sine", 0.032);
   },
   opening: function () {
     /* Thème d'ouverture original, esprit générique de jeu TV */
     var notes = [523, 659, 784, 1046, 880, 784, 659, 784, 1046, 1174, 1318];
-    notes.forEach(function (f, i) { tone(f, i * 0.14, 0.32, "triangle", 0.15); });
-    [131, 165, 196, 262].forEach(function (f, i) { tone(f, i * 0.28, 0.5, "sine", 0.1); });
-    noiseBurst(1.5, 0.35, 0.07, 2600);
+    notes.forEach(function (f, i) { tone(f, i * 0.14, 0.32, "triangle", 0.105); });
+    [131, 165, 196, 262].forEach(function (f, i) { tone(f, i * 0.28, 0.5, "sine", 0.07); });
+    noiseBurst(1.5, 0.35, 0.045, 2600);
   }
 };
 
@@ -2227,8 +2251,8 @@ var music = {
     if (s % 2 === 0) tone(chord[arpPattern[(s / 2) % 8]] * 2, delay, 0.2, "sine", 0.045 * vol);
     if (this.mode !== "lobby" && s % 4 === 2) noiseBurst(delay, 0.04, 0.018, 5200);
     if (this.mode === "tension") {
-      if (s % 4 === 0) tone(1568, delay, 0.09, "square", 0.028);
-      if (s === 12) tone(chord[2] * 3, delay, 0.16, "sawtooth", 0.02);
+      if (s % 4 === 0) tone(1568, delay, 0.09, "square", 0.02);
+      if (s === 12) tone(chord[2] * 3, delay, 0.16, "sawtooth", 0.014);
     }
   }
 };
@@ -2244,7 +2268,7 @@ $("muteBtn").addEventListener("click", function () {
     stopSpeech();
     if (typeof H !== "undefined" && H.waitingVoice) hostBeginQuestionClock();
   }
-  if (masterGain) masterGain.gain.value = muted ? 0 : 0.9;
+  if (masterGain) masterGain.gain.value = muted ? 0 : MASTER_VOLUME;
   $("muteBtn").setAttribute("aria-pressed", String(muted));
   $("muteLabel").textContent = muted ? "Son coupé" : "Son activé";
   $("muteBtn").querySelector(".sound-waves").style.opacity = muted ? "0.2" : "1";
@@ -2271,13 +2295,19 @@ document.addEventListener("keydown", startMenuMusicFromGesture);
 var speechVoices = [];
 var speechToken = 0;
 var speechStartCallbacks = {};
+var speechDoneCallbacks = {};
 function nativeTts() {
   try {
     var n = window.QuizTVNative;
     return (n && typeof n.speak === "function") ? n : null;
   } catch (e) { return null; }
 }
-window.__quizTvTtsDone = function (token) { restoreMusicAfterSpeech(token); };
+window.__quizTvTtsDone = function (token) {
+  restoreMusicAfterSpeech(token);
+  var cb = speechDoneCallbacks[token];
+  delete speechDoneCallbacks[token];
+  if (cb) cb();
+};
 /* v16 synchro voix : l'APK signale le vrai démarrage de la lecture,
    le chrono de la question part à cet instant, pas avant. */
 window.__quizTvTtsStarted = function (token) {
@@ -2285,6 +2315,10 @@ window.__quizTvTtsStarted = function (token) {
   delete speechStartCallbacks[token];
   if (cb) cb();
 };
+function canWaitVoiceEnd() {
+  if (nativeTts()) return true;
+  return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+}
 function canSyncVoiceStart() {
   var native = nativeTts();
   if (native) {
@@ -2335,7 +2369,7 @@ function updateVoiceNote() {
     var engine = "";
     try { engine = native.engineName ? String(native.engineName() || "") : ""; } catch (e) {}
     note.textContent = "Voix native de la télé activée" + (engine ? " (" + engine + ")" : "") +
-      " : les questions seront lues à voix haute par l'application Quiz TV.";
+      " : la question, et les réponses si « Tout lire » est choisi, seront lues par l'application Quiz TV.";
     return;
   }
   if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
@@ -2353,11 +2387,12 @@ function updateVoiceNote() {
 }
 function restoreMusicAfterSpeech(token) {
   if (token !== speechToken || !masterGain || !audioCtx) return;
-  try { masterGain.gain.setTargetAtTime(muted ? 0 : 0.9, audioCtx.currentTime, 0.08); } catch (e) {}
+  try { masterGain.gain.setTargetAtTime(muted ? 0 : MASTER_VOLUME, audioCtx.currentTime, 0.08); } catch (e) {}
 }
 function stopSpeech() {
   speechToken++;
   speechStartCallbacks = {};
+  speechDoneCallbacks = {};
   var native = nativeTts();
   if (native) { try { native.stop(); } catch (e) {} }
   if ("speechSynthesis" in window) {
@@ -2365,30 +2400,33 @@ function stopSpeech() {
   }
   restoreMusicAfterSpeech(speechToken);
 }
-function speakText(text, force, onStarted) {
+function speakText(text, force, onStarted, onDone) {
   if ((!force && !H.voiceGoogle) || muted) return 0;
   var native = nativeTts();
   if (!native && (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window))) return 0;
   stopSpeech();
   var token = ++speechToken;
   if (onStarted) speechStartCallbacks[token] = onStarted;
+  if (onDone) speechDoneCallbacks[token] = onDone;
   ensureAudio();
   if (masterGain && audioCtx) {
-    try { masterGain.gain.setTargetAtTime(0.28, audioCtx.currentTime, 0.05); } catch (e) {}
+    try { masterGain.gain.setTargetAtTime(SPEECH_DUCK_VOLUME, audioCtx.currentTime, 0.05); } catch (e) {}
   }
   if (native) {
     var ok = false;
     try { ok = native.speak(String(text), token); } catch (e) { ok = false; }
     if (ok) {
       /* Filet de sécurité si le rappel de fin ne revient pas. */
-      setTimeout(function () { restoreMusicAfterSpeech(token); },
+      setTimeout(function () { window.__quizTvTtsDone(token); },
         Math.max(4000, String(text).length * 95));
       return token;
     }
     delete speechStartCallbacks[token];
+    delete speechDoneCallbacks[token];
     restoreMusicAfterSpeech(token);
     if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return 0;
     if (onStarted) speechStartCallbacks[token] = onStarted;
+    if (onDone) speechDoneCallbacks[token] = onDone;
   }
   var utterance = new SpeechSynthesisUtterance(text);
   var voice = pickGoogleVoice();
@@ -2396,10 +2434,10 @@ function speakText(text, force, onStarted) {
   if (voice) utterance.voice = voice;
   utterance.rate = 0.96;
   utterance.pitch = 1;
-  utterance.volume = 1;
+  utterance.volume = 0.92;
   utterance.onstart = function () { window.__quizTvTtsStarted(token); };
-  utterance.onend = function () { restoreMusicAfterSpeech(token); };
-  utterance.onerror = function () { restoreMusicAfterSpeech(token); };
+  utterance.onend = function () { window.__quizTvTtsDone(token); };
+  utterance.onerror = function () { window.__quizTvTtsDone(token); };
   try { window.speechSynthesis.speak(utterance); } catch (e) { restoreMusicAfterSpeech(token); }
   return token;
 }
@@ -2411,14 +2449,28 @@ function pauseSpeech() {
 function resumeSpeech() {
   var native = nativeTts();
   if (native) {
-    if (H.phase === "question" && H.questions && H.questions[H.qi]) speakQuestion(H.questions[H.qi]);
+    if (H.phase === "question" && H.questions && H.questions[H.qi]) speakQuestion(H.questions[H.qi], null, null, false);
     return;
   }
   if (window.speechSynthesis) { try { window.speechSynthesis.resume(); } catch (e) {} }
 }
-function speakQuestion(q, onStarted) {
+var SHAPE_NAMES = ["Triangle", "Losange", "Rond", "Carré"];
+function questionSpeechText(q, includeAnswers) {
+  var text = "Question " + (H.qi + 1) + ". " + q.cat + ". " + q.q;
+  if ((includeAnswers == null ? H.voiceAnswers : includeAnswers) && q.a && q.a.length === 4) {
+    text += " Les réponses. " + q.a.map(function (choice, i) {
+      return SHAPE_NAMES[i] + " : " + choice + ".";
+    }).join(" ");
+  }
+  return text;
+}
+function speakQuestion(q, onStarted, onDone, includeAnswers) {
   if (!q) return 0;
-  return speakText("Question " + (H.qi + 1) + ". " + q.cat + ". " + q.q, false, onStarted);
+  return speakText(questionSpeechText(q, includeAnswers), false, onStarted, onDone);
+}
+function speakCorrectAnswer(q) {
+  if (!q || !H.voiceAnswers) return 0;
+  return speakText("Bonne réponse : " + SHAPE_NAMES[q.ok] + ", " + q.a[q.ok] + ".", false);
 }
 if ("speechSynthesis" in window) {
   refreshSpeechVoices();
@@ -2736,12 +2788,12 @@ function renderGame(state) {
       state.players.filter(function (pl) { return pl.connected; }).every(function (pl) { return pl.answered; });
     if (role === "host") {
       var hm = state.players.filter(function (pl) { return pl.id === "host-local"; })[0];
-      html += '<div class="sent-note">' + (state.waitingVoice ? "🎙️ La voix démarre… le chrono part avec la question." : (state.paused ? "⏸️ Jeu en pause" :
+      html += '<div class="sent-note">' + (state.waitingVoice ? (state.voiceAnswers ? "🎙️ Écoute la question et les réponses… le chrono part ensuite." : "🎙️ La voix démarre… le chrono part avec la question.") : (state.paused ? "⏸️ Jeu en pause" :
         (allAnswered ? "✅ Tout le monde a répondu — on attend la fin du chrono…" :
         (hm && hm.answered ? "✅ Réponse de l'animateur envoyée !" : "👆 Chaque joueur répond sur son téléphone — ou clique une réponse ici pour jouer aussi comme animateur.")))) + "</div>";
     }
     if (role === "player" && !isSpectator && state.waitingVoice) {
-      html += '<div class="sent-note">🎙️ Écoute la question… le chrono part avec la voix.</div>';
+      html += '<div class="sent-note">' + (state.voiceAnswers ? "🎙️ Écoute la question et les réponses… le chrono part ensuite." : "🎙️ Écoute la question… le chrono part avec la voix.") + '</div>';
     }
     if (role === "player" && !isSpectator && P.myChoice != null) {
       html += '<div class="sent-note">✅ Réponse envoyée !<small>' +
@@ -2981,7 +3033,7 @@ var H = {
   peer: null, code: "", players: {}, spectators: [], questions: [], qi: 0,
   total: 10, temps: 20, cats: CATEGORIES.slice(), phase: "lobby",
   remaining: 0, deadline: 0, timer: null, botTimers: [], botPlan: [], lastTickSec: -1, retries: 0,
-  paused: false, images: true, pauseStartedAt: 0, revealDeadline: 0, revealRemaining: 0, autoTimer: null,
+  paused: false, images: true, voiceGoogle: false, voiceAnswers: false, revealSpeechTimer: null, pauseStartedAt: 0, revealDeadline: 0, revealRemaining: 0, autoTimer: null,
   waitingVoice: false, voiceWaitTimer: null, clockStarted: false,
   transport: null, lobbyReady: false, mqttClient: null, mqttConns: {},
   mqttStarting: false, mqttRetries: 0, peerWatchdog: null, heartbeatTimer: null
@@ -3008,7 +3060,7 @@ function hostState(includeChoices) {
   var state = {
     type: "state", phase: H.phase, qi: H.qi, total: H.total, temps: H.temps,
     players: publicPlayers(includeChoices), remaining: Math.max(0, Math.round(H.remaining * 10) / 10),
-    paused: !!H.paused, waitingVoice: !!H.waitingVoice, special: q && H.phase !== "lobby" ? (q.special || null) : null,
+    paused: !!H.paused, waitingVoice: !!H.waitingVoice, voiceAnswers: !!H.voiceAnswers, special: q && H.phase !== "lobby" ? (q.special || null) : null,
     autoIn: H.phase === "reveal" ? Math.max(0, Math.ceil((H.paused ? H.revealRemaining : Math.max(0, H.revealDeadline - Date.now())) / 1000)) : null,
     cat: q && H.phase !== "lobby" ? q.cat : "", family: q ? CAT_FAMILY[q.cat] : 0,
     q: q && H.phase !== "lobby" ? q.q : "", a: q && H.phase !== "lobby" ? q.a : [],
@@ -3145,7 +3197,7 @@ function hostLobbyReady() {
   $("lobbyCode").textContent = H.code;
   $("joinLink").textContent = url;
   $("lobbySettings").textContent = H.total + " questions · " + H.temps + " s par question · " +
-    (H.voiceGoogle ? "voix Google activée · " : "") + (H.images === false ? "images désactivées · " : "images activées · ") +
+    (H.voiceGoogle ? (H.voiceAnswers ? "voix Google question + réponses · " : "voix Google question · ") : "") + (H.images === false ? "images désactivées · " : "images activées · ") +
     (H.cats.length === CATEGORIES.length ? "toutes catégories mélangées" : H.cats.join(", ")) +
     (H.transport === "mqtt" ? " · connexion de secours" : " · connexion directe + secours");
   hostUpdateLobby();
@@ -3326,6 +3378,20 @@ function hostStartGame() {
   H.qi = 0;
   hostStartQuestion();
 }
+/* Lecture vocale avant départ du chrono.
+   Question seule : le chrono part au vrai démarrage de la voix (v16).
+   Question + réponses : on attend la FIN de la lecture complète, pour que
+   tout le monde ait entendu les 4 réponses avant de pouvoir répondre. */
+function hostSpeakQuestionThenClock(q) {
+  var begin = function () { hostBeginQuestionClock(); };
+  var started = H.voiceAnswers ? speakQuestion(q, null, begin) : speakQuestion(q, begin, null);
+  if (!started) { hostBeginQuestionClock(); return; }
+  clearTimeout(H.voiceWaitTimer);
+  var waitMs = H.voiceAnswers
+    ? Math.max(6000, questionSpeechText(q).length * 115 + 4000)
+    : (H.qi === 0 ? 3500 : 2000);
+  H.voiceWaitTimer = setTimeout(begin, waitMs);
+}
 function hostStartQuestion() {
   var q = H.questions[H.qi];
   if (!q) { hostPodium(); return; }
@@ -3347,16 +3413,12 @@ function hostStartQuestion() {
      la lecture se lance, et le chrono (et les réponses) ne partent qu'au
      vrai démarrage de la voix. Filet de sécurité si le signal ne revient
      pas : on démarre quand même, sans bloquer la partie. */
-  if (H.voiceGoogle && !muted && canSyncVoiceStart()) {
+  if (H.voiceGoogle && !muted && (H.voiceAnswers ? canWaitVoiceEnd() : canSyncVoiceStart())) {
     H.waitingVoice = true;
     lastRenderKey = "";
     renderGame(broadcast());
     music.stop();
-    var started = speakQuestion(q, function () { hostBeginQuestionClock(); });
-    if (!started) { hostBeginQuestionClock(); return; }
-    clearTimeout(H.voiceWaitTimer);
-    H.voiceWaitTimer = setTimeout(function () { hostBeginQuestionClock(); },
-      H.qi === 0 ? 3500 : 2000);
+    hostSpeakQuestionThenClock(q);
     return;
   }
   lastRenderKey = "";
@@ -3436,6 +3498,8 @@ function hostTogglePause() {
     } else {
       H.revealRemaining = Math.max(0, H.revealDeadline - H.pauseStartedAt);
       clearInterval(H.autoTimer);
+      clearTimeout(H.revealSpeechTimer);
+      stopSpeech();
     }
     music.stop();
   } else {
@@ -3446,13 +3510,7 @@ function hostTogglePause() {
          au vrai démarrage de la voix. */
       lastRenderKey = "";
       renderGame(broadcast());
-      var qResume = H.questions[H.qi];
-      var startedResume = speakQuestion(qResume, function () { hostBeginQuestionClock(); });
-      if (!startedResume) hostBeginQuestionClock();
-      else {
-        clearTimeout(H.voiceWaitTimer);
-        H.voiceWaitTimer = setTimeout(function () { hostBeginQuestionClock(); }, 2500);
-      }
+      hostSpeakQuestionThenClock(H.questions[H.qi]);
       return;
     }
     if (H.phase === "question") {
@@ -3466,6 +3524,7 @@ function hostTogglePause() {
     } else {
       H.revealDeadline = Date.now() + H.revealRemaining;
       hostScheduleAutoNext();
+      if (H.voiceAnswers) speakCorrectAnswer(H.questions[H.qi]);
     }
   }
   lastRenderKey = "";
@@ -3554,18 +3613,27 @@ function hostReveal() {
   music.stop();
   sounds.drumroll();
   setTimeout(function () { sounds.correct(); }, 1050);
+  clearTimeout(H.revealSpeechTimer);
+  if (H.voiceAnswers && H.voiceGoogle && !muted) {
+    var revealQi = H.qi;
+    H.revealSpeechTimer = setTimeout(function () {
+      if (H.phase === "reveal" && !H.paused && H.qi === revealQi) speakCorrectAnswer(q);
+    }, 1350);
+  }
   lastRenderKey = "";
   renderGame(broadcast());
   hostScheduleAutoNext();
 }
 function hostNext() {
   clearInterval(H.autoTimer);
+  clearTimeout(H.revealSpeechTimer);
   H.paused = false;
   if (H.qi + 1 >= H.total) hostPodium();
   else { H.qi++; hostStartQuestion(); }
 }
 function hostPodium() {
   clearInterval(H.autoTimer);
+  clearTimeout(H.revealSpeechTimer);
   H.paused = false;
   H.phase = "podium";
   stopSpeech();
@@ -3577,6 +3645,7 @@ function hostPodium() {
 }
 function hostBackToLobby() {
   stopSpeech();
+  clearTimeout(H.revealSpeechTimer);
   clearInterval(H.autoTimer);
   clearInterval(H.timer);
   H.paused = false;
@@ -3914,12 +3983,16 @@ function init() {
   buildCategoryGrid();
   wireSeg("segQuestions");
   wireSeg("segTemps");
-  var savedVoice = false;
-  try { savedVoice = localStorage.getItem("quiztv-google-voice") === "1"; } catch (e) {}
+  var savedVoiceMode = 0;
+  try {
+    var savedVoiceRaw = localStorage.getItem("quiztv-google-voice");
+    savedVoiceMode = savedVoiceRaw === "2" ? 2 : (savedVoiceRaw === "1" ? 1 : 0);
+  } catch (e) {}
   $("segVoice").querySelectorAll("button").forEach(function (btn) {
-    btn.setAttribute("aria-pressed", String((btn.getAttribute("data-value") === "1") === savedVoice));
+    btn.setAttribute("aria-pressed", String(Number(btn.getAttribute("data-value")) === savedVoiceMode));
   });
-  H.voiceGoogle = savedVoice;
+  H.voiceGoogle = savedVoiceMode > 0;
+  H.voiceAnswers = savedVoiceMode === 2;
   updateVoiceNote();
   var savedImages = true;
   try { savedImages = localStorage.getItem("quiztv-images") !== "0"; } catch (e) {}
@@ -3932,10 +4005,13 @@ function init() {
     try { localStorage.setItem("quiztv-images", H.images ? "1" : "0"); } catch (e) {}
   });
   wireSeg("segVoice", function () {
-    H.voiceGoogle = segValue("segVoice") === 1;
-    try { localStorage.setItem("quiztv-google-voice", H.voiceGoogle ? "1" : "0"); } catch (e) {}
+    var voiceMode = segValue("segVoice") || 0;
+    H.voiceGoogle = voiceMode > 0;
+    H.voiceAnswers = voiceMode === 2;
+    try { localStorage.setItem("quiztv-google-voice", String(voiceMode)); } catch (e) {}
     updateVoiceNote();
-    if (H.voiceGoogle) speakText("Voix Google activée. Voici la question.", true);
+    if (voiceMode === 2) speakText("Voix Google activée. Question, puis les réponses : Triangle, Losange, Rond, Carré.", true);
+    else if (voiceMode === 1) speakText("Voix Google activée. Voici la question.", true);
     else stopSpeech();
   });
   $("allCatsBtn").addEventListener("click", function () {
@@ -3946,7 +4022,9 @@ function init() {
   $("createBtn").addEventListener("click", function () {
     H.total = segValue("segQuestions") || 10;
     H.temps = segValue("segTemps") || 20;
-    H.voiceGoogle = segValue("segVoice") === 1;
+    var createVoiceMode = segValue("segVoice") || 0;
+    H.voiceGoogle = createVoiceMode > 0;
+    H.voiceAnswers = createVoiceMode === 2;
     H.images = segValue("segImages") === 1;
     H.cats = selectedCats();
     if (!H.cats.length) { showError("Choisis au moins une catégorie pour créer la partie."); return; }
