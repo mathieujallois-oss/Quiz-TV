@@ -666,12 +666,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v6 · chrono complet, enchaînement automatique, bouton pause, questions bonus/malus et banque de questions très agrandie. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v7 · classiques cinéma et séries, questions K-pop ajoutées, chrono complet, pause et bonus/malus. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v6 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v7 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -783,7 +783,34 @@ var BANK = {
 ["Dans « Breaking Bad », quel est le métier de Walter White au début ?", "Professeur de chimie", "Médecin", "Avocat", "Policier"],
 ["Dans « Game of Thrones », quels animaux volants possède Daenerys ?", "Des dragons", "Des griffons", "Des aigles géants", "Des pégases"],
 ["Dans « The Office » (version américaine), dans quelle entreprise travaillent les héros ?", "Une entreprise de papier", "Une banque", "Un journal", "Un hôpital"],
-["Dans « Naruto », quel animal est scellé en Naruto ?", "Un renard à neuf queues", "Un dragon", "Un loup géant", "Un serpent"]
+["Dans « Naruto », quel animal est scellé en Naruto ?", "Un renard à neuf queues", "Un dragon", "Un loup géant", "Un serpent"],
+["Dans « Breaking Bad », quel alias criminel adopte Walter White ?", "Heisenberg", "Scarface", "Le Professeur", "Capone"],
+["Dans « Breaking Bad », qui devient le partenaire de Walter White ?", "Jesse Pinkman", "Saul Goodman", "Hank Schrader", "Mike Ehrmantraut"],
+["Dans quelle ville se déroule principalement « Breaking Bad » ?", "Albuquerque", "Las Vegas", "Phoenix", "Denver"],
+["Dans « The Shield », comment s'appelle le policier au centre de la série ?", "Vic Mackey", "Jimmy McNulty", "Michael Scofield", "Tony Soprano"],
+["Dans « The Shield », quelle unité spéciale dirige Vic Mackey ?", "La Strike Team", "La brigade des mœurs", "Le SWAT", "Les affaires internes"],
+["Quel acteur incarne Vic Mackey dans « The Shield » ?", "Michael Chiklis", "Bryan Cranston", "Dominic West", "Wentworth Miller"],
+["Dans « Prison Break », pourquoi Michael Scofield se fait-il emprisonner ?", "Pour faire évader son frère", "Pour retrouver un trésor", "Pour infiltrer un gang", "Pour échapper à la police"],
+["Dans « Prison Break », où Michael a-t-il caché les plans de la prison ?", "Dans un tatouage sur son corps", "Dans une bible", "Dans ses chaussures", "Dans un mur de sa cellule"],
+["Comment s'appelle le frère condamné à mort de Michael dans « Prison Break » ?", "Lincoln Burrows", "Theodore Bagwell", "Fernando Sucre", "Brad Bellick"],
+["Dans quelle ville se déroule « The Wire » ?", "Baltimore", "New York", "Chicago", "Boston"],
+["Dans « The Wire », quel détective est au cœur de l'enquête sur écoutes ?", "Jimmy McNulty", "Vic Mackey", "Rust Cohle", "Frank Pembleton"],
+["Qui a créé la série « The Wire » ?", "David Simon", "Vince Gilligan", "Shawn Ryan", "Matthew Weiner"],
+["Dans « Stranger Things », quel pouvoir possède Eleven ?", "La télékinésie", "L'invisibilité", "Le voyage dans le temps", "La téléportation"],
+["Comment appelle-t-on la dimension parallèle sombre dans « Stranger Things » ?", "Le Monde à l'envers", "Le Néant", "La Zone interdite", "Le Labyrinthe"],
+["Quelle créature sans visage menace Hawkins dans « Stranger Things » ?", "Le Démogorgon", "Le Mind Flayer humain", "Le Wendigo", "Le Basilic"],
+["Dans « Buffy contre les vampires », dans quelle ville vit Buffy ?", "Sunnydale", "Mystic Falls", "Hawkins", "Stars Hollow"],
+["Dans « Buffy contre les vampires », quel est le rôle de Rupert Giles ?", "Son Observateur", "Son père", "Un vampire repenti", "Le directeur du lycée"],
+["Dans « Buffy contre les vampires », quelle amie de Buffy devient une puissante sorcière ?", "Willow Rosenberg", "Cordelia Chase", "Anya Jenkins", "Tara Maclay"],
+["Dans « Vampire Diaries », dans quelle ville se déroule la série ?", "Mystic Falls", "Sunnydale", "Forks", "Beacon Hills"],
+["Dans « Vampire Diaries », comment s'appellent les deux frères vampires ?", "Stefan et Damon Salvatore", "Edward et Jacob Cullen", "Klaus et Elijah Mikaelson", "Angel et Spike"],
+["Dans « Vampire Diaries », qui est l'héroïne humaine au début de la série ?", "Elena Gilbert", "Bonnie Bennett", "Caroline Forbes", "Katherine Pierce"],
+["Dans « Alice in Borderland », comment s'appelle le héros passionné de jeux ?", "Arisu", "Usagi", "Chishiya", "Kuina"],
+["Dans « Alice in Borderland », que doivent gagner les joueurs pour survivre quelques jours de plus ?", "Un visa", "De l'argent", "Une clé dorée", "Un passeport"],
+["Dans « Alice in Borderland », sur quoi sont basées les catégories des jeux mortels ?", "Les couleurs des cartes à jouer", "Les signes du zodiaque", "Les éléments naturels", "Les pièces d'échecs"],
+["Dans « Squid Game », quel numéro porte Seong Gi-hun ?", "456", "001", "067", "218"],
+["Dans « Squid Game », quel est le premier jeu mortel ?", "1, 2, 3, soleil", "Le tir à la corde", "Les billes", "Le pont de verre"],
+["Dans « Squid Game », combien de joueurs participent au début ?", "456", "100", "300", "500"],
 ],
 "Musique": [
 ["Combien de cordes possède une guitare classique ?", "6", "4", "5", "7"],
@@ -819,7 +846,22 @@ var BANK = {
 ["Comment appelle-t-on les dessins préparatoires d'un film, plan par plan ?", "Le storyboard", "Le scénario", "Le générique", "Le casting"],
 ["Quel acteur français a joué dans « Léon » et « Le Cinquième Élément » ?", "Jean Reno", "Gérard Depardieu", "Daniel Auteuil", "Christian Clavier"],
 ["En quelle année le cinéma a-t-il été inventé par les frères Lumière ?", "1895", "1850", "1920", "1945"],
-["Comment appelle-t-on la musique composée spécialement pour un film ?", "La bande originale", "Le doublage", "Le mixage", "Le générique"]
+["Comment appelle-t-on la musique composée spécialement pour un film ?", "La bande originale", "Le doublage", "Le mixage", "Le générique"],
+["Quel réalisateur a signé le film culte « Pulp Fiction » ?", "Quentin Tarantino", "Martin Scorsese", "Brian De Palma", "David Fincher"],
+["Dans « Pulp Fiction », quel acteur incarne Vincent Vega ?", "John Travolta", "Samuel L. Jackson", "Bruce Willis", "Harvey Keitel"],
+["Dans « Pulp Fiction », comment appelle-t-on un Quarter Pounder with Cheese à Paris selon Vincent ?", "Un Royal Cheese", "Un Big Mac", "Un Cheese Royal", "Un Paris Burger"],
+["Dans « Kill Bill », comment s'appelle l'héroïne surnommée la Mariée ?", "Beatrix Kiddo", "Elle Driver", "O-Ren Ishii", "Vernita Green"],
+["Dans « Kill Bill », qui a forgé le katana de la Mariée ?", "Hattori Hanzō", "Pai Mei", "Bill", "Budd"],
+["Quel acteur incarne Bill dans « Kill Bill » ?", "David Carradine", "Michael Madsen", "Sonny Chiba", "Samuel L. Jackson"],
+["Dans « Scarface », comment s'appelle le personnage joué par Al Pacino ?", "Tony Montana", "Michael Corleone", "Frank Lopez", "Manny Ribera"],
+["Dans quelle ville Tony Montana construit-il son empire dans « Scarface » ?", "Miami", "New York", "Los Angeles", "Las Vegas"],
+["Qui a réalisé « Scarface » (1983) ?", "Brian De Palma", "Francis Ford Coppola", "Martin Scorsese", "Oliver Stone"],
+["Dans « Le Parrain », qui incarne Don Vito Corleone ?", "Marlon Brando", "Al Pacino", "Robert De Niro", "James Caan"],
+["Qui a réalisé « Le Parrain » ?", "Francis Ford Coppola", "Martin Scorsese", "Brian De Palma", "Sergio Leone"],
+["Dans « Le Parrain », quel fils de Vito devient le nouveau chef de la famille ?", "Michael Corleone", "Sonny Corleone", "Fredo Corleone", "Tom Hagen"],
+["Dans « Le Cinquième Élément », comment s'appelle le personnage joué par Milla Jovovich ?", "Leeloo", "Ruby Rhod", "Diva Plavalaguna", "Cornelius"],
+["Dans « Le Cinquième Élément », quel acteur incarne Korben Dallas ?", "Bruce Willis", "Jean Reno", "Gary Oldman", "Chris Tucker"],
+["Qui a réalisé « Le Cinquième Élément » ?", "Luc Besson", "Jean-Pierre Jeunet", "Ridley Scott", "James Cameron"],
 ],
 "Stars": [
 ["Quelle chanteuse a mené la tournée mondiale « The Eras Tour » ?", "Taylor Swift", "Beyoncé", "Adele", "Rihanna"],
@@ -861,7 +903,11 @@ var BANK = {
 ["En quelle année LNGSHOT a-t-il fait ses débuts officiels ?", "2026", "2023", "2020", "2016"],
 ["LNGSHOT est le premier groupe masculin de quel label, fondé par Jay Park ?", "MORE VISION", "HYBE", "SM Entertainment", "YG Entertainment"],
 ["Combien de membres compte le groupe LNGSHOT ?", "4", "5", "7", "9"],
-["Comment s'appellent les fans de LNGSHOT ?", "SHOTTIES", "ARMY", "BLINK", "STAY"]
+["Comment s'appellent les fans de LNGSHOT ?", "SHOTTIES", "ARMY", "BLINK", "STAY"],
+["Lequel de ces groupes appartient à l'agence YG Entertainment ?", "TREASURE", "ILLIT", "Stray Kids", "Hearts2Hearts"],
+["Quel groupe a sorti la chanson « BAD » en 2026 ?", "ATEEZ", "A2O Soul", "NewJeans", "TUIDE"],
+["Qu'est-ce qu'un « maknae » dans la K-pop ?", "Le plus jeune membre du groupe", "Une agence", "Une chanson célèbre", "Un lightstick"],
+["Lequel de ces artistes est membre de Stray Kids ?", "Seungmin", "Keonho", "Sunghoon", "Moka"],
 ],
 "Sport": [
 ["Quelle est la distance d'un marathon, environ ?", "42 km", "26 km", "32 km", "52 km"],
@@ -1289,8 +1335,8 @@ function genPairQuestions(pairs, fwd, rev) {
   return out;
 }
 var PAIRS_FILM = [["Frodon","Le Seigneur des anneaux"],["Hermione Granger","Harry Potter"],["Néo","Matrix"],["Marty McFly","Retour vers le futur"],["Gru","Moi, moche et méchant"],["Miguel","Coco"],["Judy Hopps","Zootopie"],["Po","Kung Fu Panda"],["Harold","Dragons"],["Mérida","Rebelle"],["Tiana","La Princesse et la Grenouille"],["Quasimodo","Le Bossu de Notre-Dame"],["Jack Dawson","Titanic"],["Tony Stark","Iron Man"],["Steve Rogers","Captain America"],["Peter Parker","Spider-Man"],["Bruce Wayne","Batman"],["Clark Kent","Superman"],["Diana Prince","Wonder Woman"],["Katniss Everdeen","Hunger Games"],["Tris Prior","Divergente"],["Bella Swan","Twilight"],["Edward Cullen","Twilight"],["Simba","Le Roi lion"],["Woody","Toy Story"],["Elsa","La Reine des neiges"],["Vaiana","Vaiana"],["Rémy","Ratatouille"],["Marin","Le Monde de Némo"],["Aladdin","Aladdin"]];
-var PAIRS_SERIE = [["Eleven","Stranger Things"],["Mercredi Addams","Mercredi"],["Walter White","Breaking Bad"],["Daenerys Targaryen","Game of Thrones"],["Jon Snow","Game of Thrones"],["Sherlock Holmes","Sherlock"],["Le Docteur","Doctor Who"],["Buffy Summers","Buffy contre les vampires"],["Rachel Green","Friends"],["Sheldon Cooper","The Big Bang Theory"],["Homer Simpson","Les Simpson"],["Bart Simpson","Les Simpson"],["Bob l'éponge","Bob l'éponge"],["Dora","Dora l'exploratrice"],["Assane Diop","Lupin"],["Tokyo","La Casa de papel"],["Le Professeur","La Casa de papel"],["Geralt de Riv","The Witcher"],["Emily Cooper","Emily in Paris"],["Enid Sinclair","Mercredi"],["Joel Miller","The Last of Us"],["Ellie Williams","The Last of Us"],["Ahsoka Tano","Ahsoka"],["Loki","Loki"],["Wanda Maximoff","WandaVision"],["Grogu","The Mandalorian"]];
-var PAIRS_CINEMA = [["Titanic","James Cameron"],["Avatar","James Cameron"],["Inception","Christopher Nolan"],["Interstellar","Christopher Nolan"],["Pulp Fiction","Quentin Tarantino"],["Le Seigneur des anneaux","Peter Jackson"],["Harry Potter à l'école des sorciers","Chris Columbus"],["Jurassic Park","Steven Spielberg"],["E.T. l'extra-terrestre","Steven Spielberg"],["Les Dents de la mer","Steven Spielberg"],["Le Fabuleux Destin d'Amélie Poulain","Jean-Pierre Jeunet"],["Intouchables","Olivier Nakache et Éric Toledano"],["La La Land","Damien Chazelle"],["Parasite","Bong Joon-ho"],["Joker","Todd Phillips"],["Dune (2021)","Denis Villeneuve"],["Mad Max: Fury Road","George Miller"],["Toy Story","John Lasseter"],["Ratatouille","Brad Bird"],["Coco","Lee Unkrich"],["Astérix et Obélix : Mission Cléopâtre","Alain Chabat"],["Bienvenue chez les Ch'tis","Dany Boon"],["Le Dîner de cons","Francis Veber"],["OSS 117 : Le Caire, nid d'espions","Michel Hazanavicius"]];
+var PAIRS_SERIE = [["Eleven","Stranger Things"],["Mercredi Addams","Mercredi"],["Walter White","Breaking Bad"],["Daenerys Targaryen","Game of Thrones"],["Jon Snow","Game of Thrones"],["Sherlock Holmes","Sherlock"],["Le Docteur","Doctor Who"],["Buffy Summers","Buffy contre les vampires"],["Rachel Green","Friends"],["Sheldon Cooper","The Big Bang Theory"],["Homer Simpson","Les Simpson"],["Bart Simpson","Les Simpson"],["Bob l'éponge","Bob l'éponge"],["Dora","Dora l'exploratrice"],["Assane Diop","Lupin"],["Tokyo","La Casa de papel"],["Le Professeur","La Casa de papel"],["Geralt de Riv","The Witcher"],["Emily Cooper","Emily in Paris"],["Enid Sinclair","Mercredi"],["Joel Miller","The Last of Us"],["Ellie Williams","The Last of Us"],["Ahsoka Tano","Ahsoka"],["Loki","Loki"],["Wanda Maximoff","WandaVision"],["Grogu","The Mandalorian"],["Vic Mackey","The Shield"],["Michael Scofield","Prison Break"],["Jimmy McNulty","The Wire"],["Elena Gilbert","Vampire Diaries"],["Arisu","Alice in Borderland"],["Seong Gi-hun","Squid Game"]];
+var PAIRS_CINEMA = [["Titanic","James Cameron"],["Avatar","James Cameron"],["Inception","Christopher Nolan"],["Interstellar","Christopher Nolan"],["Pulp Fiction","Quentin Tarantino"],["Le Seigneur des anneaux","Peter Jackson"],["Harry Potter à l'école des sorciers","Chris Columbus"],["Jurassic Park","Steven Spielberg"],["E.T. l'extra-terrestre","Steven Spielberg"],["Les Dents de la mer","Steven Spielberg"],["Le Fabuleux Destin d'Amélie Poulain","Jean-Pierre Jeunet"],["Intouchables","Olivier Nakache et Éric Toledano"],["La La Land","Damien Chazelle"],["Parasite","Bong Joon-ho"],["Joker","Todd Phillips"],["Dune (2021)","Denis Villeneuve"],["Mad Max: Fury Road","George Miller"],["Toy Story","John Lasseter"],["Ratatouille","Brad Bird"],["Coco","Lee Unkrich"],["Astérix et Obélix : Mission Cléopâtre","Alain Chabat"],["Bienvenue chez les Ch'tis","Dany Boon"],["Le Dîner de cons","Francis Veber"],["OSS 117 : Le Caire, nid d'espions","Michel Hazanavicius"],["Kill Bill","Quentin Tarantino"],["Scarface","Brian De Palma"],["Le Parrain","Francis Ford Coppola"],["Le Cinquième Élément","Luc Besson"]];
 var PAIRS_STARS = [["Daniel Radcliffe","Harry Potter"],["Emma Watson","Hermione Granger"],["Rupert Grint","Ron Weasley"],["Leonardo DiCaprio","Jack Dawson"],["Kate Winslet","Rose DeWitt"],["Robert Downey Jr.","Tony Stark"],["Chris Evans","Steve Rogers"],["Scarlett Johansson","Natasha Romanoff"],["Tom Holland","Peter Parker"],["Gal Gadot","Diana Prince"],["Jennifer Lawrence","Katniss Everdeen"],["Kristen Stewart","Bella Swan"],["Robert Pattinson","Edward Cullen"],["Jenna Ortega","Mercredi Addams"],["Millie Bobby Brown","Eleven"],["Bryan Cranston","Walter White"],["Emilia Clarke","Daenerys Targaryen"],["Kit Harington","Jon Snow"],["Omar Sy","Driss"],["Audrey Tautou","Amélie Poulain"],["Jean Dujardin","Hubert Bonisseur de La Bath"],["Dany Boon","Antoine Bailleul"],["Kad Merad","Philippe Abrams"],["Zendaya","Chani"],["Timothée Chalamet","Paul Atréides"]];
 var PAIRS_INSTRUMENTS = [["violon","cordes"],["alto","cordes"],["violoncelle","cordes"],["contrebasse","cordes"],["guitare","cordes"],["harpe","cordes"],["piano","clavier"],["orgue","clavier"],["synthétiseur","clavier électronique"],["trompette","cuivres"],["trombone","cuivres"],["cor","cuivres"],["tuba","cuivres"],["flûte traversière","bois"],["clarinette","bois"],["hautbois","bois"],["basson","bois"],["saxophone","bois"],["batterie","percussions"],["xylophone","percussions"],["timbales","percussions"],["djembé","percussions"]];
 var PAIRS_COMPOSITEURS = [["Ludwig van Beethoven","Symphonie n° 9"],["Wolfgang Amadeus Mozart","La Flûte enchantée"],["Jean-Sébastien Bach","Le Clavier bien tempéré"],["Claude Debussy","Clair de lune"],["Maurice Ravel","Boléro"],["Antonio Vivaldi","Les Quatre Saisons"],["Georg Friedrich Haendel","Le Messie"],["Piotr Ilitch Tchaïkovski","Le Lac des cygnes"],["Igor Stravinsky","Le Sacre du printemps"],["Georges Bizet","Carmen"],["Giuseppe Verdi","Aïda"],["Franz Schubert","La Truite"],["Frédéric Chopin","Nocturnes"],["Camille Saint-Saëns","Le Carnaval des animaux"]];
@@ -1396,8 +1442,8 @@ POOL["Culture générale"] = POOL["Culture générale"].concat(genCalcul(600)).c
 POOL["Sciences"] = POOL["Sciences"].concat(genConversions(360));
 Object.keys(EXTRA_POOL).forEach(function (cat) { POOL[cat] = POOL[cat].concat(EXTRA_POOL[cat]); });
 /* Dédoublonnage par texte de question : le compteur affiché est le vrai nombre de questions différentes */
+var seenQ = {};
 CATEGORIES.forEach(function (cat) {
-  var seenQ = {};
   POOL[cat] = POOL[cat].filter(function (item) {
     if (seenQ[item[0]]) return false;
     seenQ[item[0]] = 1;
