@@ -175,3 +175,39 @@ relâche progressivement la ressemblance, jamais le doublon exact.
 L'application Android TV charge le jeu depuis GitHub Pages : elle
 profitera de la v19 automatiquement après le push, sans réinstaller
 l'APK.
+
+## v20 : illustration de question entière en paysage TV
+
+Correction de la photo TV v19 : le logo de l'illustration de la question
+(cercle et icône, par exemple le temple Histoire) était rogné en haut et
+en bas en mode paysage, et le libellé sous le logo avait disparu. Cause :
+le SVG était en `preserveAspectRatio="slice"` (recadrage plein cadre)
+dans un cadre TV plus large que le ratio 320x210 de l'image. L'illustration
+est maintenant en `meet` (image entière toujours visible, fond dégradé
+assorti derrière), et le cadre est verrouillé au ratio exact 32/21 avec
+une largeur bornée par la hauteur d'écran en mode TV : logo et libellé
+restent entiers sur télé, smartphone et tablette. L'application Android
+TV charge le jeu depuis GitHub Pages : elle profitera de la v20
+automatiquement après le push, sans réinstaller l'APK.
+
+## v21 : fenêtres non rognées, chrono visible, prénoms, bonus du plus lent
+
+Retours de la soirée v20 sur vraie TV : certaines fenêtres encore
+légèrement rognées, chrono du temps de réponse pas toujours bien
+visible, et le compteur « x / y ont répondu » ne disait pas qui avait
+répondu. La zone sûre TV est encore rentrée (environ 5,6 % sur les côtés,
+5 % en haut/bas), les ombres sont adoucies et le cadre de focus reste
+dans la zone sûre. Le chrono devient une pastille contrastée avec l'unité
+(« 12 s »), jamais compressible par la barre de progression. Sous le
+chrono, une barre affiche les prénoms : ✓ en vert pour ceux qui ont
+répondu, … en attente pour les autres, mise à jour en direct sur la télé
+comme sur les téléphones.
+
+Au décompte final, bonus « tortue futée » 🐢 : le joueur le plus lent en
+moyenne parmi ceux qui ont bien répondu (au moins deux joueurs avec une
+bonne réponse, écart moyen d'au moins 0,5 s avec le plus rapide) reçoit
++50 points par bonne réponse, plafond 500, appliqué avant le podium et
+annoncé sur l'écran du podium avec son temps moyen. De quoi ne pas
+handicaper les moins rapides. L'application Android TV charge le jeu
+depuis GitHub Pages : elle profitera de la v21 automatiquement après le
+push, sans réinstaller l'APK.

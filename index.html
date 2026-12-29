@@ -1256,6 +1256,108 @@
     .rank-list li { grid-template-columns: auto auto minmax(8ch, 1fr) auto; }
     .rank-gain { display: none; }
   }
+
+  /* ===== v20 : illustration de question jamais rognée en paysage =====
+     Photo TV v19 : le logo (cercle + icône) de l'illustration était coupé
+     en haut et en bas, et le libellé sous le logo avait disparu. Cause :
+     le SVG était en preserveAspectRatio="slice" (recadrage plein cadre)
+     dans un cadre TV paysage plus large que le ratio 320x210 de l'image,
+     donc le haut et le bas étaient tronqués. Correction : SVG en "meet"
+     (image entière toujours visible, fond dégradé assorti derrière),
+     et cadre verrouillé au ratio exact de l'illustration (32/21) avec
+     une largeur bornée par la hauteur d'écran en mode TV, pour que la
+     carte question ne le recoupe jamais. */
+  #screen-game .question-visual {
+    aspect-ratio: 32 / 21; height: auto; max-height: 100%;
+    align-self: center; justify-self: center; width: 100%;
+  }
+  #screen-game .question-visual svg { width: 100%; height: 100%; }
+  html[data-quiz-tv="1"] #screen-game .question-card.has-visual {
+    grid-template-columns: clamp(120px, min(16vw, 24dvh), 280px) minmax(0,1fr);
+  }
+  html[data-quiz-tv="1"] #screen-game .question-visual {
+    height: auto; max-height: 16dvh;
+  }
+  @media (max-height: 620px) {
+    html[data-quiz-tv="1"] #screen-game .question-visual { height: auto; max-height: 72px; }
+    #screen-game .question-visual { height: auto; }
+  }
+  @media (max-width: 640px) {
+    #screen-game .question-visual { height: auto; }
+  }
+
+  /* ===== v21 : fenêtres non rognées, chrono visible, noms des répondants,
+     bonus final du plus lent qui répond juste =====
+     Retours soirée v20 : certaines fenêtres encore légèrement rognées sur
+     la TV, chrono pas toujours bien visible, et le compteur « x / y ont
+     répondu » ne dit pas QUI a répondu. Zone sûre TV encore rentrée,
+     chrono en pastille contrastée jamais compressible, barre des prénoms
+     (✓ a répondu / … en attente) sous le chrono, et au décompte final un
+     bonus « tortue futée » pour le joueur le plus lent parmi ceux qui ont
+     bien répondu, pour ne pas handicaper les moins rapides. */
+  html, body { overflow-x: clip; }
+  .wrap { width: 100%; }
+  main, main > section, .card { min-width: 0; max-width: 100%; }
+  .card { box-shadow: 0 14px 34px rgba(10,6,40,.38); }
+  html[data-quiz-tv="1"] .wrap {
+    padding:
+      clamp(26px, 5dvh, 56px)
+      clamp(44px, 5.6vw, 112px)
+      clamp(26px, 5dvh, 56px);
+  }
+  html[data-quiz-tv="1"] button:focus-visible,
+  html[data-quiz-tv="1"] input:focus-visible,
+  html[data-quiz-tv="1"] label:focus-within { outline-offset: 0; }
+  /* Chrono : pastille toujours entière, jamais écrasée par la barre */
+  #screen-game .timer-row { flex: none; min-width: 0; }
+  #screen-game .timer-track { min-width: 0; }
+  #screen-game .timer-num {
+    flex: none; white-space: nowrap; font-variant-numeric: tabular-nums;
+    background: rgba(10,6,40,.72); border: 2px solid rgba(255,255,255,.55);
+    padding: 2px 14px; box-shadow: 0 6px 16px rgba(10,6,40,.35);
+  }
+  html[data-quiz-tv="1"] #screen-game .timer-num {
+    font-size: clamp(28px, 4.8dvh, 50px);
+    min-width: clamp(96px, 9vw, 150px);
+    padding: clamp(2px,.6dvh,8px) clamp(14px,1.6vw,28px);
+  }
+  /* Prénoms des joueurs ayant répondu, à la place du compteur */
+  .answered-bar {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 6px 8px; min-width: 0;
+  }
+  .answered-label { color: #c7d2fe; font-weight: 900; font-size: 15px; flex: none; }
+  .answered-name {
+    display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+    border-radius: 999px; padding: 4px 13px; font-weight: 900; font-size: 15.5px;
+    line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border: 1.5px solid rgba(255,255,255,.35);
+  }
+  .answered-name.done { background: #16a34a; color: #fff; border-color: #86efac; }
+  .answered-name.waiting { background: rgba(255,255,255,.12); color: #c7d2fe; }
+  html[data-quiz-tv="1"] #screen-game .answered-bar { gap: clamp(5px,1dvh,10px) clamp(7px,1vw,16px); }
+  html[data-quiz-tv="1"] #screen-game .answered-label { font-size: clamp(15px,2.5dvh,26px); }
+  html[data-quiz-tv="1"] #screen-game .answered-name {
+    font-size: clamp(16px,2.7dvh,28px);
+    padding: clamp(3px,.7dvh,8px) clamp(12px,1.4vw,24px);
+  }
+  /* La barre des prénoms prend sa place sans pousser les réponses dehors */
+  html[data-quiz-tv="1"] #screen-game .question-card { max-height: 23dvh; }
+  html[data-quiz-tv="1"] #screen-game .board-card { max-height: 12dvh; }
+  html[data-quiz-tv="1"] #screen-game .sent-note { font-size: clamp(15px,2.4dvh,25px); }
+  /* Bonus final du plus lent qui a bien répondu */
+  .slow-bonus {
+    margin: 0 auto clamp(6px,1.4dvh,16px); max-width: 920px;
+    background: linear-gradient(135deg, #fef9c3, #fde68a); color: #713f12;
+    border: 2px solid #f59e0b; border-radius: 18px;
+    padding: clamp(7px,1.5dvh,16px) clamp(14px,2vw,28px);
+    font-weight: 900; font-size: clamp(15px,2.5dvh,24px); line-height: 1.35;
+  }
+  @media (max-height: 620px) {
+    html[data-quiz-tv="1"] .wrap { padding: 14px 26px; }
+    html[data-quiz-tv="1"] #screen-game .answered-name { font-size: 15px; padding: 2px 10px; }
+    html[data-quiz-tv="1"] #screen-game .answered-label { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -1264,7 +1366,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v19</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v21</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1335,7 +1437,7 @@
     <div class="how">
       <div><b>1.</b> Un appareil lance la partie et l'affiche sur la télé (cast, HDMI ou navigateur de la TV).</div>
       <div><b>2.</b> Chaque joueur scanne le QR code avec son téléphone et choisit un prénom (8 max).</div>
-      <div><b>3.</b> Chaque question va jusqu'au bout du chrono, même si tout le monde a répondu, puis la suivante arrive automatiquement. Entre les questions : bonne réponse et avancée de chaque joueur. L'hôte peut mettre en pause à tout moment.</div>
+      <div><b>3.</b> Chaque question va jusqu'au bout du chrono, même si tout le monde a répondu, puis la suivante arrive automatiquement. Entre les questions : bonne réponse et avancée de chaque joueur. L'hôte peut mettre en pause à tout moment. Au décompte final, le joueur le plus lent parmi ceux qui ont bien répondu reçoit un bonus 🐢 de +50 points par bonne réponse (plafond 500).</div>
     </div>
   </main>
 
@@ -1365,12 +1467,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v19 · podium et prénoms lisibles, réponses sans formes, tirage sans questions quasi identiques. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v21 · fenêtres non rognées, chrono visible, prénoms des répondants, bonus du plus lent qui répond juste. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v19 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v21 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -2826,7 +2928,7 @@ function updateTimerDom(remaining, temps) {
   var pct = Math.max(0, Math.min(100, (remaining / temps) * 100));
   fill.style.width = pct + "%";
   var secs = Math.ceil(remaining);
-  num.textContent = secs;
+  num.textContent = secs + " s";
   var low = remaining <= 5.05 && remaining > 0;
   fill.classList.toggle("low", low);
   num.classList.toggle("low", low);
@@ -2908,8 +3010,8 @@ function questionVisualHtml(visual) {
   else if (visual.scene === "bus") deco = '<path d="M0 176 C70 150 120 196 190 172 C240 156 286 178 320 164 L320 210 L0 210 Z" fill="rgba(0,0,0,.24)"/><path d="M0 188 C80 168 150 202 320 178" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="18 14" opacity=".75"/>';
   else if (visual.scene === "nature") deco = '<path d="M0 168 C62 118 112 178 176 142 C232 112 278 150 320 128 L320 210 L0 210 Z" fill="rgba(0,0,0,.22)"/><circle cx="264" cy="48" r="27" fill="rgba(254,240,138,.9)"/>';
   else deco = '<circle cx="160" cy="104" r="80" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.45)" stroke-width="4"/><ellipse cx="160" cy="190" rx="118" ry="20" fill="rgba(0,0,0,.22)"/>';
-  return '<div class="question-visual" role="img" aria-label="Illustration : ' + esc(visual.label) + '">' +
-    '<svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+  return '<div class="question-visual" role="img" aria-label="Illustration : ' + esc(visual.label) + '" style="background:linear-gradient(135deg,' + esc(visual.c1) + ',' + esc(visual.c2) + ')">' +
+    '<svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
     '<defs><linearGradient id="qv-' + seed + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + esc(visual.c1) + '"/><stop offset="1" stop-color="' + esc(visual.c2) + '"/></linearGradient></defs>' +
     '<rect width="320" height="210" fill="url(#qv-' + seed + ')"/>' + stars + deco +
     '<circle cx="160" cy="98" r="58" fill="rgba(255,255,255,.92)"/><circle cx="160" cy="98" r="58" fill="none" stroke="' + esc(visual.accent) + '" stroke-width="7"/>' +
@@ -2925,8 +3027,8 @@ function renderGame(state) {
   var key = state.phase + ":" + state.qi + ":" + (role === "player" ? P.myChoice : "") + ":" + isSpectator + ":" + (state.paused ? "pause" : "") + ":" + (state.waitingVoice ? "voice" : "") + ":" + (state.special || "");
   if (state.phase === "question" && key === lastRenderKey && $("timerFill")) {
     updateTimerDom(state.remaining, state.temps);
-    var ac = $("answeredChip");
-    if (ac) ac.textContent = answeredText(state);
+    var ac = $("answeredBar");
+    if (ac) ac.innerHTML = answeredNamesHtml(state);
     var connectedNow = state.players.filter(function (pl) { return pl.connected; });
     if (connectedNow.length && connectedNow.every(function (pl) { return pl.answered; }) && !state.paused) {
       var note = document.querySelector("#screen-game .sent-note");
@@ -2974,11 +3076,11 @@ function renderGame(state) {
       '<span class="chip">Question ' + (state.qi + 1) + " / " + state.total + "</span>" +
       '<span class="chip"><span class="cat-dot" style="background:' + fam.color + '"></span>' + esc(state.cat) + "</span>" +
       (state.special ? '<span class="chip special-' + state.special + '">' + specialLabel(state.special) + "</span>" : "") +
-      '<span class="chip answered" id="answeredChip">' + answeredText(state) + "</span>" +
       (role === "host" ? '<button class="pause-btn" id="pauseBtn" type="button">' + (state.paused ? "▶️ Reprendre" : "⏸️ Pause") + "</button>" : "") +
       "</div>";
     html += '<div class="timer-row"><div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>' +
-      '<div class="timer-num" id="timerNum">' + Math.ceil(state.remaining) + "</div></div>";
+      '<div class="timer-num" id="timerNum">' + Math.ceil(state.remaining) + " s</div></div>" +
+      '<div class="answered-bar" id="answeredBar">' + answeredNamesHtml(state) + "</div>";
     html += '<section class="card question-card' + (state.visual ? " has-visual" : "") + '">' +
       (state.visual ? questionVisualHtml(state.visual) : "") +
       '<p class="question-text">' + esc(state.q) + "</p></section>";
@@ -3036,10 +3138,13 @@ function myName(state, myId) {
   var me = state.players.filter(function (p) { return p.id === myId; })[0];
   return me ? me.name : "";
 }
-function answeredText(state) {
+function answeredNamesHtml(state) {
   var connected = state.players.filter(function (p) { return p.connected; });
-  var done = connected.filter(function (p) { return p.answered; }).length;
-  return done + " / " + connected.length + " ont répondu";
+  if (!connected.length) return '<span class="answered-label">Réponses :</span><span class="answered-name waiting">en attente de joueurs…</span>';
+  return '<span class="answered-label">Réponses :</span>' + connected.map(function (p) {
+    return '<span class="answered-name ' + (p.answered ? "done" : "waiting") + '">' +
+      (p.answered ? "✓ " : "… ") + esc(p.name) + "</span>";
+  }).join("");
 }
 function formatAnswerTime(ms) {
   if (ms == null) return "pas de réponse";
@@ -3120,6 +3225,10 @@ function podiumHtml(state, myId, isSpectator) {
   var html = '<section class="card podium-card"><h2>🏆 Podium final</h2>' +
     (ranked[0] ? '<p class="podium-sub">Victoire de <b>' + esc(ranked[0].name) + "</b> avec " + fmt(ranked[0].score) + " points !</p>" : "") +
     personal +
+    (state.slowBonus ? '<div class="slow-bonus">🐢 Bonus tortue futée : <b>' + esc(state.slowBonus.name) +
+      "</b> +" + fmt(state.slowBonus.pts) + " pts — " + state.slowBonus.correctCount +
+      " bonne(s) réponse(s) en moyenne en " + formatAnswerTime(state.slowBonus.avgMs) +
+      ", pour ne pas pénaliser les moins rapides.</div>" : "") +
     '<div class="podium">' + cols + "</div>" +
     rankListHtml(state.players, myId, false) + "</section>";
   if (role === "host") {
@@ -3263,6 +3372,7 @@ function publicPlayers(includeChoices) {
       answerMs: revealChoices && p.answerMs != null ? Math.round(p.answerMs) : null,
       gain: p.gain || 0, lastOk: p.lastOk == null ? null : p.lastOk,
       pos: p.pos || 0, wedges: p.wedges || [false, false, false, false, false, false],
+      correctCount: p.correctCount || 0, slowBonusPts: p.slowBonusPts || 0,
       note: p.note || ""
     };
   });
@@ -3276,7 +3386,8 @@ function hostState(includeChoices) {
     autoIn: H.phase === "reveal" ? Math.max(0, Math.ceil((H.paused ? H.revealRemaining : Math.max(0, H.revealDeadline - Date.now())) / 1000)) : null,
     cat: q && H.phase !== "lobby" ? q.cat : "", family: q ? CAT_FAMILY[q.cat] : 0,
     q: q && H.phase !== "lobby" ? q.q : "", a: q && H.phase !== "lobby" ? q.a : [],
-    visual: q && H.phase === "question" && H.images !== false ? visualForQuestion(q.cat, q.q) : null
+    visual: q && H.phase === "question" && H.images !== false ? visualForQuestion(q.cat, q.q) : null,
+    slowBonus: H.slowBonus || null
   };
   if (H.phase === "reveal" && q) {
     state.ok = q.ok;
@@ -3581,9 +3692,11 @@ function hostAddBot() {
 function hostStartGame() {
   H.paused = false;
   clearInterval(H.autoTimer);
+  H.slowBonus = null; H.slowBonusApplied = false;
   hostPlayersArray().forEach(function (p) {
     p.score = 0; p.pos = 0; p.wedges = [false, false, false, false, false, false];
     p.doubleNext = false; p.note = ""; p.gain = 0;
+    p.correctCount = 0; p.correctMsTotal = 0; p.slowBonusPts = 0;
   });
   H.questions = drawQuestions(H.cats, H.total);
   H.total = H.questions.length;
@@ -3815,6 +3928,8 @@ function hostReveal() {
     }
     p.score += p.gain;
     p.wedges[famIdx] = true;
+    p.correctCount = (p.correctCount || 0) + 1;
+    p.correctMsTotal = (p.correctMsTotal || 0) + (p.answerMs == null ? durationMs : p.answerMs);
   });
   H.waitingVoice = false;
   clearTimeout(H.voiceWaitTimer);
@@ -3843,7 +3958,27 @@ function hostNext() {
   if (H.qi + 1 >= H.total) hostPodium();
   else { H.qi++; hostStartQuestion(); }
 }
+/* Bonus final « tortue futée » : au décompte, le joueur le plus lent
+   parmi ceux qui ont bien répondu reçoit +50 pts par bonne réponse
+   (plafond 500), pour ne pas handicaper les moins rapides. */
+function hostApplySlowBonus() {
+  if (H.slowBonusApplied) return;
+  H.slowBonusApplied = true;
+  var candidates = hostPlayersArray().filter(function (p) { return (p.correctCount || 0) > 0; })
+    .map(function (p) { return { p: p, avgMs: (p.correctMsTotal || 0) / p.correctCount }; });
+  if (candidates.length < 2) return;
+  candidates.sort(function (a, b) { return b.avgMs - a.avgMs || b.p.correctCount - a.p.correctCount; });
+  var slowest = candidates[0], fastest = candidates[candidates.length - 1];
+  if (slowest.avgMs - fastest.avgMs < 500) return;
+  var pts = Math.min(500, 50 * slowest.p.correctCount);
+  slowest.p.score = (slowest.p.score || 0) + pts;
+  slowest.p.slowBonusPts = pts;
+  slowest.p.note = "🐢 Bonus tortue futée : +" + pts + " pts";
+  H.slowBonus = { id: slowest.p.id, name: slowest.p.name, pts: pts,
+    correctCount: slowest.p.correctCount, avgMs: Math.round(slowest.avgMs) };
+}
 function hostPodium() {
+  hostApplySlowBonus();
   clearInterval(H.autoTimer);
   clearTimeout(H.revealSpeechTimer);
   H.paused = false;
@@ -3862,9 +3997,11 @@ function hostBackToLobby() {
   clearInterval(H.timer);
   H.paused = false;
   H.phase = "lobby";
+  H.slowBonus = null; H.slowBonusApplied = false;
   hostPlayersArray().forEach(function (p) {
     p.score = 0; p.pos = 0; p.wedges = [false, false, false, false, false, false];
     p.note = ""; p.gain = 0; p.answered = false; p.choice = null; p.doubleNext = false;
+    p.correctCount = 0; p.correctMsTotal = 0; p.slowBonusPts = 0;
   });
   hostUpdateLobby();
   showScreen("lobby");
