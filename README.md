@@ -211,3 +211,18 @@ annoncé sur l'écran du podium avec son temps moyen. De quoi ne pas
 handicaper les moins rapides. L'application Android TV charge le jeu
 depuis GitHub Pages : elle profitera de la v21 automatiquement après le
 push, sans réinstaller l'APK.
+
+## v22 : musique adoucie, sans saturation
+
+Retour sur la v21 : la musique semblait saturer sur la télé. Le mixage
+est refait pour garder une vraie marge : la musique passe par un bus
+dédié abaissé, filtré dans les très graves (qui faisaient vibrer les
+haut-parleurs TV) et dans les aigus agressifs. Basse, accords, batterie
+et mélodie du menu sont rééquilibrés, les harmoniques et bruits de
+percussion adoucis, les attaques des notes rendues progressives pour
+supprimer les clics, et les formes d'onde dures de la tension finale
+remplacées par des sons ronds. Le compresseur de sortie est plus lent
+et plus doux pour éviter le pompage audible, et les effets gardent des
+crêtes plus basses quand ils se superposent à la musique. Aucun nouvel
+APK requis : l'application Android TV charge le jeu depuis GitHub Pages
+et profitera de la v22 automatiquement après le push.

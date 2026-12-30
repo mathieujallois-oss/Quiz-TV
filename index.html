@@ -1366,7 +1366,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v21</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v22</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1467,12 +1467,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v21 · fenêtres non rognées, chrono visible, prénoms des répondants, bonus du plus lent qui répond juste. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v22 · musique adoucie sans saturation, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v21 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v22 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -2396,31 +2396,52 @@ function gainText(gain) {
 }
 
 /* ---------------- Audio : 100 % synthétisé, aucune mélodie protégée ---------------- */
-var audioCtx = null, masterGain = null, muted = false;
-/* v17 anti-saturation : niveau général abaissé et limiteur doux en sortie.
-   Les sons synthétisés se superposent (musique + effets + applaudissements) :
-   sans limiteur, leurs crêtes additionnées saturaient sur les haut-parleurs TV. */
-var MASTER_VOLUME = 0.68;
-var SPEECH_DUCK_VOLUME = 0.17;
+var audioCtx = null, masterGain = null, musicGain = null, muted = false;
+/* v22 anti-saturation : la musique passe par son propre bus filtré et
+   abaissé avant le master. Les très graves qui faisaient vibrer les
+   haut-parleurs TV et les aigus agressifs sont retirés, puis un
+   compresseur lent et doux évite le pompage audible de l'ancien réglage.
+   Les crêtes musique + effets gardent ainsi une vraie marge. */
+var MASTER_VOLUME = 0.66;
+var MUSIC_VOLUME = 0.82;
+var SPEECH_DUCK_VOLUME = 0.15;
 function ensureAudio() {
   if (!audioCtx) {
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       masterGain = audioCtx.createGain();
       masterGain.gain.value = muted ? 0 : MASTER_VOLUME;
+
+      musicGain = audioCtx.createGain();
+      musicGain.gain.value = MUSIC_VOLUME;
+      var musicHighpass = audioCtx.createBiquadFilter();
+      musicHighpass.type = "highpass";
+      musicHighpass.frequency.value = 62;
+      musicHighpass.Q.value = 0.5;
+      var musicLowpass = audioCtx.createBiquadFilter();
+      musicLowpass.type = "lowpass";
+      musicLowpass.frequency.value = 7200;
+      musicLowpass.Q.value = 0.5;
+      musicGain.connect(musicHighpass);
+      musicHighpass.connect(musicLowpass);
+      musicLowpass.connect(masterGain);
+
       if (audioCtx.createDynamicsCompressor) {
         var limiter = audioCtx.createDynamicsCompressor();
-        limiter.threshold.value = -18;
-        limiter.knee.value = 18;
-        limiter.ratio.value = 12;
-        limiter.attack.value = 0.003;
-        limiter.release.value = 0.24;
+        limiter.threshold.value = -14;
+        limiter.knee.value = 12;
+        limiter.ratio.value = 8;
+        limiter.attack.value = 0.01;
+        limiter.release.value = 0.28;
+        var outputGain = audioCtx.createGain();
+        outputGain.gain.value = 0.9;
         masterGain.connect(limiter);
-        limiter.connect(audioCtx.destination);
+        limiter.connect(outputGain);
+        outputGain.connect(audioCtx.destination);
       } else {
         masterGain.connect(audioCtx.destination);
       }
-    } catch (e) { audioCtx = null; }
+    } catch (e) { audioCtx = null; masterGain = null; musicGain = null; }
   }
   if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
 }
@@ -2429,54 +2450,61 @@ function tone(freq, start, dur, type, vol, dest) {
   var t = audioCtx.currentTime + (start || 0);
   var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
   osc.type = type || "sine"; osc.frequency.value = freq;
+  var peak = vol || 0.14;
+  var attack = Math.min(0.035, Math.max(0.012, dur * 0.18));
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(vol || 0.14, t + 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  gain.gain.linearRampToValueAtTime(peak, t + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   osc.connect(gain); gain.connect(dest || masterGain);
   osc.start(t); osc.stop(t + dur + 0.03);
 }
-function noiseBurst(start, dur, vol, filterFreq) {
+function noiseBurst(start, dur, vol, filterFreq, dest) {
   if (!audioCtx) return;
   var t = audioCtx.currentTime + (start || 0);
   var len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
   var buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
   var data = buffer.getChannelData(0);
-  for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  var smoothed = 0;
+  for (var i = 0; i < len; i++) {
+    /* Bruit adouci : moins de crêtes et moins d'agressivité dans les aigus. */
+    smoothed += 0.28 * ((Math.random() * 2 - 1) - smoothed);
+    data[i] = smoothed * 1.7 * (1 - i / len);
+  }
   var src = audioCtx.createBufferSource(); src.buffer = buffer;
-  var filter = audioCtx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = filterFreq || 1800; filter.Q.value = 0.8;
+  var filter = audioCtx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = filterFreq || 1800; filter.Q.value = 0.5;
   var gain = audioCtx.createGain();
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(vol || 0.08, t + Math.min(0.012, dur / 3));
-  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  src.connect(filter); filter.connect(gain); gain.connect(masterGain);
+  gain.gain.linearRampToValueAtTime(vol || 0.08, t + Math.min(0.025, dur / 3));
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(filter); filter.connect(gain); gain.connect(dest || masterGain);
   src.start(t);
 }
 var sounds = {
-  click: function () { tone(740, 0, 0.07, "triangle", 0.07); },
-  join: function () { tone(880, 0, 0.13, "sine", 0.13); tone(1318, 0.1, 0.2, "sine", 0.13); },
-  validate: function () { tone(587, 0, 0.1, "triangle", 0.13); tone(880, 0.08, 0.16, "triangle", 0.13); },
-  tick: function () { tone(1180, 0, 0.06, "square", 0.03); },
+  click: function () { tone(740, 0, 0.07, "triangle", 0.055); },
+  join: function () { tone(880, 0, 0.13, "sine", 0.105); tone(1318, 0.1, 0.2, "sine", 0.105); },
+  validate: function () { tone(587, 0, 0.1, "triangle", 0.105); tone(880, 0.08, 0.16, "triangle", 0.105); },
+  tick: function () { tone(1180, 0, 0.06, "sine", 0.022); },
   correct: function () {
-    [659, 880, 1046, 1318].forEach(function (f, i) { tone(f, i * 0.09, 0.3, "triangle", 0.11); });
-    for (var i = 0; i < 14; i++) noiseBurst(0.15 + Math.random() * 0.9, 0.07, 0.022, 1400 + Math.random() * 1600);
+    [659, 880, 1046, 1318].forEach(function (f, i) { tone(f, i * 0.09, 0.3, "triangle", 0.09); });
+    for (var i = 0; i < 14; i++) noiseBurst(0.15 + Math.random() * 0.9, 0.07, 0.016, 1400 + Math.random() * 1600);
   },
-  wrong: function () { tone(392, 0, 0.22, "sine", 0.1); tone(330, 0.16, 0.34, "sine", 0.1); },
+  wrong: function () { tone(392, 0, 0.22, "sine", 0.085); tone(330, 0.16, 0.34, "sine", 0.085); },
   drumroll: function () {
-    for (var i = 0; i < 22; i++) noiseBurst(i * 0.045, 0.05, 0.02 + i * 0.0015, 900);
-    noiseBurst(1.02, 0.28, 0.07, 2400);
+    for (var i = 0; i < 22; i++) noiseBurst(i * 0.045, 0.05, 0.014 + i * 0.001, 900);
+    noiseBurst(1.02, 0.28, 0.052, 2400);
   },
   fanfare: function () {
-    [523, 659, 784, 1046, 784, 1046, 1318].forEach(function (f, i) { tone(f, i * 0.17, 0.4, "triangle", 0.115); });
-    [262, 330, 392, 523].forEach(function (f, i) { tone(f, i * 0.17, 0.4, "sine", 0.06); });
-    for (var i = 0; i < 26; i++) noiseBurst(0.2 + Math.random() * 1.8, 0.08, 0.024, 1500 + Math.random() * 1800);
-    for (var j = 0; j < 8; j++) tone(1500 + Math.random() * 900, 0.3 + j * 0.22, 0.12, "sine", 0.032);
+    [523, 659, 784, 1046, 784, 1046, 1318].forEach(function (f, i) { tone(f, i * 0.17, 0.4, "triangle", 0.095); });
+    [262, 330, 392, 523].forEach(function (f, i) { tone(f, i * 0.17, 0.4, "sine", 0.045); });
+    for (var i = 0; i < 26; i++) noiseBurst(0.2 + Math.random() * 1.8, 0.08, 0.017, 1500 + Math.random() * 1800);
+    for (var j = 0; j < 8; j++) tone(1500 + Math.random() * 900, 0.3 + j * 0.22, 0.12, "sine", 0.024);
   },
   opening: function () {
     /* Thème d'ouverture original, esprit générique de jeu TV */
     var notes = [523, 659, 784, 1046, 880, 784, 659, 784, 1046, 1174, 1318];
-    notes.forEach(function (f, i) { tone(f, i * 0.14, 0.32, "triangle", 0.105); });
-    [131, 165, 196, 262].forEach(function (f, i) { tone(f, i * 0.28, 0.5, "sine", 0.07); });
-    noiseBurst(1.5, 0.35, 0.045, 2600);
+    notes.forEach(function (f, i) { tone(f, i * 0.14, 0.32, "triangle", 0.088); });
+    [131, 165, 196, 262].forEach(function (f, i) { tone(f, i * 0.28, 0.5, "sine", 0.05); });
+    noiseBurst(1.5, 0.35, 0.034, 2600);
   }
 };
 
@@ -2495,7 +2523,7 @@ var music = {
     [329.63, 392, 493.88, 587.33],
     [329.63, 440, 523.25, 659.25]
   ],
-  menuBass: [73.42, 98, 65.41, 55],
+  menuBass: [73.42, 98, 65.41, 110],
   menuMelody: {
     4: 587.33, 7: 659.25, 10: 523.25, 14: 440,
     20: 493.88, 23: 587.33, 26: 659.25, 30: 587.33,
@@ -2531,27 +2559,27 @@ var music = {
     var bar = Math.floor(step / 16) % 4, s = step % 16;
     var chord = this.menuChords[bar], bass = this.menuBass[bar];
     /* Basse ronde et syncopée, jamais envahissante. */
-    if (s === 0) tone(bass, delay, 0.42, "sine", 0.085);
-    if (s === 7) tone(bass * 1.5, delay, 0.25, "sine", 0.052);
-    if (s === 10) tone(bass * 2, delay, 0.3, "triangle", 0.045);
-    if (s === 14 && bar % 2 === 1) tone(bass * 1.335, delay, 0.22, "sine", 0.04);
+    if (s === 0) tone(bass, delay, 0.42, "sine", 0.058, musicGain);
+    if (s === 7) tone(bass * 1.5, delay, 0.25, "sine", 0.038, musicGain);
+    if (s === 10) tone(bass * 2, delay, 0.3, "triangle", 0.034, musicGain);
+    if (s === 14 && bar % 2 === 1) tone(bass * 1.335, delay, 0.22, "sine", 0.03, musicGain);
     /* Accords façon piano électrique : attaque douce, longue résonance. */
     if (s === 0 || s === 6 || s === 11) {
-      var chordVol = s === 0 ? 0.026 : 0.018;
+      var chordVol = s === 0 ? 0.02 : 0.014;
       chord.forEach(function (freq) {
-        tone(freq, delay, 0.78, "sine", chordVol);
-        tone(freq * 2, delay, 0.34, "triangle", chordVol * 0.32);
+        tone(freq, delay, 0.78, "sine", chordVol, musicGain);
+        tone(freq * 2, delay, 0.34, "triangle", chordVol * 0.18, musicGain);
       });
     }
     /* Batterie feutrée : grosse caisse sourde, rimshot et charleston léger. */
-    if (s === 0 || s === 8) tone(64, delay, 0.16, "sine", 0.055);
-    if (s === 4 || s === 12) noiseBurst(delay, 0.045, 0.016, 1750);
-    if (s % 4 === 2) noiseBurst(delay, 0.025, 0.007, 6800);
+    if (s === 0 || s === 8) tone(82, delay, 0.16, "sine", 0.034, musicGain);
+    if (s === 4 || s === 12) noiseBurst(delay, 0.045, 0.011, 1750, musicGain);
+    if (s % 4 === 2) noiseBurst(delay, 0.025, 0.0045, 6200, musicGain);
     /* Petite mélodie originale, espacée pour rester une ambiance. */
     var melody = this.menuMelody[step];
     if (melody) {
-      tone(melody, delay, 0.46, "sine", 0.052);
-      tone(melody * 2, delay, 0.22, "triangle", 0.014);
+      tone(melody, delay, 0.46, "sine", 0.044, musicGain);
+      tone(melody * 2, delay, 0.22, "triangle", 0.008, musicGain);
     }
   },
   playStep: function (step, delay) {
@@ -2559,14 +2587,14 @@ var music = {
     var bar = Math.floor(step / 16) % 4, s = step % 16;
     var chord = this.chords[bar];
     var vol = this.mode === "lobby" ? 0.55 : 1;
-    if (s % 4 === 0) tone(this.bass[bar], delay, 0.34, "triangle", 0.11 * vol);
-    if (s % 8 === 4) tone(this.bass[bar] * 1.5, delay, 0.24, "triangle", 0.07 * vol);
+    if (s % 4 === 0) tone(this.bass[bar], delay, 0.34, "triangle", 0.082 * vol, musicGain);
+    if (s % 8 === 4) tone(this.bass[bar] * 1.5, delay, 0.24, "triangle", 0.052 * vol, musicGain);
     var arpPattern = [0, 1, 2, 1, 2, 1, 0, 1];
-    if (s % 2 === 0) tone(chord[arpPattern[(s / 2) % 8]] * 2, delay, 0.2, "sine", 0.045 * vol);
-    if (this.mode !== "lobby" && s % 4 === 2) noiseBurst(delay, 0.04, 0.018, 5200);
+    if (s % 2 === 0) tone(chord[arpPattern[(s / 2) % 8]] * 2, delay, 0.2, "sine", 0.036 * vol, musicGain);
+    if (this.mode !== "lobby" && s % 4 === 2) noiseBurst(delay, 0.04, 0.011, 5200, musicGain);
     if (this.mode === "tension") {
-      if (s % 4 === 0) tone(1568, delay, 0.09, "square", 0.02);
-      if (s === 12) tone(chord[2] * 3, delay, 0.16, "sawtooth", 0.014);
+      if (s % 4 === 0) tone(1568, delay, 0.09, "sine", 0.015, musicGain);
+      if (s === 12) tone(chord[2] * 3, delay, 0.16, "triangle", 0.01, musicGain);
     }
   }
 };
