@@ -1477,6 +1477,207 @@
   @media (max-width: 520px) {
     #screen-game.phase-reveal .host-controls { flex-wrap: wrap; }
   }
+
+  /* ===== v28 : retour accueil fin de partie, palmarès et emojis drôles ===== */
+  .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .palmares-btn {
+    border-color: rgba(250,204,21,.55);
+    background: rgba(250,204,21,.16);
+  }
+  .palmares-badge {
+    display: inline-grid; place-items: center; min-width: 22px; height: 22px;
+    padding: 0 6px; border-radius: 999px; background: #facc15; color: #431407;
+    font-size: 12.5px; font-weight: 900; line-height: 1;
+  }
+  .p-emoji { display: inline-block; margin-right: 2px; }
+  .pill .avatar.has-emoji { font-size: 20px; line-height: 1; }
+  .pawn.has-emoji { font-size: 13px; line-height: 1; }
+
+  /* Sélecteur d'emoji drôle sur la carte Rejoindre */
+  .emoji-label { margin-top: 12px; }
+  .emoji-picked {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #ede9fe; color: #312e81; border: 2px solid #8b5cf6;
+    border-radius: 999px; padding: 2px 10px; font-size: 18px;
+    text-transform: none; letter-spacing: 0;
+  }
+  .emoji-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px; margin-bottom: 4px;
+  }
+  .emoji-btn {
+    min-height: 44px; padding: 4px; border-radius: 12px;
+    border: 2.5px solid #e0e7ff; background: #f5f3ff;
+    font-size: 23px; line-height: 1; display: grid; place-items: center;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .emoji-btn[aria-checked="true"] {
+    background: #6d28d9; border-color: #4c1d95;
+    box-shadow: 0 0 0 3px #facc15;
+  }
+  @media (min-width: 700px) {
+    .emoji-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    .emoji-btn { min-height: 40px; font-size: 20px; }
+  }
+  @media (max-width: 480px) {
+    .top-actions { gap: 6px; }
+    .mute-btn { padding: 7px 11px; font-size: 13.5px; }
+    .palmares-label { display: none; }
+  }
+
+  /* Podium : 4 boutons propres sur une ligne sur TV, empilables sur téléphone */
+  #screen-game.phase-podium .host-controls {
+    display: flex; flex-wrap: nowrap; align-items: stretch;
+    gap: clamp(8px, 1.2vw, 16px);
+  }
+  #screen-game.phase-podium .host-controls .big-btn {
+    flex: 1.35 1 200px; white-space: nowrap;
+  }
+  #screen-game.phase-podium .host-controls .secondary-btn {
+    flex: 0.9 1 auto; white-space: nowrap;
+    padding: 6px clamp(12px, 1.6vw, 22px);
+  }
+  #screen-game.phase-podium .player-podium-controls {
+    justify-content: center;
+  }
+  #screen-game.phase-podium .player-podium-controls .secondary-btn {
+    flex: 1 1 160px; max-width: 280px;
+  }
+  @media (max-width: 720px) {
+    #screen-game.phase-podium .host-controls { flex-wrap: wrap; }
+    #screen-game.phase-podium .host-controls .big-btn { flex: 1 1 100%; }
+    #screen-game.phase-podium .host-controls .secondary-btn { flex: 1 1 30%; font-size: 15px; padding: 6px 10px; }
+  }
+  html[data-quiz-tv="1"] #screen-game.phase-podium .host-controls .big-btn,
+  html[data-quiz-tv="1"] #screen-game.phase-podium .host-controls .secondary-btn {
+    font-size: clamp(16px, 2.7vh, 28px);
+    font-size: clamp(16px, 2.7dvh, 28px);
+    min-height: clamp(46px, 7vh, 70px);
+    min-height: clamp(46px, 7dvh, 70px);
+  }
+
+  /* Fenêtre modale Palmarès & Historique des victoires */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(15, 10, 45, .84);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    position: relative; width: min(1040px, 100%); max-height: 88vh; max-height: 88dvh;
+    background: #fff; color: #1e1b4b; border-radius: 26px;
+    padding: clamp(14px, 2.4vh, 26px) clamp(16px, 2.6vw, 30px);
+    box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    display: flex; flex-direction: column; gap: clamp(10px, 1.8vh, 18px);
+    overflow: hidden;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex: 0 0 auto; flex-wrap: wrap;
+  }
+  .modal-head h2 {
+    margin: 0; font-family: "Baloo 2", sans-serif;
+    font-size: clamp(22px, 3.6vh, 36px); line-height: 1.1;
+  }
+  .modal-head-right { display: flex; align-items: center; gap: 10px; }
+  .palmares-count-chip {
+    background: #eef2ff; color: #4338ca; border-radius: 999px;
+    padding: 5px 14px; font-weight: 900; font-size: 14px; white-space: nowrap;
+  }
+  .modal-close-btn {
+    min-height: 44px; padding: 6px 16px; border-radius: 14px;
+    border: 3px solid #e0e7ff; background: #eef2ff; color: #312e81;
+    font-weight: 900; font-size: 16px;
+  }
+  .palmares-body {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(12px, 2vw, 22px); align-items: start;
+  }
+  .palmares-panel {
+    background: #f5f3ff; border: 2px solid #e9e5ff; border-radius: 18px;
+    padding: 14px 16px; min-width: 0;
+  }
+  .palmares-panel h3 {
+    margin: 0 0 10px; font-family: "Baloo 2", sans-serif;
+    font-size: clamp(18px, 2.8vh, 25px); color: #4c1d95;
+  }
+  .palmares-list {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .palmares-row {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center; gap: 8px;
+    background: #fff; border-radius: 14px; padding: 9px 12px;
+    box-shadow: 0 2px 6px rgba(49,46,129,.08);
+  }
+  .palmares-row.top1 { background: #fef9c3; box-shadow: inset 0 0 0 2px #facc15; }
+  .palmares-rank {
+    font-family: "Baloo 2", sans-serif; font-size: 20px; font-weight: 800;
+    text-align: center; color: #6d28d9;
+  }
+  .palmares-who { min-width: 0; }
+  .palmares-name {
+    font-weight: 900; font-size: 16.5px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .palmares-meta { font-size: 12.5px; color: #64748b; font-weight: 800; margin-top: 1px; }
+  .palmares-wins {
+    background: #6d28d9; color: #fff; border-radius: 999px;
+    padding: 4px 12px; font-family: "Baloo 2", sans-serif;
+    font-size: 16px; font-weight: 800; white-space: nowrap;
+  }
+  .palmares-wins.zero { background: #e2e8f0; color: #64748b; }
+  .history-row {
+    background: #fff; border-radius: 14px; padding: 9px 13px;
+    box-shadow: 0 2px 6px rgba(49,46,129,.08);
+  }
+  .history-top {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .history-winner { font-weight: 900; font-size: 15.5px; color: #1e1b4b; }
+  .history-score {
+    font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 16px;
+    color: #16a34a; white-space: nowrap;
+  }
+  .history-meta { font-size: 12.5px; color: #64748b; font-weight: 800; margin-top: 3px; }
+  .palmares-empty {
+    grid-column: 1 / -1; text-align: center; padding: 28px 16px;
+    color: #5b5580; font-weight: 800; font-size: 17px; line-height: 1.5;
+  }
+  .palmares-empty .big-emoji { display: block; font-size: 50px; margin-bottom: 8px; }
+  .modal-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex: 0 0 auto; flex-wrap: wrap;
+  }
+  .danger-btn {
+    min-height: 44px; padding: 7px 16px; border-radius: 14px;
+    border: 2.5px solid #fecdd3; background: #fff1f2; color: #be123c;
+    font-weight: 900; font-size: 14.5px;
+  }
+  .danger-btn.confirm { background: #e11d48; border-color: #9f1239; color: #fff; }
+  @media (max-width: 780px) {
+    .palmares-body { grid-template-columns: minmax(0, 1fr); }
+    .modal-card { max-height: 92vh; max-height: 92dvh; }
+  }
+  html[data-quiz-tv="1"] .modal-backdrop {
+    padding: clamp(24px, 5vh, 52px) clamp(40px, 5.5vw, 100px);
+    padding: clamp(24px, 5dvh, 52px) clamp(40px, 5.5vw, 100px);
+  }
+  html[data-quiz-tv="1"] .modal-card {
+    width: 100%; height: 100%; max-height: 100%;
+    border-radius: clamp(18px, 2.8vh, 30px);
+  }
+  html[data-quiz-tv="1"] .palmares-name,
+  html[data-quiz-tv="1"] .history-winner { font-size: clamp(15px, 2.5dvh, 24px); }
+  html[data-quiz-tv="1"] .palmares-wins,
+  html[data-quiz-tv="1"] .history-score { font-size: clamp(15px, 2.4dvh, 23px); }
+  html[data-quiz-tv="1"] .palmares-meta,
+  html[data-quiz-tv="1"] .history-meta { font-size: clamp(12px, 2dvh, 18px); }
+  html[data-quiz-tv="1"] .modal-close-btn,
+  html[data-quiz-tv="1"] .danger-btn { min-height: clamp(44px, 6.8dvh, 62px); font-size: clamp(15px, 2.4dvh, 23px); }
 </style>
 </head>
 <body>
@@ -1485,14 +1686,21 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v27</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v28</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
-    <button class="mute-btn" id="muteBtn" type="button" aria-pressed="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="sound-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
-      <span id="muteLabel">Son activé</span>
-    </button>
+    <div class="top-actions">
+      <button class="mute-btn palmares-btn" id="palmaresBtn" type="button" aria-haspopup="dialog" aria-controls="palmaresModal">
+        <span aria-hidden="true">🏆</span>
+        <span class="palmares-label">Palmarès</span>
+        <span class="palmares-badge hidden" id="palmaresBadge">0</span>
+      </button>
+      <button class="mute-btn" id="muteBtn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="sound-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+        <span id="muteLabel">Son activé</span>
+      </button>
+    </div>
   </div>
 
   <div class="banner warn hidden" id="fileWarn">
@@ -1500,6 +1708,7 @@
     Héberge cette page à une adresse web (par exemple GitHub Pages), puis ouvre-la depuis cette adresse sur l'écran de jeu.
   </div>
   <div class="banner error hidden" id="globalError" role="alert"></div>
+  <div class="banner info hidden" id="globalInfo" role="status"></div>
 
   <main id="screen-home">
     <div class="home-grid">
@@ -1546,6 +1755,8 @@
         <input class="code-input" id="joinCode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123">
         <label class="field" for="joinName">Ton prénom ou pseudo</label>
         <input id="joinName" type="text" maxlength="20" autocomplete="nickname" placeholder="Ex. : Léa">
+        <div class="opt-label emoji-label">Ton emoji drôle <span class="emoji-picked" id="pickedEmojiPreview">😎</span></div>
+        <div class="emoji-grid" id="emojiGrid" role="radiogroup" aria-label="Choisis un emoji drôle qui te caractérise"></div>
         <button class="big-btn blue" id="joinBtn" type="button">Rejoindre</button>
         <div class="how" style="grid-template-columns:1fr; margin-top:18px">
           <div style="background:#eef2ff;border-color:#e0e7ff;color:#3730a3"><b style="color:#6d28d9">Le principe :</b> les questions défilent sur la télé, chacun répond au tactile sur son téléphone. Chaque joueur répond sur son téléphone. Bonne réponse = de 100 à 1 000 points selon ta rapidité. La question va toujours jusqu'au bout du chrono, puis la suivante arrive automatiquement. Attention aux questions ⭐ BONUS (points doublés) et 💥 MALUS (points perdus si tu te trompes) !</div>
@@ -1578,6 +1789,7 @@
         <div class="lobby-actions">
           <button class="big-btn" id="startBtn" type="button" disabled>Commencer la partie</button>
           <button class="secondary-btn" id="botBtn" type="button">🤖 Ajouter un joueur démo</button>
+          <button class="secondary-btn" id="lobbyHomeBtn" type="button">🏠 Accueil</button>
         </div>
         <p class="sub" style="margin-top:16px">Le joueur démo répond tout seul : parfait pour tester sans attendre les autres.</p>
       </section>
@@ -1586,12 +1798,28 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v27 · bande-son studio pré-calculée, intro vocale d'accueil et écran question suivante non rogné, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v28 · palmarès des victoires, emojis joueurs, retour à l'accueil et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+</div>
+<div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="palmaresTitle">🏆 Palmarès &amp; historique des victoires</h2>
+      <div class="modal-head-right">
+        <span class="palmares-count-chip" id="palmaresCountChip">0 partie</span>
+        <button class="modal-close-btn" id="closePalmaresBtn" type="button">✕ Fermer</button>
+      </div>
+    </div>
+    <div class="palmares-body" id="palmaresBody"></div>
+    <div class="modal-foot">
+      <button class="danger-btn hidden" id="clearPalmaresBtn" type="button">🗑️ Effacer l'historique</button>
+      <button class="secondary-btn" id="closePalmaresFootBtn" type="button">Fermer</button>
+    </div>
+  </div>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v27 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v28 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -1604,6 +1832,8 @@
    générateurs (capitales, dates) plus bas.
    ================================================================ */
 var AVATAR_COLORS = ["#ec4899", "#0ea5e9", "#f59e0b", "#22c55e", "#8b5cf6", "#ef4444", "#14b8a6", "#f97316"];
+var PLAYER_EMOJIS = ["😎", "🤪", "🦊", "🐸", "🦄", "🐼", "🐙", "🦖", "👽", "🤖", "👻", "🤠", "🥷", "🧙", "🦁", "🐵", "🐥", "🔥", "🍕", "⚡"];
+var BOT_EMOJIS = ["🤖", "🦊", "🐸", "🦖", "👽", "🐼", "🐙", "🦄"];
 var MAX_PLAYERS = 8;
 var BOARD_CELLS = 24;
 var STAR_CELLS = [6, 12, 18];
@@ -3081,11 +3311,200 @@ function avatarColor(name) {
   for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
   return AVATAR_COLORS[h % AVATAR_COLORS.length];
 }
+function cleanEmoji(raw) {
+  var s = String(raw || "").trim();
+  if (!s) return "";
+  try {
+    if (typeof Array.from === "function") return Array.from(s).slice(0, 2).join("");
+  } catch (e) {}
+  return s.slice(0, 4);
+}
+function playerAvatarText(p) {
+  if (p && p.emoji) return esc(p.emoji);
+  return esc(((p && p.name) || "?").trim().charAt(0).toUpperCase() || "?");
+}
+function playerLabelHtml(p) {
+  return (p && p.emoji ? '<span class="p-emoji" aria-hidden="true">' + esc(p.emoji) + "</span> " : "") +
+    esc((p && p.name) || "Joueur");
+}
 function pillHtml(p) {
-  var initial = esc((p.name || "?").trim().charAt(0).toUpperCase() || "?");
+  var hasE = !!(p && p.emoji);
   return '<span class="pill' + (p.connected ? "" : " off") + '">' +
-    '<span class="avatar" style="background:' + avatarColor(p.name || "?") + '">' + initial + "</span>" +
+    '<span class="avatar' + (hasE ? " has-emoji" : "") + '" style="background:' + avatarColor(p.name || "?") + '">' +
+    playerAvatarText(p) + "</span>" +
     esc(p.name) + (p.connected ? "" : " (déconnecté)") + "</span>";
+}
+
+/* ---------------- Historique des victoires & Palmarès ---------------- */
+var palmaresStore = {
+  key: "quiztv-palmares",
+  load: function () {
+    try {
+      var raw = JSON.parse(localStorage.getItem(this.key) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  },
+  save: function (list) {
+    try { localStorage.setItem(this.key, JSON.stringify((list || []).slice(0, 100))); } catch (e) {}
+  },
+  clear: function () {
+    try { localStorage.removeItem(this.key); } catch (e) {}
+  }
+};
+var palmaresOpener = null;
+var palmaresClearConfirm = false;
+var palmaresClearTimer = null;
+
+function updatePalmaresBadge() {
+  var badge = $("palmaresBadge");
+  if (!badge) return;
+  var count = palmaresStore.load().length;
+  badge.textContent = String(count);
+  badge.classList.toggle("hidden", count === 0);
+}
+function recordGameToPalmares(state) {
+  if (!state || !state.players || !state.players.length) return;
+  var ranked = sortedPlayers(state.players);
+  if (!ranked.length) return;
+  var games = palmaresStore.load();
+  var gid = state.gameId || ("g-" + Date.now());
+  if (games.some(function (g) { return g && g.id === gid; })) return;
+  var topScore = ranked[0].score || 0;
+  var winners = ranked.filter(function (p) { return (p.score || 0) === topScore; }).map(function (p) {
+    return { name: p.name, emoji: p.emoji || "", score: p.score || 0, isBot: !!p.isBot };
+  });
+  var entry = {
+    id: gid,
+    at: Date.now(),
+    total: state.total || 0,
+    winners: winners,
+    players: ranked.map(function (p) {
+      return {
+        name: p.name, emoji: p.emoji || "", score: p.score || 0,
+        wedges: p.wedges ? p.wedges.filter(Boolean).length : 0,
+        isBot: !!p.isBot
+      };
+    })
+  };
+  games.unshift(entry);
+  palmaresStore.save(games);
+  updatePalmaresBadge();
+}
+function formatGameDate(ts) {
+  try {
+    var d = new Date(ts);
+    var months = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+    var hh = (d.getHours() < 10 ? "0" : "") + d.getHours();
+    var mm = (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+    return d.getDate() + " " + months[d.getMonth()] + " · " + hh + "h" + mm;
+  } catch (e) { return ""; }
+}
+function buildPalmaresStats(games) {
+  var map = {};
+  games.slice().reverse().forEach(function (g) {
+    if (!g || !Array.isArray(g.players)) return;
+    var winKeys = {};
+    (g.winners || []).forEach(function (w) {
+      var wk = normalizeQuestionText(w.name) || String(w.name || "").toLowerCase();
+      if (wk) winKeys[wk] = 1;
+    });
+    g.players.forEach(function (p) {
+      var k = normalizeQuestionText(p.name) || String(p.name || "").toLowerCase();
+      if (!k) return;
+      if (!map[k]) {
+        map[k] = { name: p.name, emoji: p.emoji || "", wins: 0, games: 0, bestScore: 0, totalScore: 0 };
+      }
+      var rec = map[k];
+      rec.name = p.name;
+      if (p.emoji) rec.emoji = p.emoji;
+      rec.games += 1;
+      rec.totalScore += (p.score || 0);
+      if ((p.score || 0) > rec.bestScore) rec.bestScore = p.score || 0;
+      if (winKeys[k]) rec.wins += 1;
+    });
+  });
+  return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+    return b.wins - a.wins || b.bestScore - a.bestScore || b.games - a.games || a.name.localeCompare(b.name);
+  });
+}
+function renderPalmaresModal() {
+  var games = palmaresStore.load();
+  var chip = $("palmaresCountChip");
+  var body = $("palmaresBody");
+  var clearBtn = $("clearPalmaresBtn");
+  if (chip) chip.textContent = games.length + (games.length > 1 ? " parties" : " partie");
+  if (clearBtn) {
+    clearBtn.classList.toggle("hidden", games.length === 0);
+    palmaresClearConfirm = false;
+    clearTimeout(palmaresClearTimer);
+    clearBtn.classList.remove("confirm");
+    clearBtn.textContent = "🗑️ Effacer l'historique";
+  }
+  if (!body) return;
+  if (!games.length) {
+    body.innerHTML = '<div class="palmares-empty"><span class="big-emoji">🏆</span>' +
+      "Aucune victoire enregistrée pour l'instant.<br>Termine une partie pour inaugurer le palmarès de la maison !</div>";
+    return;
+  }
+  var stats = buildPalmaresStats(games);
+  var medals = ["🥇", "🥈", "🥉"];
+  var champsHtml = '<div class="palmares-panel"><h3>👑 Classement des champions</h3><ol class="palmares-list">' +
+    stats.slice(0, 12).map(function (s, i) {
+      return '<li class="palmares-row' + (i === 0 && s.wins > 0 ? " top1" : "") + '">' +
+        '<span class="palmares-rank">' + (medals[i] || (i + 1)) + "</span>" +
+        '<div class="palmares-who">' +
+          '<div class="palmares-name">' + playerLabelHtml(s) + "</div>" +
+          '<div class="palmares-meta">' + s.games + (s.games > 1 ? " parties" : " partie") +
+            " · Record : " + fmt(s.bestScore) + " pts</div>" +
+        "</div>" +
+        '<span class="palmares-wins' + (s.wins === 0 ? " zero" : "") + '">' +
+          s.wins + (s.wins > 1 ? " victoires" : " victoire") + "</span>" +
+      "</li>";
+    }).join("") + "</ol></div>";
+
+  var histHtml = '<div class="palmares-panel"><h3>📜 Dernières parties</h3><ol class="palmares-list">' +
+    games.slice(0, 15).map(function (g) {
+      var winners = g.winners && g.winners.length ? g.winners : (g.players && g.players[0] ? [g.players[0]] : []);
+      var winLabel = winners.map(playerLabelHtml).join(" &amp; ");
+      var winScore = winners[0] ? winners[0].score : 0;
+      var pCount = g.players ? g.players.length : 0;
+      var others = (g.players || []).slice(0, 4).map(function (p) {
+        return (p.emoji ? esc(p.emoji) + " " : "") + esc(p.name) + " (" + fmt(p.score || 0) + ")";
+      }).join(" · ");
+      return '<li class="history-row">' +
+        '<div class="history-top">' +
+          '<span class="history-winner">🏆 ' + (winLabel || "—") + (winners.length > 1 ? " (ex æquo)" : "") + "</span>" +
+          '<span class="history-score">' + fmt(winScore) + " pts</span>" +
+        "</div>" +
+        '<div class="history-meta">' + formatGameDate(g.at) + " · " + (g.total || 0) + " Q · " +
+          pCount + (pCount > 1 ? " joueurs" : " joueur") + "</div>" +
+        (others ? '<div class="history-meta">' + others + "</div>" : "") +
+      "</li>";
+    }).join("") + "</ol></div>";
+
+  body.innerHTML = champsHtml + histHtml;
+}
+function openPalmaresModal(opener) {
+  palmaresOpener = opener || document.activeElement;
+  renderPalmaresModal();
+  var modal = $("palmaresModal");
+  if (!modal) return;
+  modal.classList.remove("hidden");
+  setTimeout(function () {
+    var closeBtn = $("closePalmaresBtn");
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }, 40);
+}
+function closePalmaresModal() {
+  var modal = $("palmaresModal");
+  if (!modal || modal.classList.contains("hidden")) return;
+  modal.classList.add("hidden");
+  palmaresClearConfirm = false;
+  clearTimeout(palmaresClearTimer);
+  if (palmaresOpener && typeof palmaresOpener.focus === "function" && document.body.contains(palmaresOpener)) {
+    try { palmaresOpener.focus({ preventScroll: true }); } catch (e) {}
+  }
+  palmaresOpener = null;
 }
 function pieSvg(wedges) {
   var parts = ['<svg class="pie" viewBox="0 0 30 30" role="img" aria-label="Camemberts gagnés : ' +
@@ -3114,7 +3533,7 @@ function rankListHtml(players, myId, showGain) {
     return '<li data-pid="' + esc(p.id) + '" class="' + (p.id === myId ? "me " : "") + (p.connected ? "" : "off") + '">' +
       '<span class="rank-pos">' + (medals[i] || (i + 1)) + "</span>" +
       pieSvg(p.wedges) +
-      '<span class="rank-name">' + esc(p.name) + (p.connected ? "" : " (déconnecté)") + "</span>" +
+      '<span class="rank-name">' + playerLabelHtml(p) + (p.connected ? "" : " (déconnecté)") + "</span>" +
       gain +
       '<span class="rank-score">' + fmt(p.score) + " pts</span>" +
       (p.note ? '<span class="rank-note">' + esc(p.note) + "</span>" : "") +
@@ -3127,9 +3546,10 @@ function boardHtml(players) {
     var fam = FAMILIES[i % 6];
     var special = "";
     var pawns = players.filter(function (p) { return (p.pos || 0) % BOARD_CELLS === i; }).map(function (p) {
-      return '<span class="pawn' + (p.connected ? "" : " off") + '" title="' + esc(p.name) +
+      var hasE = !!(p && p.emoji);
+      return '<span class="pawn' + (p.connected ? "" : " off") + (hasE ? " has-emoji" : "") + '" title="' + esc(p.name) +
         '" style="background:' + avatarColor(p.name) + '">' +
-        esc((p.name || "?").trim().charAt(0).toUpperCase()) + "</span>";
+        playerAvatarText(p) + "</span>";
     }).join("");
     cells += '<div class="cell' + (special ? " special" : "") + '" style="background:' + fam.color + '">' +
       (pawns ? '<span class="pawns">' + pawns + "</span>" : special) + "</div>";
@@ -3153,9 +3573,17 @@ function showScreen(name) {
 function showError(msg) {
   var el = $("globalError");
   if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+  showInfo("");
   el.textContent = msg;
   el.classList.remove("hidden");
   if (document.documentElement.dataset.quizTv !== "1") el.scrollIntoView({ block: "nearest" });
+}
+function showInfo(msg) {
+  var el = $("globalInfo");
+  if (!el) return;
+  if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+  el.textContent = msg;
+  el.classList.remove("hidden");
 }
 
 /* ---------------- État et rendu de partie ---------------- */
@@ -3315,8 +3743,9 @@ function renderGame(state) {
   }
 
   if (state.phase === "lobby") {
-    html += '<section class="card waiting"><span class="big-emoji">' + (isSpectator ? "👀" : "🎉") + '</span>' +
-      "<h2>" + (isSpectator ? "Tu regardes la partie" : "Tu es dans la partie" + (myName(state, myId) ? ", " + esc(myName(state, myId)) : "")) + " !</h2>" +
+    var meWait = state.players.filter(function (p) { return p.id === myId; })[0];
+    html += '<section class="card waiting"><span class="big-emoji">' + (isSpectator ? "👀" : (meWait && meWait.emoji ? esc(meWait.emoji) : "🎉")) + '</span>' +
+      "<h2>" + (isSpectator ? "Tu regardes la partie" : "Tu es dans la partie" + (meWait ? ", " + esc(meWait.name) : "")) + " !</h2>" +
       "<p>Regarde l'écran de la télé : la partie va bientôt commencer.<br>" +
       state.total + " questions · " + state.temps + " secondes par question · " +
       state.players.filter(function (p) { return p.connected; }).length + " / " + MAX_PLAYERS + " joueurs</p>" +
@@ -3395,6 +3824,12 @@ function renderGame(state) {
   if (replayBtn) replayBtn.addEventListener("click", function () { sounds.click(); hostStartGame(); });
   var lobbyBtn = $("backLobbyBtn");
   if (lobbyBtn) lobbyBtn.addEventListener("click", function () { sounds.click(); hostBackToLobby(); });
+  var homeBtn = $("backHomeBtn");
+  if (homeBtn) homeBtn.addEventListener("click", function () { sounds.click(); hostBackToHome(); });
+  var playerHomeBtn = $("playerHomeBtn");
+  if (playerHomeBtn) playerHomeBtn.addEventListener("click", function () { sounds.click(); playerBackToHome(""); });
+  var podPalmBtn = $("podiumPalmaresBtn");
+  if (podPalmBtn) podPalmBtn.addEventListener("click", function () { sounds.click(); openPalmaresModal(podPalmBtn); });
 }
 function myName(state, myId) {
   var me = state.players.filter(function (p) { return p.id === myId; })[0];
@@ -3405,7 +3840,7 @@ function answeredNamesHtml(state) {
   if (!connected.length) return '<span class="answered-label">Réponses :</span><span class="answered-name waiting">en attente de joueurs…</span>';
   return '<span class="answered-label">Réponses :</span>' + connected.map(function (p) {
     return '<span class="answered-name ' + (p.answered ? "done" : "waiting") + '">' +
-      (p.answered ? "✓ " : "… ") + esc(p.name) + "</span>";
+      (p.answered ? "✓ " : "… ") + playerLabelHtml(p) + "</span>";
   }).join("");
 }
 function formatAnswerTime(ms) {
@@ -3423,8 +3858,8 @@ function revealHtml(state, myId) {
     return '<li class="' + (p.id === myId ? "me " : "") + (p.connected ? "" : "off") + '">' +
       '<div class="progress-top">' +
         '<span class="rank-pos">' + (["🥇", "🥈", "🥉"][i] || (i + 1)) + "</span>" +
-        '<span class="progress-avatar" style="background:' + avatarColor(p.name || "?") + '">' + initial + "</span>" +
-        '<span class="progress-name">' + esc(p.name) + (p.connected ? "" : " (déconnecté)") + "</span>" +
+        '<span class="progress-avatar" style="background:' + avatarColor(p.name || "?") + '">' + playerAvatarText(p) + "</span>" +
+        '<span class="progress-name">' + playerLabelHtml(p) + (p.connected ? "" : " (déconnecté)") + "</span>" +
         '<span class="progress-status">' + status + " · " + formatAnswerTime(p.answerMs) + "</span>" +
         '<span class="progress-gain' + (p.gain < 0 ? " negative" : (p.gain > 0 ? "" : " zero")) + '">' + gainText(p.gain) + " pts</span>" +
         '<span class="progress-total">' + fmt(p.score || 0) + " pts</span>" +
@@ -3470,7 +3905,7 @@ function podiumHtml(state, myId, isSpectator) {
   var cols = order.map(function (p, i) {
     if (!p) return '<div class="podium-col ' + classes[i] + '"><div class="podium-block">' + blocks[i] + "</div></div>";
     return '<div class="podium-col ' + classes[i] + '"><div class="medal">' + medals[i] + "</div>" +
-      '<div class="pname">' + esc(p.name) + "</div>" + pieSvg(p.wedges) +
+      '<div class="pname">' + playerLabelHtml(p) + "</div>" + pieSvg(p.wedges) +
       '<div class="pscore">' + fmt(p.score) + " pts</div>" +
       '<div class="podium-block">' + blocks[i] + "</div></div>";
   }).join("");
@@ -3485,19 +3920,25 @@ function podiumHtml(state, myId, isSpectator) {
     }
   }
   var html = '<section class="card podium-card"><h2>🏆 Podium final</h2>' +
-    (ranked[0] ? '<p class="podium-sub">Victoire de <b>' + esc(ranked[0].name) + "</b> avec " + fmt(ranked[0].score) + " points !</p>" : "") +
+    (ranked[0] ? '<p class="podium-sub">Victoire de <b>' + playerLabelHtml(ranked[0]) + "</b> avec " + fmt(ranked[0].score) + " points !</p>" : "") +
     personal +
-    (state.slowBonus ? '<div class="slow-bonus">🐢 Bonus tortue futée : <b>' + esc(state.slowBonus.name) +
+    (state.slowBonus ? '<div class="slow-bonus">🐢 Bonus tortue futée : <b>' + playerLabelHtml(state.slowBonus) +
       "</b> +" + fmt(state.slowBonus.pts) + " pts — " + state.slowBonus.correctCount +
       " bonne(s) réponse(s) en moyenne en " + formatAnswerTime(state.slowBonus.avgMs) +
       ", pour ne pas pénaliser les moins rapides.</div>" : "") +
     '<div class="podium">' + cols + "</div>" +
     rankListHtml(state.players, myId, false) + "</section>";
   if (role === "host") {
-    html += '<div class="host-controls"><button class="big-btn" id="replayBtn" type="button">🔁 Rejouer</button>' +
-      '<button class="secondary-btn" id="backLobbyBtn" type="button">Retour au salon</button></div>';
+    html += '<div class="host-controls">' +
+      '<button class="big-btn" id="replayBtn" type="button">🔁 Rejouer</button>' +
+      '<button class="secondary-btn" id="podiumPalmaresBtn" type="button">🏆 Palmarès</button>' +
+      '<button class="secondary-btn" id="backLobbyBtn" type="button">Salon</button>' +
+      '<button class="secondary-btn" id="backHomeBtn" type="button">🏠 Accueil</button></div>';
   } else {
-    html += '<div class="sent-note">Merci d\'avoir joué !<small>Si l\'hôte relance une partie, tu restes connecté automatiquement.</small></div>';
+    html += '<div class="host-controls player-podium-controls">' +
+      '<button class="secondary-btn" id="podiumPalmaresBtn" type="button">🏆 Palmarès</button>' +
+      '<button class="secondary-btn" id="playerHomeBtn" type="button">🏠 Retour à l\'accueil</button></div>' +
+      '<div class="sent-note">Merci d\'avoir joué !<small>Si l\'hôte relance une partie, tu restes connecté automatiquement.</small></div>';
   }
   return html;
 }
@@ -3619,7 +4060,8 @@ var H = {
   paused: false, images: true, voiceGoogle: false, voiceAnswers: false, revealSpeechTimer: null, pauseStartedAt: 0, revealDeadline: 0, revealRemaining: 0, autoTimer: null,
   waitingVoice: false, voiceWaitTimer: null, clockStarted: false,
   transport: null, lobbyReady: false, mqttClient: null, mqttConns: {},
-  mqttStarting: false, mqttRetries: 0, peerWatchdog: null, heartbeatTimer: null
+  mqttStarting: false, mqttRetries: 0, peerWatchdog: null, heartbeatTimer: null,
+  gameId: "", gameRecorded: false
 };
 function hostPlayersArray() {
   return Object.keys(H.players).map(function (id) { return H.players[id]; });
@@ -3628,7 +4070,7 @@ function publicPlayers(includeChoices) {
   var revealChoices = includeChoices || H.phase === "reveal" || H.phase === "podium";
   return hostPlayersArray().map(function (p) {
     return {
-      id: p.id, name: p.name, score: p.score, connected: p.connected,
+      id: p.id, name: p.name, emoji: p.emoji || "", isBot: !!p.isBot, score: p.score, connected: p.connected,
       answered: !!p.answered,
       choice: revealChoices && p.choice != null ? p.choice : null,
       answerMs: revealChoices && p.answerMs != null ? Math.round(p.answerMs) : null,
@@ -3649,7 +4091,8 @@ function hostState(includeChoices) {
     cat: q && H.phase !== "lobby" ? q.cat : "", family: q ? CAT_FAMILY[q.cat] : 0,
     q: q && H.phase !== "lobby" ? q.q : "", a: q && H.phase !== "lobby" ? q.a : [],
     visual: q && H.phase === "question" && H.images !== false ? visualForQuestion(q.cat, q.q) : null,
-    slowBonus: H.slowBonus || null
+    slowBonus: H.slowBonus || null,
+    gameId: H.gameId || ""
   };
   if (H.phase === "reveal" && q) {
     state.ok = q.ok;
@@ -3688,6 +4131,7 @@ function hostCreate() {
   ensureAudio();
   music.stop();
   showError("");
+  showInfo("");
   role = "host";
   H.code = genCode();
   H.retries = 0;
@@ -3887,6 +4331,7 @@ function hostOnConnection(conn) {
 }
 function hostOnJoin(conn, data) {
   var name = String(data.name || "Joueur").trim().slice(0, 20) || "Joueur";
+  var emoji = cleanEmoji(data.emoji);
   var id = String(data.id || "");
   var player = id && H.players[id] ? H.players[id] : null;
   if (!player) {
@@ -3905,13 +4350,14 @@ function hostOnJoin(conn, data) {
   }
   if (!player) {
     player = {
-      id: id || ("p-" + Math.random().toString(36).slice(2, 10)), name: name, score: 0,
+      id: id || ("p-" + Math.random().toString(36).slice(2, 10)), name: name, emoji: emoji, score: 0,
       connected: true, answered: false, choice: null, gain: 0, lastOk: null,
       pos: 0, wedges: [false, false, false, false, false, false], note: "", doubleNext: false, isBot: false
     };
     H.players[player.id] = player;
   }
   player.name = name;
+  if (emoji) player.emoji = emoji;
   player.connected = true;
   player.conn = conn;
   conn.playerId = player.id;
@@ -3941,9 +4387,11 @@ function hostAddBot() {
   var names = ["Robot Léa", "Robot Hugo", "Robot Mia", "Robot Noé", "Robot Jade", "Robot Louis", "Robot Emma", "Robot Liam"];
   var used = hostPlayersArray().map(function (p) { return p.name; });
   var name = names.filter(function (n) { return used.indexOf(n) === -1; })[0] || ("Robot " + (connected + 1));
+  var botIdx = names.indexOf(name);
+  var botEmoji = BOT_EMOJIS[(botIdx >= 0 ? botIdx : connected) % BOT_EMOJIS.length];
   var id = "bot-" + Math.random().toString(36).slice(2, 9);
   H.players[id] = {
-    id: id, name: name, score: 0, connected: true, answered: false, choice: null,
+    id: id, name: name, emoji: botEmoji, score: 0, connected: true, answered: false, choice: null,
     gain: 0, lastOk: null, pos: 0, wedges: [false, false, false, false, false, false],
     note: "", doubleNext: false, isBot: true
   };
@@ -3955,6 +4403,8 @@ function hostStartGame() {
   H.paused = false;
   clearInterval(H.autoTimer);
   H.slowBonus = null; H.slowBonusApplied = false;
+  H.gameId = (H.code || "TV") + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+  H.gameRecorded = false;
   hostPlayersArray().forEach(function (p) {
     p.score = 0; p.pos = 0; p.wedges = [false, false, false, false, false, false];
     p.doubleNext = false; p.note = ""; p.gain = 0;
@@ -4236,7 +4686,7 @@ function hostApplySlowBonus() {
   slowest.p.score = (slowest.p.score || 0) + pts;
   slowest.p.slowBonusPts = pts;
   slowest.p.note = "🐢 Bonus tortue futée : +" + pts + " pts";
-  H.slowBonus = { id: slowest.p.id, name: slowest.p.name, pts: pts,
+  H.slowBonus = { id: slowest.p.id, name: slowest.p.name, emoji: slowest.p.emoji || "", pts: pts,
     correctCount: slowest.p.correctCount, avgMs: Math.round(slowest.avgMs) };
 }
 function hostPodium() {
@@ -4247,10 +4697,21 @@ function hostPodium() {
   H.phase = "podium";
   stopSpeech();
   music.stop();
+  var finalState = broadcast();
+  if (!H.gameRecorded) {
+    H.gameRecorded = true;
+    recordGameToPalmares(finalState);
+  }
   lastRenderKey = "";
-  renderGame(broadcast());
+  renderGame(finalState);
   sounds.fanfare();
   confetti();
+  if (document.documentElement.dataset.hatchTarget === "tv" || document.documentElement.dataset.quizTv === "1") {
+    setTimeout(function () {
+      var rb = $("replayBtn");
+      if (rb) rb.focus({ preventScroll: true });
+    }, 80);
+  }
 }
 function hostBackToLobby() {
   stopSpeech();
@@ -4270,20 +4731,74 @@ function hostBackToLobby() {
   broadcast();
   music.start("lobby");
 }
+function hostBackToHome() {
+  stopSpeech();
+  clearTimeout(H.revealSpeechTimer);
+  clearTimeout(H.voiceWaitTimer);
+  clearTimeout(H.peerWatchdog);
+  clearInterval(H.autoTimer);
+  clearInterval(H.timer);
+  clearInterval(H.heartbeatTimer);
+  H.botPlan.forEach(function (entry) { clearTimeout(entry.timer); });
+  H.botPlan = [];
+  var byeMsg = { type: "host-home" };
+  hostPlayersArray().forEach(function (p) {
+    if (p.conn && p.conn.open && !p.conn.isMqtt) { try { p.conn.send(byeMsg); } catch (e) {} }
+  });
+  H.spectators.forEach(function (conn) {
+    if (conn.open && !conn.isMqtt) { try { conn.send(byeMsg); } catch (e) {} }
+  });
+  if (H.mqttClient) {
+    mqttPublish(H.mqttClient, mqttTopic(H.code, "to-players"),
+      { from: "host", to: "all", data: byeMsg });
+  }
+  var oldPeer = H.peer, oldMqtt = H.mqttClient;
+  H.peer = null; H.mqttClient = null;
+  setTimeout(function () {
+    if (oldPeer) { try { oldPeer.destroy(); } catch (e) {} }
+    if (oldMqtt) { try { oldMqtt.end(true); } catch (e) {} }
+  }, 180);
+  H.paused = false;
+  H.waitingVoice = false;
+  H.clockStarted = false;
+  H.lobbyReady = false;
+  H.mqttStarting = false;
+  H.phase = "lobby";
+  H.players = {};
+  H.spectators = [];
+  H.mqttConns = {};
+  H.slowBonus = null;
+  H.slowBonusApplied = false;
+  H.gameRecorded = false;
+  role = null;
+  lastRenderKey = "";
+  $("createBtn").disabled = false;
+  $("createBtn").textContent = "Créer la partie";
+  showError("");
+  showInfo("");
+  showScreen("home");
+  if (document.documentElement.dataset.hatchTarget === "tv" || document.documentElement.dataset.quizTv === "1") {
+    setTimeout(function () {
+      var cb = $("createBtn");
+      if (cb) cb.focus({ preventScroll: true });
+    }, 80);
+  }
+}
 
 /* ---------------- Joueur (téléphone) ---------------- */
 var P = {
   peer: null, conn: null, id: "p-" + Math.random().toString(36).slice(2, 11),
-  name: "", code: "", spectator: false, myChoice: null, state: null,
+  name: "", emoji: "", code: "", spectator: false, myChoice: null, state: null,
   deadline: 0, gotState: false, reconnecting: false, reconnectTries: 0,
   lastPhaseKey: "", lastTickSec: -1, joinTimeout: null,
   transport: null, generation: 0, mqttClient: null, pingTimer: null, peerWatchdog: null
 };
-function playerJoin(code, name) {
+function playerJoin(code, name, emoji) {
   ensureAudio();
   showError("");
+  showInfo("");
   role = "player";
-  P.code = code; P.name = name; P.gotState = false; P.spectator = false;
+  P.code = code; P.name = name; P.emoji = cleanEmoji(emoji); P.gotState = false; P.spectator = false;
   P.reconnectTries = 0; P.transport = null; P.myChoice = null; P.state = null;
   var gen = ++P.generation;
   $("joinBtn").disabled = true;
@@ -4336,7 +4851,7 @@ function playerAttachConn(conn, gen) {
   P.conn = conn;
   conn.on("open", function () {
     if (gen !== P.generation) return;
-    conn.send({ type: "join", id: P.id, name: P.name });
+    conn.send({ type: "join", id: P.id, name: P.name, emoji: P.emoji });
     if (P.myChoice != null && P.state && P.state.phase === "question") {
       setTimeout(function () {
         if (P.conn === conn && conn.open && P.myChoice != null) {
@@ -4353,6 +4868,8 @@ function playerAttachConn(conn, gen) {
       P.reconnecting = false;
     } else if (data.type === "state") {
       playerOnState(data);
+    } else if (data.type === "host-home") {
+      playerBackToHome("L'hôte est retourné à l'accueil.");
     }
   });
   conn.on("close", function () {
@@ -4408,7 +4925,7 @@ function playerOpenMqtt(gen) {
           }, 8000);
         } else if (P.conn && P.conn.isMqtt) {
           /* Relais reconnecté : se représenter à l'hôte, réponse comprise */
-          P.conn.send({ type: "join", id: P.id, name: P.name });
+          P.conn.send({ type: "join", id: P.id, name: P.name, emoji: P.emoji });
           if (P.myChoice != null && P.state && P.state.phase === "question") {
             setTimeout(function () {
               if (P.conn && P.conn.isMqtt && P.myChoice != null) {
@@ -4449,6 +4966,33 @@ function playerOnDisconnect(gen) {
     if (gen === P.generation && P.peer && !P.peer.destroyed) playerConnect(gen);
   }, 2000);
 }
+function playerBackToHome(notice) {
+  P.generation++;
+  clearTimeout(P.joinTimeout);
+  clearTimeout(P.peerWatchdog);
+  clearInterval(P.pingTimer);
+  if (P.conn && P.conn.isMqtt) {
+    try { P.conn.send({ type: "bye" }); } catch (e) {}
+  }
+  if (P.peer) { try { P.peer.destroy(); } catch (e) {} P.peer = null; }
+  if (P.mqttClient) { try { P.mqttClient.end(true); } catch (e) {} P.mqttClient = null; }
+  P.conn = null;
+  P.gotState = false;
+  P.reconnecting = false;
+  P.reconnectTries = 0;
+  P.spectator = false;
+  P.myChoice = null;
+  P.state = null;
+  P.lastPhaseKey = "";
+  role = null;
+  lastRenderKey = "";
+  $("joinBtn").disabled = false;
+  $("joinBtn").textContent = "Rejoindre";
+  stopSpeech();
+  showError("");
+  showScreen("home");
+  if (notice) showInfo(notice);
+}
 function playerOnState(state) {
   var first = !P.gotState;
   P.gotState = true;
@@ -4485,6 +5029,7 @@ function playerOnState(state) {
       }, 1050);
     } else if (state.phase === "podium") {
       music.stop();
+      recordGameToPalmares(state);
       sounds.fanfare();
       confetti();
     }
@@ -4504,7 +5049,7 @@ function hostLocalAnswer(choice) {
   if (role !== "host" || H.phase !== "question" || H.paused || H.waitingVoice) return;
   if (!H.players["host-local"]) {
     H.players["host-local"] = {
-      id: "host-local", name: "Animateur", score: 0, connected: true,
+      id: "host-local", name: "Animateur", emoji: "🎙️", score: 0, connected: true,
       answered: false, choice: null, gain: 0, lastOk: null, pos: 0,
       wedges: [false, false, false, false, false, false], note: "", doubleNext: false, isBot: false
     };
@@ -4661,16 +5206,84 @@ function init() {
     H.phase = "lobby";
     hostCreate();
   });
+  /* Sélecteur d'emoji drôle + mémorisation du prénom et de l'emoji */
+  var pickedEmoji = PLAYER_EMOJIS[Math.floor(Math.random() * PLAYER_EMOJIS.length)];
+  try {
+    var savedE = localStorage.getItem("quiztv-player-emoji");
+    if (savedE && PLAYER_EMOJIS.indexOf(savedE) !== -1) pickedEmoji = savedE;
+    var savedN = localStorage.getItem("quiztv-player-name");
+    if (savedN && !$("joinName").value) $("joinName").value = savedN.slice(0, 20);
+  } catch (e) {}
+  function setPickedEmoji(em) {
+    pickedEmoji = em;
+    var prev = $("pickedEmojiPreview");
+    if (prev) prev.textContent = em;
+    $("emojiGrid").querySelectorAll(".emoji-btn").forEach(function (b) {
+      b.setAttribute("aria-checked", String(b.getAttribute("data-emoji") === em));
+    });
+    try { localStorage.setItem("quiztv-player-emoji", em); } catch (e) {}
+  }
+  if ($("emojiGrid")) {
+    $("emojiGrid").innerHTML = PLAYER_EMOJIS.map(function (em) {
+      return '<button type="button" class="emoji-btn" role="radio" data-emoji="' + esc(em) +
+        '" aria-checked="' + String(em === pickedEmoji) + '" aria-label="Emoji ' + esc(em) + '">' + esc(em) + "</button>";
+    }).join("");
+    setPickedEmoji(pickedEmoji);
+    $("emojiGrid").querySelectorAll(".emoji-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        ensureAudio(); sounds.click();
+        setPickedEmoji(b.getAttribute("data-emoji"));
+      });
+    });
+  }
+
+  /* Palmarès & historique des victoires */
+  updatePalmaresBadge();
+  $("palmaresBtn").addEventListener("click", function () {
+    ensureAudio(); sounds.click();
+    openPalmaresModal($("palmaresBtn"));
+  });
+  $("closePalmaresBtn").addEventListener("click", function () { sounds.click(); closePalmaresModal(); });
+  $("closePalmaresFootBtn").addEventListener("click", function () { sounds.click(); closePalmaresModal(); });
+  $("palmaresModal").addEventListener("click", function (e) {
+    if (e.target === $("palmaresModal")) { sounds.click(); closePalmaresModal(); }
+  });
+  $("clearPalmaresBtn").addEventListener("click", function () {
+    sounds.click();
+    var btn = $("clearPalmaresBtn");
+    if (!palmaresClearConfirm) {
+      palmaresClearConfirm = true;
+      btn.classList.add("confirm");
+      btn.textContent = "⚠️ Confirmer l'effacement ?";
+      clearTimeout(palmaresClearTimer);
+      palmaresClearTimer = setTimeout(function () {
+        palmaresClearConfirm = false;
+        btn.classList.remove("confirm");
+        btn.textContent = "🗑️ Effacer l'historique";
+      }, 5000);
+      return;
+    }
+    palmaresStore.clear();
+    updatePalmaresBadge();
+    renderPalmaresModal();
+    if ($("closePalmaresBtn")) $("closePalmaresBtn").focus({ preventScroll: true });
+  });
+
   $("startBtn").addEventListener("click", function () { ensureAudio(); sounds.validate(); hostStartGame(); });
   $("botBtn").addEventListener("click", function () { ensureAudio(); hostAddBot(); });
+  if ($("lobbyHomeBtn")) $("lobbyHomeBtn").addEventListener("click", function () { ensureAudio(); sounds.click(); hostBackToHome(); });
   $("joinBtn").addEventListener("click", function () {
     var code = $("joinCode").value.trim().toUpperCase();
     var name = $("joinName").value.trim();
     if (code.length !== 6) { showError("Le code de la partie compte 6 caractères, comme affiché sur la télé."); $("joinCode").focus(); return; }
     if (!name) { showError("Choisis un prénom ou un pseudo pour rejoindre la partie."); $("joinName").focus(); return; }
+    try {
+      localStorage.setItem("quiztv-player-name", name.slice(0, 20));
+      localStorage.setItem("quiztv-player-emoji", pickedEmoji);
+    } catch (e) {}
     welcomeDone = true;
     music.stop();
-    playerJoin(code, name.slice(0, 20));
+    playerJoin(code, name.slice(0, 20), pickedEmoji);
   });
   ["joinCode", "joinName"].forEach(function (id) {
     $(id).addEventListener("keydown", function (e) {
@@ -4709,12 +5322,23 @@ function init() {
      (fin de rangée -> début de la suivante) et haut/bas saute d'une
      rangée entière : désactiver des catégories devient prévisible. */
   document.addEventListener("keydown", function (e) {
+    var modal = $("palmaresModal");
+    var modalOpen = !!(modal && !modal.classList.contains("hidden"));
+    if (modalOpen && (e.key === "Escape" || (e.key === "Backspace" && (!document.activeElement || document.activeElement.tagName !== "INPUT")))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      sounds.click();
+      closePalmaresModal();
+      return;
+    }
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.key) === -1) return;
+    var scope = modalOpen ? modal : document;
     var focusables = Array.prototype.slice.call(
-      document.querySelectorAll("button:not(:disabled), input:not(:disabled)")
+      scope.querySelectorAll("button:not(:disabled), input:not(:disabled)")
     ).filter(function (el) {
+      if (!modalOpen && modal && modal.contains(el)) return false;
       var r = el.getBoundingClientRect();
-      return el.offsetParent !== null && r.width > 4 && r.height > 4;
+      return (modalOpen ? el.getClientRects().length > 0 : el.offsetParent !== null) && r.width > 4 && r.height > 4;
     });
     if (!focusables.length) return;
     /* Dans un champ texte, gauche/droite déplacent le curseur normalement. */
@@ -4724,7 +5348,7 @@ function init() {
     e.stopImmediatePropagation();
     var current = document.activeElement;
     if (focusables.indexOf(current) === -1) {
-      var first = $("createBtn") && focusables.indexOf($("createBtn")) !== -1 ? $("createBtn") : focusables[0];
+      var first = modalOpen ? focusables[0] : ($("createBtn") && focusables.indexOf($("createBtn")) !== -1 ? $("createBtn") : focusables[0]);
       first.focus({ preventScroll: true });
       return;
     }

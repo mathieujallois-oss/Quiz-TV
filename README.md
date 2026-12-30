@@ -319,3 +319,32 @@ réponse, avancée des joueurs et boutons *Question suivante / Pause*) :
 
 Bande-son studio v26 (`audio/*.wav`) conservée à l'identique. Aucun
 nouvel APK requis : pousser l'archive sur GitHub Pages suffit.
+
+## v28 : retour à l'accueil, palmarès des victoires et emojis joueurs
+
+Trois nouveautés conviviales pour les soirées quiz :
+
+- **Bouton « 🏠 Accueil » en fin de partie (et dans le salon)** : sur
+  l'écran du podium, l'hôte dispose désormais de **🔁 Rejouer**,
+  **🏆 Palmarès**, **Salon** et **🏠 Accueil**. Revenir à l'accueil
+  ferme proprement la session et ramène automatiquement les téléphones
+  connectés à l'écran d'accueil avec un message d'information ; chaque
+  joueur dispose aussi d'un bouton **🏠 Retour à l'accueil** sur son
+  téléphone.
+- **Historique des victoires & Palmarès (`🏆 Palmarès`)** : accessible
+  à tout moment depuis la barre du haut ou directement depuis le podium.
+  Chaque partie terminée est enregistrée localement (`localStorage`,
+  jusqu'à 100 parties) pour afficher le **classement des champions**
+  (nombre de victoires, parties jouées et record de points) ainsi que
+  l'**historique des dernières parties**, avec navigation télécommande
+  complète et effacement sécurisé en deux clics.
+- **Emoji drôle personnalisé à l'inscription** : lors de l'entrée du
+  prénom sur téléphone, chaque joueur peut choisir un emoji amusant
+  parmi 20 icônes (mémorisé avec le prénom pour les parties suivantes).
+  L'emoji suit le joueur partout : dans le salon, sur les pions du
+  plateau, dans la barre des répondants, sur l'avancée entre les
+  questions, sur le podium et dans le palmarès.
+
+Bande-son studio v26 (`audio/*.wav`) et marges sûres TV v27 conservées
+à l'identique. Aucun nouvel APK requis : pousser l'archive sur GitHub
+Pages suffit.
