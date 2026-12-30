@@ -1366,7 +1366,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v25</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v26</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1467,12 +1467,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v25 · musique d'ambiance feutrée sans stridence, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v26 · bande-son studio pré-calculée et intro vocale d'accueil, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v25 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v26 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -2395,276 +2395,351 @@ function gainText(gain) {
   return (gain > 0 ? "+" : (gain < 0 ? "−" : "+")) + fmt(Math.abs(gain));
 }
 
-/* ---------------- Audio : 100 % synthétisé, ambiance plateau TV feutrée ---------------- */
-var audioCtx = null, masterGain = null, musicGain = null, muted = false;
-/* v25 musique feutrée : suppression des fréquences stridentes sur haut-parleurs TV.
-   Passe-bas abaissé de 11 kHz à 1 650 Hz, ondes sine pures (fini les harmoniques
-   triangle métalliques), accords et arpèges descendus d'une octave, kick rond,
-   charleston adouci et mode tension remplacé par une pulsation grave/médium. */
-var MASTER_VOLUME = 0.68;
-var MUSIC_VOLUME = 0.65;
-var SPEECH_DUCK_VOLUME = 0.16;
+/* ---------------- Audio v26 : pistes studio pré-calculées (zéro grésillement) ----------------
+   Tous les sons sont des fichiers WAV PCM 16 bits 24 kHz (diviseur exact 2:1
+   du mixeur 48 kHz Android TV) générés hors-ligne et lus en natif via <audio>.
+   Plus aucun oscillateur Web Audio en temps réel ni setInterval de synthèse :
+   fini les grésillements, clics, saturations et coupures sur TV. */
+var AUDIO_VER = "26";
+var AUDIO_URLS = {
+  intro:    "audio/intro.wav?v=" + AUDIO_VER,
+  menu:     "audio/menu.wav?v=" + AUDIO_VER,
+  lobby:    "audio/lobby.wav?v=" + AUDIO_VER,
+  question: "audio/question.wav?v=" + AUDIO_VER,
+  tension:  "audio/tension.wav?v=" + AUDIO_VER,
+  click:    "audio/sfx_click.wav?v=" + AUDIO_VER,
+  join:     "audio/sfx_join.wav?v=" + AUDIO_VER,
+  validate: "audio/sfx_validate.wav?v=" + AUDIO_VER,
+  tick:     "audio/sfx_tick.wav?v=" + AUDIO_VER,
+  drumroll: "audio/sfx_drumroll.wav?v=" + AUDIO_VER,
+  correct:  "audio/sfx_correct.wav?v=" + AUDIO_VER,
+  wrong:    "audio/sfx_wrong.wav?v=" + AUDIO_VER,
+  opening:  "audio/sfx_opening.wav?v=" + AUDIO_VER,
+  fanfare:  "audio/sfx_fanfare.wav?v=" + AUDIO_VER
+};
+var MUSIC_LEVELS = {
+  menu:     0.78,
+  lobby:    0.54,
+  question: 0.58,
+  tension:  0.72
+};
+var SFX_LEVELS = {
+  click:    0.45,
+  join:     0.72,
+  validate: 0.68,
+  tick:     0.42,
+  drumroll: 0.72,
+  correct:  0.80,
+  wrong:    0.72,
+  opening:  0.82,
+  fanfare:  0.85
+};
+var SPEECH_DUCK_LEVEL = 0.22;
+var WELCOME_TEXT = "Bienvenue au Quiz TV ! Avant de lancer une partie, choisissez les thèmes que vous voulez aborder.";
+
+var muted = false;
+var audioReady = false;
+var introEl = null, musicEl = null, sfxMainEl = null, sfxUiEl = null;
+var musicCurrentMode = null;
+var musicTargetVol = MUSIC_LEVELS.menu;
+var speechDucked = false;
+var fadeTimer = null;
+var introFadeTimer = null;
+var welcomeStarted = false, welcomeActive = false, welcomeDone = false;
+var welcomeStageTimer = null, welcomeFallbackTimer = null;
+
+function createAudioEl(loop) {
+  var el = new Audio();
+  el.preload = "auto";
+  el.loop = !!loop;
+  try { el.playsInline = true; } catch (e) {}
+  return el;
+}
 function ensureAudio() {
-  if (!audioCtx) {
+  if (!audioReady) {
     try {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      masterGain = audioCtx.createGain();
-      masterGain.gain.value = muted ? 0 : MASTER_VOLUME;
-      masterGain.connect(audioCtx.destination);
-
-      musicGain = audioCtx.createGain();
-      musicGain.gain.value = MUSIC_VOLUME;
-      var musicHighpass = audioCtx.createBiquadFilter();
-      musicHighpass.type = "highpass";
-      musicHighpass.frequency.value = 60;
-      musicHighpass.Q.value = 0.5;
-      /* Coupe les aigus stridents dès 1 650 Hz pour un rendu chaud sur TV */
-      var musicLowpass = audioCtx.createBiquadFilter();
-      musicLowpass.type = "lowpass";
-      musicLowpass.frequency.value = 1650;
-      musicLowpass.Q.value = 0.5;
-      musicGain.connect(musicHighpass);
-      musicHighpass.connect(musicLowpass);
-      musicLowpass.connect(masterGain);
-    } catch (e) { audioCtx = null; masterGain = null; musicGain = null; }
-  }
-  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-}
-function tone(freq, start, dur, type, vol, dest) {
-  if (!audioCtx) return;
-  var t = audioCtx.currentTime + (start || 0);
-  var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-  osc.type = type || "sine";
-  osc.frequency.value = freq;
-  var peak = vol || 0.12;
-  var attack = Math.min(0.035, Math.max(0.015, dur * 0.18));
-  var mid = Math.min(dur - 0.005, Math.max(attack + 0.01, dur * 0.55));
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.linearRampToValueAtTime(peak, t + attack);
-  gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * 0.45), t + mid);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(gain);
-  gain.connect(dest || masterGain);
-  osc.start(t);
-  osc.stop(t + dur + 0.03);
-}
-/* Note douce façon piano électrique : fondamentale pure + 2e harmonique très brève */
-function musicTone(freq, start, dur, vol, warmth) {
-  if (!audioCtx || !musicGain) return;
-  var t = audioCtx.currentTime + (start || 0);
-  var shine = warmth == null ? 0.5 : warmth;
-  var attack = Math.min(0.04, Math.max(0.018, dur * 0.16));
-  var mid = Math.min(dur - 0.005, Math.max(attack + 0.01, dur * 0.6));
-
-  var osc1 = audioCtx.createOscillator(), g1 = audioCtx.createGain();
-  osc1.type = "sine";
-  osc1.frequency.value = freq;
-  g1.gain.setValueAtTime(0.0001, t);
-  g1.gain.linearRampToValueAtTime(vol, t + attack);
-  g1.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.5), t + mid);
-  g1.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc1.connect(g1);
-  g1.connect(musicGain);
-  osc1.start(t);
-  osc1.stop(t + dur + 0.04);
-
-  /* Légère couleur d'attaque qui s'éteint vite (uniquement sous 520 Hz) */
-  if (shine > 0.05 && freq < 520) {
-    var osc2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
-    var hPeak = vol * 0.08 * shine;
-    var hDur = Math.max(attack + 0.02, Math.min(dur * 0.5, 0.24));
-    osc2.type = "sine";
-    osc2.frequency.value = freq * 2;
-    g2.gain.setValueAtTime(0.0001, t);
-    g2.gain.linearRampToValueAtTime(hPeak, t + attack);
-    g2.gain.exponentialRampToValueAtTime(0.0001, t + hDur);
-    osc2.connect(g2);
-    g2.connect(musicGain);
-    osc2.start(t);
-    osc2.stop(t + hDur + 0.03);
+      introEl = createAudioEl(false);
+      musicEl = createAudioEl(true);
+      sfxMainEl = createAudioEl(false);
+      sfxUiEl = createAudioEl(false);
+      audioReady = true;
+    } catch (e) { audioReady = false; }
   }
 }
-/* Kick doux avec légère descente de hauteur */
-function softKick(start, vol) {
-  if (!audioCtx || !musicGain) return;
-  var t = audioCtx.currentTime + (start || 0);
-  var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(105, t);
-  osc.frequency.exponentialRampToValueAtTime(48, t + 0.11);
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.linearRampToValueAtTime(vol || 0.06, t + 0.01);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-  osc.connect(gain);
-  gain.connect(musicGain);
-  osc.start(t);
-  osc.stop(t + 0.18);
+function safePlay(el, onFail) {
+  if (!el) return;
+  try {
+    var p = el.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(function (err) { if (onFail) onFail(err); });
+    }
+  } catch (e) { if (onFail) onFail(e); }
 }
-function noiseBurst(start, dur, vol, filterFreq, dest) {
-  if (!audioCtx) return;
-  var t = audioCtx.currentTime + (start || 0);
-  var len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
-  var buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-  var data = buffer.getChannelData(0);
-  var smoothed = 0;
-  for (var i = 0; i < len; i++) {
-    smoothed += 0.25 * ((Math.random() * 2 - 1) - smoothed);
-    data[i] = smoothed * 1.2 * (1 - i / len);
+function clampVol(v) {
+  return Math.max(0, Math.min(1, v));
+}
+function desiredMusicVol() {
+  if (muted) return 0;
+  return speechDucked ? Math.min(SPEECH_DUCK_LEVEL, musicTargetVol) : musicTargetVol;
+}
+function fadeElTo(el, target, durationMs, timerKey) {
+  if (!el) return;
+  target = clampVol(target);
+  if (timerKey === "intro" && introFadeTimer) { clearInterval(introFadeTimer); introFadeTimer = null; }
+  if (timerKey === "music" && fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+  var start = el.volume;
+  if (Math.abs(target - start) < 0.01 || durationMs <= 20) {
+    try { el.volume = target; } catch (e) {}
+    return;
   }
-  var src = audioCtx.createBufferSource();
-  src.buffer = buffer;
-  var filter = audioCtx.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.frequency.value = filterFreq || 1500;
-  filter.Q.value = 0.7;
-  var gain = audioCtx.createGain();
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.linearRampToValueAtTime(vol || 0.06, t + Math.min(0.015, dur / 3));
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(filter);
-  filter.connect(gain);
-  gain.connect(dest || masterGain);
-  src.start(t);
+  var steps = Math.max(1, Math.round(durationMs / 40));
+  var step = 0;
+  var id = setInterval(function () {
+    step++;
+    var frac = Math.min(1, step / steps);
+    try { el.volume = clampVol(start + (target - start) * frac); } catch (e) {}
+    if (frac >= 1) {
+      clearInterval(id);
+      if (timerKey === "intro") introFadeTimer = null;
+      if (timerKey === "music") fadeTimer = null;
+    }
+  }, 40);
+  if (timerKey === "intro") introFadeTimer = id;
+  if (timerKey === "music") fadeTimer = id;
 }
+function setSpeechDuck(on) {
+  speechDucked = !!on;
+  if (!musicEl || muted) return;
+  fadeElTo(musicEl, desiredMusicVol(), on ? 160 : 650, "music");
+}
+function playSfx(name, channel) {
+  if (muted) return;
+  ensureAudio();
+  var el = channel === "ui" ? sfxUiEl : sfxMainEl;
+  var url = AUDIO_URLS[name];
+  if (!el || !url) return;
+  try {
+    if (el.getAttribute("data-sfx") !== name) {
+      el.setAttribute("data-sfx", name);
+      el.src = url;
+    }
+    el.pause();
+    try { el.currentTime = 0; } catch (e) {}
+    el.volume = clampVol(SFX_LEVELS[name] != null ? SFX_LEVELS[name] : 0.65);
+    safePlay(el);
+  } catch (e) {}
+}
+
 var sounds = {
-  click: function () { tone(520, 0, 0.06, "sine", 0.05); },
-  join: function () { tone(587, 0, 0.13, "sine", 0.09); tone(880, 0.09, 0.2, "sine", 0.09); },
-  validate: function () { tone(440, 0, 0.1, "sine", 0.09); tone(659, 0.08, 0.16, "sine", 0.09); },
-  tick: function () { tone(660, 0, 0.05, "sine", 0.025); },
-  correct: function () {
-    [523, 659, 784, 1046].forEach(function (f, i) { tone(f, i * 0.09, 0.3, "sine", 0.085); });
-    for (var i = 0; i < 12; i++) noiseBurst(0.15 + Math.random() * 0.8, 0.06, 0.014, 1200 + Math.random() * 900);
-  },
-  wrong: function () { tone(330, 0, 0.22, "sine", 0.08); tone(262, 0.16, 0.34, "sine", 0.08); },
-  drumroll: function () {
-    for (var i = 0; i < 20; i++) noiseBurst(i * 0.048, 0.05, 0.012 + i * 0.001, 850);
-    noiseBurst(1.0, 0.26, 0.045, 1800);
-  },
-  fanfare: function () {
-    [392, 523, 659, 784, 659, 784, 1046].forEach(function (f, i) { tone(f, i * 0.17, 0.42, "sine", 0.09); });
-    [196, 262, 330, 392].forEach(function (f, i) { tone(f, i * 0.17, 0.42, "sine", 0.05); });
-    for (var i = 0; i < 22; i++) noiseBurst(0.2 + Math.random() * 1.6, 0.07, 0.014, 1300 + Math.random() * 1000);
-  },
-  opening: function () {
-    /* Thème d'ouverture original, esprit générique de jeu TV */
-    var notes = [392, 494, 587, 784, 659, 587, 494, 587, 784, 880, 1046];
-    notes.forEach(function (f, i) { tone(f, i * 0.14, 0.34, "sine", 0.08); });
-    [131, 165, 196, 262].forEach(function (f, i) { tone(f, i * 0.28, 0.5, "sine", 0.055); });
-    noiseBurst(1.5, 0.32, 0.025, 1900);
-  }
+  click:    function () { playSfx("click", "ui"); },
+  join:     function () { playSfx("join", "ui"); },
+  validate: function () { playSfx("validate", "ui"); },
+  tick:     function () { playSfx("tick", "ui"); },
+  correct:  function () { playSfx("correct", "main"); },
+  wrong:    function () { playSfx("wrong", "main"); },
+  drumroll: function () { playSfx("drumroll", "main"); },
+  fanfare:  function () { playSfx("fanfare", "main"); },
+  opening:  function () { playSfx("opening", "main"); }
 };
 
-/* Boucle musicale 100 % originale, feutrée : registres bas/médium, accords chaleureux.
-   Modes : "menu" (lounge doux), "lobby" (légère),
-   "question" (entraînante mais posée), "tension" (5 dernières secondes). */
+function cancelWelcome(keepMusic) {
+  clearTimeout(welcomeStageTimer);
+  clearTimeout(welcomeFallbackTimer);
+  welcomeStageTimer = null;
+  welcomeFallbackTimer = null;
+  if (introFadeTimer) { clearInterval(introFadeTimer); introFadeTimer = null; }
+  if (welcomeActive) {
+    welcomeActive = false;
+    welcomeDone = true;
+    stopSpeech();
+  }
+  if (introEl) {
+    try { introEl.pause(); introEl.currentTime = 0; } catch (e) {}
+  }
+  if (!keepMusic && musicEl && !muted) {
+    fadeElTo(musicEl, desiredMusicVol(), 400, "music");
+  }
+}
+
+/* Séquence d'accueil Quiz TV :
+   1) Jingle moderne d'ouverture (audio/intro.wav)
+   2) La musique fun du menu (audio/menu.wav) démarre en fond doux
+   3) Annonce vocale française (moteur Google/natif TV) :
+      « Bienvenue au Quiz TV ! Avant de lancer une partie, choisissez les thèmes que vous voulez aborder. »
+   4) Dès la fin de l'annonce, la musique remonte et continue en boucle fluide. */
+function startWelcomeIntro(fromGesture) {
+  if (muted || welcomeDone || welcomeActive) return;
+  if (document.body.dataset.screen && document.body.dataset.screen !== "home") return;
+  var joinCode = "";
+  try { joinCode = (new URLSearchParams(location.search).get("partie") || "").trim(); } catch (e) {}
+  if (joinCode) { welcomeDone = true; return; }
+
+  ensureAudio();
+  if (!introEl || !musicEl) return;
+  welcomeStarted = true;
+  welcomeActive = true;
+
+  /* Précharge déjà la boucle du menu pendant le jingle */
+  musicCurrentMode = "menu";
+  musicTargetVol = MUSIC_LEVELS.menu;
+  music.mode = "menu";
+  if (musicEl.getAttribute("data-mode") !== "menu") {
+    musicEl.setAttribute("data-mode", "menu");
+    musicEl.src = AUDIO_URLS.menu;
+    musicEl.loop = true;
+  }
+  try { musicEl.volume = 0; } catch (e) {}
+  try { musicEl.load(); } catch (e) {}
+
+  /* Lance le jingle d'ouverture */
+  if (introEl.getAttribute("data-loaded") !== "1") {
+    introEl.setAttribute("data-loaded", "1");
+    introEl.src = AUDIO_URLS.intro;
+  }
+  try { introEl.currentTime = 0; introEl.volume = 0.85; } catch (e) {}
+
+  var introFailed = false;
+  safePlay(introEl, function () {
+    introFailed = true;
+    clearTimeout(welcomeStageTimer);
+    clearTimeout(welcomeFallbackTimer);
+    welcomeActive = false;
+    if (!fromGesture) {
+      /* Autoplay bloqué par le navigateur : on réessaiera au premier geste */
+      welcomeStarted = false;
+      music.mode = null;
+      musicCurrentMode = null;
+    } else {
+      /* Si le jingle échoue après un geste, on passe directement au thème du menu */
+      welcomeDone = true;
+      music.start("menu");
+    }
+  });
+
+  clearTimeout(welcomeStageTimer);
+  welcomeStageTimer = setTimeout(function () {
+    if (introFailed || !welcomeActive || muted || document.body.dataset.screen !== "home") return;
+    /* Démarre la musique du menu en fond discret pendant la voix d'accueil */
+    speechDucked = true;
+    try { musicEl.currentTime = 0; musicEl.volume = 0.02; } catch (e) {}
+    safePlay(musicEl, function () {});
+    fadeElTo(musicEl, SPEECH_DUCK_LEVEL, 420, "music");
+    fadeElTo(introEl, 0, 950, "intro");
+
+    var finished = false;
+    function finishWelcome() {
+      if (finished) return;
+      finished = true;
+      clearTimeout(welcomeFallbackTimer);
+      welcomeFallbackTimer = null;
+      welcomeActive = false;
+      welcomeDone = true;
+      speechDucked = false;
+      if (introEl) { try { introEl.pause(); } catch (e) {} }
+      if (!muted && document.body.dataset.screen === "home" && musicEl) {
+        if (musicEl.paused) safePlay(musicEl);
+        fadeElTo(musicEl, MUSIC_LEVELS.menu, 680, "music");
+      }
+    }
+
+    var token = speakText(WELCOME_TEXT, true, null, function () {
+      setTimeout(finishWelcome, 180);
+    });
+    if (!token) {
+      /* Pas de synthèse vocale dispo : on laisse simplement le jingle passer au thème */
+      setTimeout(finishWelcome, 950);
+    } else {
+      /* Filet de sécurité si le rappel de fin de voix ne revient pas */
+      welcomeFallbackTimer = setTimeout(finishWelcome, Math.max(5500, WELCOME_TEXT.length * 100));
+    }
+  }, 1050);
+}
+
 var music = {
-  mode: null, timer: null, step: 0, nextTime: 0,
-  /* Accords doux en médium (C – Am – F – G) */
-  chords: [[196, 261.63, 329.63], [164.81, 220, 261.63], [174.61, 220, 261.63], [196, 246.94, 293.66]],
-  bass: [130.81, 110, 87.31, 98],
-  /* Menu : Dm9 – G13 – Cmaj9 – Am7 descendus d'une octave pour plus de chaleur */
-  menuChords: [
-    [146.83, 220, 261.63, 329.63],
-    [146.83, 174.61, 246.94, 329.63],
-    [164.81, 196, 246.94, 293.66],
-    [164.81, 220, 261.63, 329.63]
-  ],
-  menuBass: [73.42, 98, 65.41, 110],
-  menuMelody: {
-    4: 392, 7: 440, 10: 329.63, 14: 293.66,
-    20: 329.63, 23: 392, 26: 440, 30: 392,
-    36: 440, 39: 523.25, 42: 440, 46: 392,
-    52: 329.63, 55: 293.66, 58: 329.63, 62: 392
-  },
+  mode: null,
   start: function (mode) {
     ensureAudio();
-    if (!audioCtx) return;
-    if (this.mode === mode && this.timer) return;
+    if (!musicEl || !AUDIO_URLS[mode]) return;
+    if (mode === "menu" && welcomeActive) { this.mode = "menu"; return; }
+    if (mode !== "menu" && (welcomeActive || welcomeStageTimer)) cancelWelcome(true);
     this.mode = mode;
-    if (!this.timer) {
-      this.step = 0;
-      this.nextTime = audioCtx.currentTime + 0.06;
-      var self = this;
-      this.timer = setInterval(function () { self.schedule(); }, 90);
+    musicTargetVol = MUSIC_LEVELS[mode] != null ? MUSIC_LEVELS[mode] : 0.6;
+    if (muted) {
+      try { musicEl.pause(); } catch (e) {}
+      return;
     }
+    var same = (musicCurrentMode === mode && musicEl.getAttribute("data-mode") === mode);
+    if (!same) {
+      musicCurrentMode = mode;
+      musicEl.setAttribute("data-mode", mode);
+      musicEl.src = AUDIO_URLS[mode];
+      musicEl.loop = true;
+      try { musicEl.currentTime = 0; } catch (e) {}
+    }
+    if (musicEl.paused) {
+      try { musicEl.volume = 0.02; } catch (e) {}
+      safePlay(musicEl);
+    }
+    fadeElTo(musicEl, desiredMusicVol(), same ? 280 : 420, "music");
   },
   stop: function () {
+    cancelWelcome(true);
     this.mode = null;
-    if (this.timer) { clearInterval(this.timer); this.timer = null; }
-  },
-  schedule: function () {
-    if (!audioCtx || !this.mode || document.hidden) return;
-    var stepDur = this.mode === "tension" ? 0.165 : (this.mode === "question" ? 0.22 : (this.mode === "menu" ? 0.215 : 0.28));
-    while (this.nextTime < audioCtx.currentTime + 0.28) {
-      this.playStep(this.step, Math.max(0, this.nextTime - audioCtx.currentTime));
-      this.nextTime += stepDur;
-      this.step = (this.step + 1) % 64;
-    }
-  },
-  playMenuStep: function (step, delay) {
-    var bar = Math.floor(step / 16) % 4, s = step % 16;
-    var chord = this.menuChords[bar], bass = this.menuBass[bar];
-    if (s === 0) musicTone(bass, delay, 0.5, 0.075, 0.2);
-    if (s === 7) musicTone(bass * 1.5, delay, 0.3, 0.048, 0.25);
-    if (s === 10) musicTone(bass * 2, delay, 0.32, 0.042, 0.3);
-    if (s === 0 || s === 6 || s === 11) {
-      var chordVol = s === 0 ? 0.026 : 0.018;
-      chord.forEach(function (freq) { musicTone(freq, delay, 0.9, chordVol, 0.5); });
-    }
-    if (s === 0 || s === 8) softKick(delay, 0.055);
-    if (s === 4 || s === 12) noiseBurst(delay, 0.04, 0.009, 1400, musicGain);
-    if (s % 4 === 2) noiseBurst(delay, 0.022, 0.0035, 2600, musicGain);
-    var melody = this.menuMelody[step];
-    if (melody) musicTone(melody, delay, 0.55, 0.048, 0.6);
-  },
-  playStep: function (step, delay) {
-    if (this.mode === "menu") { this.playMenuStep(step, delay); return; }
-    var bar = Math.floor(step / 16) % 4, s = step % 16;
-    var chord = this.chords[bar];
-    var vol = this.mode === "lobby" ? 0.6 : 1;
-    /* Basse ronde */
-    if (s % 4 === 0) musicTone(this.bass[bar], delay, 0.4, 0.095 * vol, 0.2);
-    if (s % 8 === 4) musicTone(this.bass[bar] * 1.5, delay, 0.28, 0.055 * vol, 0.25);
-    /* Arpège doux en médium (sans * 2) */
-    var arpPattern = [0, 1, 2, 1, 2, 1, 0, 1];
-    if (s % 2 === 0) musicTone(chord[arpPattern[(s / 2) % 8]], delay, 0.28, 0.045 * vol, 0.55);
-    /* Percussions discrètes */
-    if (this.mode !== "lobby" && (s === 0 || s === 8)) softKick(delay, 0.05);
-    if (this.mode !== "lobby" && s % 4 === 2) noiseBurst(delay, 0.03, 0.005, 2500, musicGain);
-    /* Tension : pulsation grave/médium au lieu du bip aigu à 1 568 Hz */
-    if (this.mode === "tension") {
-      if (s % 2 === 0) softKick(delay, 0.055);
-      if (s % 4 === 0) musicTone(this.bass[bar] * 2, delay, 0.14, 0.04, 0.4);
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    if (musicEl) {
+      try { musicEl.pause(); } catch (e) {}
     }
   }
 };
+
 document.addEventListener("visibilitychange", function () {
-  if (!audioCtx) return;
-  if (document.hidden) { audioCtx.suspend(); }
-  else { audioCtx.resume(); if (music.timer) music.nextTime = audioCtx.currentTime + 0.06; }
+  if (!audioReady) return;
+  if (document.hidden) {
+    if (introEl) { try { introEl.pause(); } catch (e) {} }
+    if (musicEl) { try { musicEl.pause(); } catch (e) {} }
+  } else if (!muted && music.mode && musicEl) {
+    fadeElTo(musicEl, desiredMusicVol(), 250, "music");
+    safePlay(musicEl);
+  }
 });
 $("muteBtn").addEventListener("click", function () {
   ensureAudio();
   muted = !muted;
   if (muted) {
+    welcomeDone = true;
+    cancelWelcome(true);
     stopSpeech();
     if (typeof H !== "undefined" && H.waitingVoice) hostBeginQuestionClock();
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    [introEl, musicEl, sfxMainEl, sfxUiEl].forEach(function (el) {
+      if (el) { try { el.pause(); el.volume = 0; } catch (e) {} }
+    });
   }
-  if (masterGain) masterGain.gain.value = muted ? 0 : MASTER_VOLUME;
   $("muteBtn").setAttribute("aria-pressed", String(muted));
   $("muteLabel").textContent = muted ? "Son coupé" : "Son activé";
   $("muteBtn").querySelector(".sound-waves").style.opacity = muted ? "0.2" : "1";
   if (!muted) {
     sounds.click();
-    if (!document.body.dataset.screen || document.body.dataset.screen === "home") music.start("menu");
+    if (!document.body.dataset.screen || document.body.dataset.screen === "home") {
+      music.start("menu");
+    } else if (music.mode) {
+      music.start(music.mode);
+    }
   }
 });
-/* Les navigateurs exigent souvent un premier geste avant le son : la musique
-   du menu démarre alors au premier toucher ou à la première touche télécommande.
-   Dans l'APK Android TV, elle peut démarrer dès l'ouverture. */
-function startMenuMusicFromGesture() {
+/* Les navigateurs exigent souvent un premier geste avant le son : l'intro
+   d'accueil et la musique démarrent alors au premier toucher ou à la première
+   touche télécommande. Dans l'APK Android TV, elles partent dès l'ouverture. */
+function startMenuMusicFromGesture(e) {
+  if (muted) return;
+  if (e && e.target && e.target.closest && e.target.closest("#createBtn, #joinBtn, #muteBtn")) return;
+  if (document.body.dataset.screen && document.body.dataset.screen !== "home") return;
   ensureAudio();
-  if (!document.body.dataset.screen || document.body.dataset.screen === "home") music.start("menu");
+  if (!welcomeDone && !welcomeStarted) {
+    startWelcomeIntro(true);
+  } else if (!welcomeActive && (!musicEl || musicEl.paused)) {
+    music.start("menu");
+  }
 }
 document.addEventListener("pointerdown", startMenuMusicFromGesture);
 document.addEventListener("keydown", startMenuMusicFromGesture);
@@ -2768,8 +2843,8 @@ function updateVoiceNote() {
   }
 }
 function restoreMusicAfterSpeech(token) {
-  if (token !== speechToken || !masterGain || !audioCtx) return;
-  try { masterGain.gain.setTargetAtTime(muted ? 0 : MASTER_VOLUME, audioCtx.currentTime, 0.08); } catch (e) {}
+  if (token !== speechToken) return;
+  setSpeechDuck(false);
 }
 function stopSpeech() {
   speechToken++;
@@ -2791,16 +2866,14 @@ function speakText(text, force, onStarted, onDone) {
   if (onStarted) speechStartCallbacks[token] = onStarted;
   if (onDone) speechDoneCallbacks[token] = onDone;
   ensureAudio();
-  if (masterGain && audioCtx) {
-    try { masterGain.gain.setTargetAtTime(SPEECH_DUCK_VOLUME, audioCtx.currentTime, 0.05); } catch (e) {}
-  }
+  setSpeechDuck(true);
   if (native) {
     var ok = false;
     try { ok = native.speak(String(text), token); } catch (e) { ok = false; }
     if (ok) {
       /* Filet de sécurité si le rappel de fin ne revient pas. */
       setTimeout(function () { window.__quizTvTtsDone(token); },
-        Math.max(4000, String(text).length * 95));
+        Math.max(4500, String(text).length * 98));
       return token;
     }
     delete speechStartCallbacks[token];
@@ -2816,11 +2889,13 @@ function speakText(text, force, onStarted, onDone) {
   if (voice) utterance.voice = voice;
   utterance.rate = 0.96;
   utterance.pitch = 1;
-  utterance.volume = 0.92;
+  utterance.volume = 0.96;
   utterance.onstart = function () { window.__quizTvTtsStarted(token); };
   utterance.onend = function () { window.__quizTvTtsDone(token); };
   utterance.onerror = function () { window.__quizTvTtsDone(token); };
-  try { window.speechSynthesis.speak(utterance); } catch (e) { restoreMusicAfterSpeech(token); }
+  setTimeout(function () { window.__quizTvTtsDone(token); },
+    Math.max(4500, String(text).length * 105));
+  try { window.speechSynthesis.speak(utterance); } catch (e) { restoreMusicAfterSpeech(token); return 0; }
   return token;
 }
 function pauseSpeech() {
@@ -4462,6 +4537,8 @@ function init() {
     H.images = segValue("segImages") === 1;
     H.cats = selectedCats();
     if (!H.cats.length) { showError("Choisis au moins une catégorie pour créer la partie."); return; }
+    welcomeDone = true;
+    cancelWelcome(true);
     H.phase = "lobby";
     hostCreate();
   });
@@ -4472,6 +4549,7 @@ function init() {
     var name = $("joinName").value.trim();
     if (code.length !== 6) { showError("Le code de la partie compte 6 caractères, comme affiché sur la télé."); $("joinCode").focus(); return; }
     if (!name) { showError("Choisis un prénom ou un pseudo pour rejoindre la partie."); $("joinName").focus(); return; }
+    welcomeDone = true;
     music.stop();
     playerJoin(code, name.slice(0, 20));
   });
@@ -4496,10 +4574,11 @@ function init() {
   if (document.documentElement.dataset.hatchTarget === "tv" || document.documentElement.dataset.quizTv === "1") {
     setTimeout(function () { $("createBtn").focus({ preventScroll: true }); }, 80);
   }
-  /* Musique d'ambiance du menu principal : démarrage immédiat quand
-     l'appareil l'autorise (APK TV), sinon au premier geste. */
+  /* Intro musicale + annonce « Bienvenue au Quiz TV » puis musique d'ambiance
+     moderne en boucle (immédiat dans l'APK TV, au premier geste sur navigateur). */
   document.body.dataset.screen = "home";
-  music.start("menu");
+  if (!partie) startWelcomeIntro(false);
+  else { welcomeDone = true; music.start("menu"); }
   /* Navigation télécommande / clavier v18.
      Un seul déplacement par flèche : interception en phase capture +
      stopImmediatePropagation, car l'APK Android TV injecte aussi son

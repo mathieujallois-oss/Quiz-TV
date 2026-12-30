@@ -269,3 +269,31 @@ des questions descendent d'une octave. Les percussions sont adoucies
 effets sonores sont également adoucis en `sine`. Aucun nouvel APK
 requis : l'application Android TV profitera de la v25 automatiquement
 après le push.
+
+## v26 : bande-son studio pré-calculée et intro vocale d'accueil
+
+Refonte complète de l'audio pour supprimer définitivement les
+grésillements et le rendu synthétique des versions v22 à v25 : tous les
+sons et musiques sont maintenant pré-calculés hors-ligne en fichiers
+WAV PCM 16 bits / 24 kHz (diviseur exact 2:1 du mixeur 48 kHz Android
+TV) dans le dossier `audio/` et lus en natif via `<audio>` (4 lecteurs
+réutilisés au maximum, zéro oscillateur Web Audio en temps réel).
+
+- **Intro d'accueil** : jingle moderne d'ouverture (`intro.wav`), puis
+  la musique du menu se lance en fond doux pendant que la voix française
+  du navigateur / APK annonce *« Bienvenue au Quiz TV ! Avant de lancer
+  une partie, choisissez les thèmes que vous voulez aborder. »* ; dès la
+  fin de l'annonce, la musique remonte et boucle de façon fluide.
+- **Musiques modernes et fun** : thème pop-funk/nu-disco sur le menu
+  (32,5 s en boucle sans coupure), ambiance lounge détente dans le salon
+  (17,1 s), pulsation quiz moderne pendant les questions (15,7 s) et
+  montée rythmique sans bip strident sur les 5 dernières secondes
+  (7,3 s).
+- **Effets sonores refaits** : clic, arrivée joueur, validation,
+  tic-tac boisé, roulement de tambour, bonne réponse avec applaudissements,
+  mauvaise réponse douce, jingle de salon et fanfare de podium.
+- **Mixage spécial TV** : filtrage passe-haut 85 Hz (plus de vibration
+  des haut-parleurs TV), réverbération studio cuite hors-ligne,
+  limitation douce avec crêtes à −1,5 dBFS et raccord de boucle à
+  zéro clic. Aucun nouvel APK requis : pousser l'archive (avec le
+  dossier `audio/`) sur GitHub Pages suffit.
