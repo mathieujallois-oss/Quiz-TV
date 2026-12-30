@@ -226,3 +226,18 @@ et plus doux pour éviter le pompage audible, et les effets gardent des
 crêtes plus basses quand ils se superposent à la musique. Aucun nouvel
 APK requis : l'application Android TV charge le jeu depuis GitHub Pages
 et profitera de la v22 automatiquement après le push.
+
+## v23 : musique moins compressée, qualité retrouvée
+
+Retour sur la v22 : le son ne saturait plus, mais paraissait trop
+compressé. La cause était le réglage anti-saturation lui-même :
+compresseur actif dès -14 dB et passe-bas à 7,2 kHz, donc dynamique
+écrasée et aigus coupés. La v23 rouvre la bande passante (passe-haut
+à 38 Hz, passe-bas à 15 kHz, légère présence dans les aigus), enrichit
+chaque note musicale d'harmoniques avec une tenue plus naturelle,
+étale accords et arpèges en stéréo et ajoute une courte réverbération
+générée dans la page. Le compresseur devient un simple limiteur de
+sécurité à -4,5 dB : il ne touche normalement qu'aux crêtes
+exceptionnelles, au lieu de travailler en permanence. Aucun nouvel APK
+requis : l'application Android TV profitera de la v23 automatiquement
+après le push.

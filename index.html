@@ -1366,7 +1366,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v22</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v23</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1467,12 +1467,12 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v22 · musique adoucie sans saturation, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v23 · musique plus claire et moins compressée, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v22 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v23 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -2397,18 +2397,23 @@ function gainText(gain) {
 
 /* ---------------- Audio : 100 % synthétisé, aucune mélodie protégée ---------------- */
 var audioCtx = null, masterGain = null, musicGain = null, muted = false;
-/* v22 anti-saturation : la musique passe par son propre bus filtré et
-   abaissé avant le master. Les très graves qui faisaient vibrer les
-   haut-parleurs TV et les aigus agressifs sont retirés, puis un
-   compresseur lent et doux évite le pompage audible de l'ancien réglage.
-   Les crêtes musique + effets gardent ainsi une vraie marge. */
-var MASTER_VOLUME = 0.66;
-var MUSIC_VOLUME = 0.82;
-var SPEECH_DUCK_VOLUME = 0.15;
+/* v23 qualité : la v22 évitait la saturation, mais son compresseur
+   agissait dès -14 dB et son passe-bas à 7,2 kHz rendait la musique
+   mate et écrasée. Ici, la dynamique est conservée : bande passante
+   rouverte, instruments enrichis d'harmoniques et d'une courte
+   réverbération stéréo, et simple limiteur de sécurité à -4,5 dB
+   qui ne touche normalement qu'aux crêtes exceptionnelles. */
+var MASTER_VOLUME = 0.84;
+var MUSIC_VOLUME = 1.08;
+var SPEECH_DUCK_VOLUME = 0.2;
 function ensureAudio() {
   if (!audioCtx) {
     try {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
+      } catch (e) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
       masterGain = audioCtx.createGain();
       masterGain.gain.value = muted ? 0 : MASTER_VOLUME;
 
@@ -2416,25 +2421,55 @@ function ensureAudio() {
       musicGain.gain.value = MUSIC_VOLUME;
       var musicHighpass = audioCtx.createBiquadFilter();
       musicHighpass.type = "highpass";
-      musicHighpass.frequency.value = 62;
-      musicHighpass.Q.value = 0.5;
+      musicHighpass.frequency.value = 38;
+      musicHighpass.Q.value = 0.35;
       var musicLowpass = audioCtx.createBiquadFilter();
       musicLowpass.type = "lowpass";
-      musicLowpass.frequency.value = 7200;
-      musicLowpass.Q.value = 0.5;
+      musicLowpass.frequency.value = 15000;
+      musicLowpass.Q.value = 0.35;
+      var musicPresence = audioCtx.createBiquadFilter();
+      musicPresence.type = "highshelf";
+      musicPresence.frequency.value = 6500;
+      musicPresence.gain.value = 1.2;
       musicGain.connect(musicHighpass);
       musicHighpass.connect(musicLowpass);
-      musicLowpass.connect(masterGain);
+      musicLowpass.connect(musicPresence);
+      musicPresence.connect(masterGain);
+
+      /* Courte réverbération stéréo générée dans la page : elle donne
+         de l'air et de la profondeur sans fichier audio externe. Le
+         niveau d'envoi reste faible pour ne pas noyer les attaques. */
+      try {
+        if (audioCtx.createConvolver) {
+          var reverb = audioCtx.createConvolver();
+          var impulseSeconds = 1.55;
+          var impulseLength = Math.floor(audioCtx.sampleRate * impulseSeconds);
+          var impulse = audioCtx.createBuffer(2, impulseLength, audioCtx.sampleRate);
+          for (var channel = 0; channel < 2; channel++) {
+            var impulseData = impulse.getChannelData(channel);
+            for (var sample = 0; sample < impulseLength; sample++) {
+              var decay = Math.pow(1 - sample / impulseLength, 2.6);
+              impulseData[sample] = (Math.random() * 2 - 1) * decay;
+            }
+          }
+          reverb.buffer = impulse;
+          var reverbGain = audioCtx.createGain();
+          reverbGain.gain.value = 0.065;
+          musicPresence.connect(reverb);
+          reverb.connect(reverbGain);
+          reverbGain.connect(masterGain);
+        }
+      } catch (e) { /* La musique reste disponible sans réverbération. */ }
 
       if (audioCtx.createDynamicsCompressor) {
         var limiter = audioCtx.createDynamicsCompressor();
-        limiter.threshold.value = -14;
-        limiter.knee.value = 12;
-        limiter.ratio.value = 8;
-        limiter.attack.value = 0.01;
-        limiter.release.value = 0.28;
+        limiter.threshold.value = -4.5;
+        limiter.knee.value = 3;
+        limiter.ratio.value = 12;
+        limiter.attack.value = 0.004;
+        limiter.release.value = 0.16;
         var outputGain = audioCtx.createGain();
-        outputGain.gain.value = 0.9;
+        outputGain.gain.value = 0.98;
         masterGain.connect(limiter);
         limiter.connect(outputGain);
         outputGain.connect(audioCtx.destination);
@@ -2451,12 +2486,53 @@ function tone(freq, start, dur, type, vol, dest) {
   var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
   osc.type = type || "sine"; osc.frequency.value = freq;
   var peak = vol || 0.14;
-  var attack = Math.min(0.035, Math.max(0.012, dur * 0.18));
+  var attack = Math.min(0.028, Math.max(0.008, dur * 0.14));
   gain.gain.setValueAtTime(0.0001, t);
   gain.gain.linearRampToValueAtTime(peak, t + attack);
+  /* Tenue brève avant la chute : le son paraît moins pincé et moins
+     synthétique qu'une décroissance immédiate depuis la crête. */
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * 0.72), t + Math.max(attack + 0.02, dur * 0.45));
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   osc.connect(gain); gain.connect(dest || masterGain);
   osc.start(t); osc.stop(t + dur + 0.03);
+}
+/* Note musicale enrichie : fondamentale, octave et harmonique légère,
+   avec placement stéréo. brightness vaut environ 0,35 pour une basse
+   ronde et 1 pour un piano électrique ou une mélodie claire. */
+function musicTone(freq, start, dur, vol, pan, brightness) {
+  if (!audioCtx || !musicGain) return;
+  var t = audioCtx.currentTime + (start || 0);
+  var output = audioCtx.createGain();
+  output.gain.value = 1;
+  if (audioCtx.createStereoPanner && pan) {
+    var panner = audioCtx.createStereoPanner();
+    panner.pan.value = Math.max(-0.45, Math.min(0.45, pan));
+    output.connect(panner);
+    panner.connect(musicGain);
+  } else {
+    output.connect(musicGain);
+  }
+  var shine = brightness == null ? 0.75 : brightness;
+  var partials = [
+    { ratio: 1, level: 1, type: "sine" },
+    { ratio: 2, level: 0.26 * shine, type: "triangle" },
+    { ratio: 3, level: 0.08 * shine, type: "sine" }
+  ];
+  partials.forEach(function (partial) {
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    var peak = vol * partial.level;
+    var attack = Math.min(0.026, Math.max(0.007, dur * 0.12));
+    osc.type = partial.type;
+    osc.frequency.value = freq * partial.ratio;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(peak, t + attack);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * 0.66), t + Math.max(attack + 0.025, dur * 0.48));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain);
+    gain.connect(output);
+    osc.start(t);
+    osc.stop(t + dur + 0.04);
+  });
 }
 function noiseBurst(start, dur, vol, filterFreq, dest) {
   if (!audioCtx) return;
@@ -2466,15 +2542,16 @@ function noiseBurst(start, dur, vol, filterFreq, dest) {
   var data = buffer.getChannelData(0);
   var smoothed = 0;
   for (var i = 0; i < len; i++) {
-    /* Bruit adouci : moins de crêtes et moins d'agressivité dans les aigus. */
-    smoothed += 0.28 * ((Math.random() * 2 - 1) - smoothed);
-    data[i] = smoothed * 1.7 * (1 - i / len);
+    /* Bruit encore contrôlé, mais moins étouffé qu'en v22 : les
+       percussions retrouvent leur attaque et leur air. */
+    smoothed += 0.48 * ((Math.random() * 2 - 1) - smoothed);
+    data[i] = smoothed * 1.28 * (1 - i / len);
   }
   var src = audioCtx.createBufferSource(); src.buffer = buffer;
-  var filter = audioCtx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = filterFreq || 1800; filter.Q.value = 0.5;
+  var filter = audioCtx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = filterFreq || 1800; filter.Q.value = 0.7;
   var gain = audioCtx.createGain();
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.linearRampToValueAtTime(vol || 0.08, t + Math.min(0.025, dur / 3));
+  gain.gain.linearRampToValueAtTime(vol || 0.08, t + Math.min(0.014, dur / 3));
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   src.connect(filter); filter.connect(gain); gain.connect(dest || masterGain);
   src.start(t);
@@ -2558,43 +2635,45 @@ var music = {
   playMenuStep: function (step, delay) {
     var bar = Math.floor(step / 16) % 4, s = step % 16;
     var chord = this.menuChords[bar], bass = this.menuBass[bar];
-    /* Basse ronde et syncopée, jamais envahissante. */
-    if (s === 0) tone(bass, delay, 0.42, "sine", 0.058, musicGain);
-    if (s === 7) tone(bass * 1.5, delay, 0.25, "sine", 0.038, musicGain);
-    if (s === 10) tone(bass * 2, delay, 0.3, "triangle", 0.034, musicGain);
-    if (s === 14 && bar % 2 === 1) tone(bass * 1.335, delay, 0.22, "sine", 0.03, musicGain);
-    /* Accords façon piano électrique : attaque douce, longue résonance. */
+    /* Basse ronde et syncopée, centrée, avec juste assez d'harmonique
+       pour rester lisible sur les haut-parleurs d'une télé. */
+    if (s === 0) musicTone(bass, delay, 0.46, 0.072, 0, 0.38);
+    if (s === 7) musicTone(bass * 1.5, delay, 0.28, 0.048, 0, 0.42);
+    if (s === 10) musicTone(bass * 2, delay, 0.32, 0.04, 0, 0.5);
+    if (s === 14 && bar % 2 === 1) musicTone(bass * 1.335, delay, 0.24, 0.036, 0, 0.45);
+    /* Accords façon piano électrique, légèrement étalés en stéréo. */
     if (s === 0 || s === 6 || s === 11) {
-      var chordVol = s === 0 ? 0.02 : 0.014;
-      chord.forEach(function (freq) {
-        tone(freq, delay, 0.78, "sine", chordVol, musicGain);
-        tone(freq * 2, delay, 0.34, "triangle", chordVol * 0.18, musicGain);
+      var chordVol = s === 0 ? 0.025 : 0.018;
+      var chordPans = [-0.28, -0.1, 0.1, 0.28];
+      chord.forEach(function (freq, index) {
+        musicTone(freq, delay, 0.86, chordVol, chordPans[index] || 0, 0.9);
       });
     }
-    /* Batterie feutrée : grosse caisse sourde, rimshot et charleston léger. */
-    if (s === 0 || s === 8) tone(82, delay, 0.16, "sine", 0.034, musicGain);
-    if (s === 4 || s === 12) noiseBurst(delay, 0.045, 0.011, 1750, musicGain);
-    if (s % 4 === 2) noiseBurst(delay, 0.025, 0.0045, 6200, musicGain);
+    /* Batterie présente mais feutrée : grosse caisse, rimshot, charleston. */
+    if (s === 0 || s === 8) tone(82, delay, 0.17, "sine", 0.045, musicGain);
+    if (s === 4 || s === 12) noiseBurst(delay, 0.05, 0.016, 1900, musicGain);
+    if (s % 4 === 2) noiseBurst(delay, 0.028, 0.007, 7600, musicGain);
     /* Petite mélodie originale, espacée pour rester une ambiance. */
     var melody = this.menuMelody[step];
-    if (melody) {
-      tone(melody, delay, 0.46, "sine", 0.044, musicGain);
-      tone(melody * 2, delay, 0.22, "triangle", 0.008, musicGain);
-    }
+    if (melody) musicTone(melody, delay, 0.52, 0.058, step % 16 < 8 ? -0.12 : 0.12, 1);
   },
   playStep: function (step, delay) {
     if (this.mode === "menu") { this.playMenuStep(step, delay); return; }
     var bar = Math.floor(step / 16) % 4, s = step % 16;
     var chord = this.chords[bar];
     var vol = this.mode === "lobby" ? 0.55 : 1;
-    if (s % 4 === 0) tone(this.bass[bar], delay, 0.34, "triangle", 0.082 * vol, musicGain);
-    if (s % 8 === 4) tone(this.bass[bar] * 1.5, delay, 0.24, "triangle", 0.052 * vol, musicGain);
+    if (s % 4 === 0) musicTone(this.bass[bar], delay, 0.38, 0.105 * vol, 0, 0.45);
+    if (s % 8 === 4) musicTone(this.bass[bar] * 1.5, delay, 0.27, 0.066 * vol, 0, 0.5);
     var arpPattern = [0, 1, 2, 1, 2, 1, 0, 1];
-    if (s % 2 === 0) tone(chord[arpPattern[(s / 2) % 8]] * 2, delay, 0.2, "sine", 0.036 * vol, musicGain);
-    if (this.mode !== "lobby" && s % 4 === 2) noiseBurst(delay, 0.04, 0.011, 5200, musicGain);
+    var arpPans = [-0.24, -0.08, 0.12, 0.24, 0.12, -0.08, -0.2, 0.04];
+    if (s % 2 === 0) {
+      var arpIndex = (s / 2) % 8;
+      musicTone(chord[arpPattern[arpIndex]] * 2, delay, 0.24, 0.052 * vol, arpPans[arpIndex], 0.95);
+    }
+    if (this.mode !== "lobby" && s % 4 === 2) noiseBurst(delay, 0.045, 0.016, 6800, musicGain);
     if (this.mode === "tension") {
-      if (s % 4 === 0) tone(1568, delay, 0.09, "sine", 0.015, musicGain);
-      if (s === 12) tone(chord[2] * 3, delay, 0.16, "triangle", 0.01, musicGain);
+      if (s % 4 === 0) musicTone(1568, delay, 0.1, 0.022, 0, 0.8);
+      if (s === 12) musicTone(chord[2] * 3, delay, 0.18, 0.015, 0.1, 0.85);
     }
   }
 };
