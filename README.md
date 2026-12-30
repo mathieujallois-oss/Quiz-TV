@@ -241,3 +241,17 @@ sécurité à -4,5 dB : il ne touche normalement qu'aux crêtes
 exceptionnelles, au lieu de travailler en permanence. Aucun nouvel APK
 requis : l'application Android TV profitera de la v23 automatiquement
 après le push.
+
+## v24 : son propre, retour à une chaîne simple
+
+Retour sur la v23 : le son était encore pire. La v23 allait dans la
+mauvaise direction : gain remonté, harmoniques empilées, présence dans
+les aigus, stéréo et réverbération donnaient un son plus fort, plus dur
+et plus brouillon sur les haut-parleurs d'une télé. La v24 retire tout
+cela : aucun compresseur, aucune réverbération, aucun renfort d'aigus,
+notes centrées avec une seule harmonique légère, chute naturelle sans
+tenue forcée et marge de niveau fixe. La musique passe par un bus
+filtré entre 55 Hz et 11 kHz, assez clair sans agressivité, et les
+niveaux du menu, des questions et de la tension finale sont
+rééquilibrés. Aucun nouvel APK requis : l'application Android TV
+profitera de la v24 automatiquement après le push.
