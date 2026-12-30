@@ -297,3 +297,25 @@ réutilisés au maximum, zéro oscillateur Web Audio en temps réel).
   limitation douce avec crêtes à −1,5 dBFS et raccord de boucle à
   zéro clic. Aucun nouvel APK requis : pousser l'archive (avec le
   dossier `audio/`) sur GitHub Pages suffit.
+
+## v27 : écran « Question suivante » (révélation) non rogné sur TV
+
+Correction du léger rognage sur l'écran entre deux questions (bonne
+réponse, avancée des joueurs et boutons *Question suivante / Pause*) :
+
+- **Zone sûre TV préservée** : sur Android TV en hauteur logique ≤ 620 px
+  (typiquement 960 × 540), la règle `@media (max-height: 620px)`
+  écrasait les marges anti-overscan par `14px 26px`. Les marges sûres
+  TV sont désormais maintenues jusqu'à 440 px de hauteur, avec repli
+  `vh` avant `dvh` pour les WebView plus anciens.
+- **Boutons *Question suivante* et *Pause* protégés** : la barre
+  `.host-controls` en phase `reveal` reçoit désormais la même marge
+  basse, la hauteur bornée, le `flex-wrap: nowrap` et les ombres
+  adoucies que le podium, sans découpage par `overflow: hidden`.
+- **Carte bonne réponse et avancée rééquilibrées** : suppression du
+  plafond `max-height: 24dvh` / `overflow: hidden` sur `.correct-card`
+  et passage de `.progress-card` en `flex: 1 1 0%` pour céder toujours
+  la place nécessaire au bandeau haut et aux boutons du bas.
+
+Bande-son studio v26 (`audio/*.wav`) conservée à l'identique. Aucun
+nouvel APK requis : pousser l'archive sur GitHub Pages suffit.
