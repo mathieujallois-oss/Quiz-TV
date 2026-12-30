@@ -1717,6 +1717,153 @@
       line-height: 1.25;
     }
   }
+
+  /* ===== v30 : police des questions réduite + podium final non écrasé =====
+     1) Taille de police des questions réduite d'environ 20-25 % sur mobile,
+        tablette et TV pour que les questions longues restent entièrement
+        lisibles sans écraser les 4 boutons de réponse.
+     2) Podium final corrigé (photo v29) : encart « Bonus tortue futée » et
+        marches du podium plus compacts ; sur smartphone/tablette, la carte
+        du podium défile proprement si besoin et le classement final passe en
+        une colonne lisible sans écraser ni couper les lignes des joueurs.
+     3) Nom « Quiz TV » maintenu sur une seule ligne dans la barre du haut. */
+  .brand .name { white-space: nowrap; }
+  @media (max-width: 520px) {
+    body.fit-screen .brand .logo { width: 34px; height: 34px; font-size: 20px; }
+    body.fit-screen .brand .name { font-size: 20px; }
+    body.fit-screen .brand .version { margin-left: 4px; padding: 1px 6px; font-size: 10px; }
+  }
+
+  /* Police des questions réduite et mieux proportionnée */
+  #screen-game .question-card {
+    padding: clamp(8px, 1.5vh, 18px) clamp(12px, 2vw, 24px);
+    padding: clamp(8px, 1.5dvh, 18px) clamp(12px, 2vw, 24px);
+  }
+  #screen-game .question-text {
+    font-size: clamp(17px, min(3.4vw, 3.9vh), 36px);
+    font-size: clamp(17px, min(3.4vw, 3.9dvh), 36px);
+    line-height: 1.18;
+    overflow-wrap: break-word;
+  }
+  @media (max-width: 640px) {
+    #screen-game .question-text { font-size: clamp(16px, 4.1vw, 22px); line-height: 1.2; }
+    #screen-game .question-card.has-visual .question-text { font-size: clamp(15px, 3.9vw, 20px); line-height: 1.18; }
+  }
+  html[data-quiz-tv="1"] #screen-game .question-text {
+    font-size: clamp(21px, min(2.9vw, 4.2vh), 44px);
+    font-size: clamp(21px, min(2.9vw, 4.2dvh), 44px);
+    line-height: 1.18;
+  }
+
+  /* Podium final : bonus compact et classement toujours lisible */
+  #screen-game.phase-podium .podium-card {
+    gap: clamp(4px, 0.9vh, 10px);
+    gap: clamp(4px, 0.9dvh, 10px);
+  }
+  #screen-game.phase-podium .podium-card h2 {
+    font-size: clamp(22px, 3.8vh, 40px);
+    font-size: clamp(22px, 3.8dvh, 40px);
+    margin: 0;
+  }
+  #screen-game.phase-podium .podium-sub {
+    font-size: clamp(13px, 2vh, 17px);
+    font-size: clamp(13px, 2dvh, 17px);
+    margin: 0;
+    line-height: 1.3;
+  }
+  #screen-game.phase-podium .slow-bonus {
+    margin: 2px auto;
+    padding: clamp(6px, 1.1vh, 11px) clamp(10px, 1.6vw, 20px);
+    padding: clamp(6px, 1.1dvh, 11px) clamp(10px, 1.6vw, 20px);
+    border-radius: 14px;
+    font-size: clamp(12.5px, 1.85vh, 19px);
+    font-size: clamp(12.5px, 1.85dvh, 19px);
+    line-height: 1.28;
+  }
+  #screen-game.phase-podium .podium {
+    flex: 0 0 auto;
+    margin: 2px 0 clamp(4px, 1vh, 10px);
+    margin: 2px 0 clamp(4px, 1dvh, 10px);
+    gap: clamp(6px, 1.4vw, 14px);
+  }
+  #screen-game.phase-podium .podium-col .medal {
+    font-size: clamp(20px, 3.4vh, 34px);
+    font-size: clamp(20px, 3.4dvh, 34px);
+  }
+  #screen-game.phase-podium .podium-col .pname {
+    font-size: clamp(13.5px, min(3.4vw, 2.4vh), 23px);
+    font-size: clamp(13.5px, min(3.4vw, 2.4dvh), 23px);
+  }
+  #screen-game.phase-podium .podium-col .pscore {
+    font-size: clamp(12px, 1.9vh, 16px);
+    font-size: clamp(12px, 1.9dvh, 16px);
+  }
+  #screen-game.phase-podium .podium-col .pie {
+    width: clamp(20px, 3.2vh, 32px); height: clamp(20px, 3.2vh, 32px);
+    width: clamp(20px, 3.2dvh, 32px); height: clamp(20px, 3.2dvh, 32px);
+  }
+  #screen-game.phase-podium .podium-block {
+    font-size: clamp(19px, 3.2vh, 34px);
+    font-size: clamp(19px, 3.2dvh, 34px);
+  }
+  #screen-game.phase-podium .podium-col.first .podium-block {
+    height: clamp(32px, 7.2vh, 84px);
+    height: clamp(32px, 7.2dvh, 84px);
+  }
+  #screen-game.phase-podium .podium-col.second .podium-block {
+    height: clamp(24px, 5.4vh, 64px);
+    height: clamp(24px, 5.4dvh, 64px);
+  }
+  #screen-game.phase-podium .podium-col.third .podium-block {
+    height: clamp(18px, 4vh, 48px);
+    height: clamp(18px, 4dvh, 48px);
+  }
+  #screen-game.phase-podium .podium-card .rank-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-auto-rows: minmax(34px, auto);
+    align-content: start;
+    gap: 6px;
+  }
+  #screen-game.phase-podium .podium-card .rank-list li {
+    min-height: 36px;
+    padding: 5px 11px;
+    overflow: visible;
+  }
+  /* Sur smartphone / tablette (hors TV), on laisse le podium défiler
+     proprement si besoin et le classement passe en 1 colonne bien lisible */
+  html:not([data-quiz-tv="1"]) #screen-game.phase-podium .podium-card {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  @media (max-width: 720px) {
+    html:not([data-quiz-tv="1"]) #screen-game.phase-podium .podium-card .rank-list {
+      flex: 0 0 auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: auto;
+    }
+    html:not([data-quiz-tv="1"]) #screen-game.phase-podium .podium-card .rank-list li {
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 14.5px;
+    }
+    html:not([data-quiz-tv="1"]) #screen-game.phase-podium .sent-note {
+      font-size: 13.5px;
+      line-height: 1.25;
+      white-space: normal;
+      overflow: visible;
+    }
+  }
+  /* Sur TV : classement 2 colonnes sans écrasement */
+  html[data-quiz-tv="1"] #screen-game.phase-podium .podium-card .rank-list {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-rows: minmax(30px, 1fr);
+  }
+  html[data-quiz-tv="1"] #screen-game.phase-podium .podium-card .rank-list li {
+    min-height: 30px;
+    overflow: hidden;
+    font-size: clamp(13px, 2.2dvh, 21px);
+  }
 </style>
 </head>
 <body>
@@ -1725,7 +1872,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v29</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v30</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1837,7 +1984,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v29 · affichage question corrigé, K-pop 100 % groupes et stars, palmarès et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v30 · police des questions réduite, podium final lisible, K-pop groupes & stars et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -1858,7 +2005,7 @@
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v29 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v30 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux

@@ -374,3 +374,22 @@ Pages suffit.
 Bande-son studio v26 (`audio/*.wav`), marges sûres TV v27, palmarès et
 emojis joueurs v28 conservés à l'identique. Aucun nouvel APK requis :
 pousser l'archive sur GitHub Pages suffit.
+
+## v30 : police des questions réduite et podium final non écrasé
+
+- **Police des questions réduite (~20–25 %)** : taille des questions
+  abaissée sur smartphone (`15–22 px`), tablette/ordinateur (`17–36 px`)
+  et TV (`21–44 px`), pour garder les énoncés longs entièrement lisibles
+  sans tasser les 4 boutons de réponse.
+- **Podium final corrigé (capture v29)** : le classement complet en bas
+  du podium était écrasé par `overflow: hidden` lorsque le bloc
+  *Bonus tortue futée* s'affichait. L'encart bonus et les marches du
+  podium sont désormais plus compacts, la carte du podium autorise le
+  défilement interne sur smartphone/tablette, et le classement final
+  passe en une colonne lisible (2 colonnes aérées conservées sur TV).
+- **Barre du haut mobile** : « Quiz TV » reste sur une seule ligne à
+  côté des boutons Palmarès et Son.
+
+Bande-son studio v26 (`audio/*.wav`), marges sûres TV v27, palmarès et
+emojis v28, et K-pop 100 % groupes & stars v29 conservés à l'identique.
+Aucun nouvel APK requis : pousser l'archive sur GitHub Pages suffit.
