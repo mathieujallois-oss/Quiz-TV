@@ -348,3 +348,29 @@ Trois nouveautés conviviales pour les soirées quiz :
 Bande-son studio v26 (`audio/*.wav`) et marges sûres TV v27 conservées
 à l'identique. Aucun nouvel APK requis : pousser l'archive sur GitHub
 Pages suffit.
+
+## v29 : correctif d'affichage au lancement de question et K-pop 100 % groupes & stars
+
+- **Bug d'affichage corrigé au lancement de chaque question** : les
+  pastilles des joueurs n'ayant pas encore répondu utilisaient la classe
+  CSS `waiting`, qui entrait en conflit avec la grande carte d'attente
+  du salon (`#screen-game .waiting` avec `flex: 1`, `flex-direction: column`
+  et de grandes marges). Cela faisait gonfler les bulles des joueurs en
+  attente et écrasait les 4 boutons de réponse jusqu'à ce qu'ils
+  répondent. La classe est renommée `pending`, les règles d'attente sont
+  limitées à `.card.waiting`, les pastilles BONUS/MALUS deviennent
+  compactes (`⭐ BONUS ×2` / `💥 MALUS −400`) pour ne plus être coupées
+  sur smartphone, et la note d'écoute vocale passe proprement à la ligne.
+- **Catégorie K-pop recentrée sur les groupes et les stars** :
+  suppression complète des questions de vocabulaire ou de traduction de
+  mots coréens (`annyeong`, `sarang`, `gamsahamnida`, `bias`, `maknae`,
+  `lightstick`…). La catégorie compte maintenant **264 questions
+  uniques** consacrées exclusivement aux groupes, membres, leaders,
+  tubes, solos, fandoms et agences (BTS, BLACKPINK, Stray Kids, TWICE,
+  aespa, IVE, LE SSERAFIM, NewJeans, SEVENTEEN, ATEEZ, ENHYPEN, TXT,
+  ITZY, EXO, Red Velvet, BIGBANG, SHINee, (G)I-DLE, TREASURE, ILLIT,
+  LNGSHOT, PSY, IU, HUNTR/X…).
+
+Bande-son studio v26 (`audio/*.wav`), marges sûres TV v27, palmarès et
+emojis joueurs v28 conservés à l'identique. Aucun nouvel APK requis :
+pousser l'archive sur GitHub Pages suffit.

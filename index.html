@@ -514,11 +514,11 @@
   #screen-game .host-controls .secondary-btn { min-height: clamp(48px, 7.5dvh, 62px); }
 
   /* Attente, podium et salon : eux aussi sur un seul écran */
-  #screen-game .waiting { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: clamp(10px, 3dvh, 34px) 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  #screen-game .waiting .big-emoji { font-size: clamp(38px, 7dvh, 64px); }
-  #screen-game .waiting h2 { font-size: clamp(23px, 4.6dvh, 40px); margin: 6px 0 3px; }
-  #screen-game .waiting p { font-size: clamp(14px, 2.3dvh, 17.5px); margin: 3px auto; }
-  #screen-game .waiting .pills { margin: 6px 0 0; min-height: 0; }
+  #screen-game .card.waiting { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: clamp(10px, 3dvh, 34px) 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #screen-game .card.waiting .big-emoji { font-size: clamp(38px, 7dvh, 64px); }
+  #screen-game .card.waiting h2 { font-size: clamp(23px, 4.6dvh, 40px); margin: 6px 0 3px; }
+  #screen-game .card.waiting p { font-size: clamp(14px, 2.3dvh, 17.5px); margin: 3px auto; }
+  #screen-game .card.waiting .pills { margin: 6px 0 0; min-height: 0; }
   #screen-game .podium-card { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: clamp(8px, 2dvh, 24px) 18px; display: flex; flex-direction: column; }
   #screen-game .podium-card h2 { font-size: clamp(26px, 5dvh, 48px); }
   #screen-game .podium-sub { font-size: clamp(13.5px, 2.2dvh, 17px); margin-bottom: clamp(4px, 1.4dvh, 14px); }
@@ -1062,7 +1062,7 @@
     min-height: clamp(54px,8.6dvh,92px); font-size: clamp(21px,3.6dvh,38px);
     border-radius: clamp(16px,2.6dvh,30px);
   }
-  html[data-quiz-tv="1"] #screen-game .waiting,
+  html[data-quiz-tv="1"] #screen-game .card.waiting,
   html[data-quiz-tv="1"] #screen-game .podium-card { flex: 1 1 auto; min-height: 0; height: auto; }
   @media (max-height: 620px) {
     html[data-quiz-tv="1"] #screen-game .board-card { display: none; }
@@ -1334,7 +1334,7 @@
     border: 1.5px solid rgba(255,255,255,.35);
   }
   .answered-name.done { background: #16a34a; color: #fff; border-color: #86efac; }
-  .answered-name.waiting { background: rgba(255,255,255,.12); color: #c7d2fe; }
+  .answered-name.pending { background: rgba(255,255,255,.12); color: #c7d2fe; }
   html[data-quiz-tv="1"] #screen-game .answered-bar { gap: clamp(5px,1dvh,10px) clamp(7px,1vw,16px); }
   html[data-quiz-tv="1"] #screen-game .answered-label { font-size: clamp(15px,2.5dvh,26px); }
   html[data-quiz-tv="1"] #screen-game .answered-name {
@@ -1678,6 +1678,45 @@
   html[data-quiz-tv="1"] .history-meta { font-size: clamp(12px, 2dvh, 18px); }
   html[data-quiz-tv="1"] .modal-close-btn,
   html[data-quiz-tv="1"] .danger-btn { min-height: clamp(44px, 6.8dvh, 62px); font-size: clamp(15px, 2.4dvh, 23px); }
+
+  /* ===== v29 : pastilles répondants compactes + en-tête question propre ===== */
+  #screen-game .answered-bar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 7px;
+  }
+  #screen-game .answered-name {
+    flex: 0 1 auto;
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    padding: 4px 12px;
+    min-height: 0;
+    height: auto;
+    line-height: 1.25;
+  }
+  @media (max-width: 720px) {
+    #screen-game .game-head {
+      flex-wrap: wrap;
+      overflow: visible;
+      gap: 5px 6px;
+    }
+    #screen-game .chip {
+      padding: 4px 10px;
+      font-size: 13.5px;
+    }
+    #screen-game .sent-note {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+      font-size: clamp(13.5px, 2vh, 18px);
+      line-height: 1.25;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1686,7 +1725,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v28</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v29</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1798,7 +1837,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v28 · palmarès des victoires, emojis joueurs, retour à l'accueil et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v29 · affichage question corrigé, K-pop 100 % groupes et stars, palmarès et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -1819,7 +1858,7 @@
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v28 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v29 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -2031,32 +2070,52 @@ var BANK = {
 "K-pop": [
 ["Combien de membres compte le groupe BTS ?", "7", "5", "6", "9"],
 ["Combien de membres compte le groupe BLACKPINK ?", "4", "5", "3", "6"],
-["Comment s'appellent les fans de BTS ?", "ARMY", "BLINK", "ONCE", "STAY"],
-["Comment s'appellent les fans de BLACKPINK ?", "BLINK", "ARMY", "MY", "MOA"],
-["Dans quelle ville se trouve le siège de la plupart des agences de K-pop ?", "Séoul", "Busan", "Tokyo", "Pékin"],
+["Combien de membres compte le groupe SEVENTEEN ?", "13", "7", "11", "17"],
+["Combien de membres compte le groupe TWICE ?", "9", "7", "6", "12"],
+["Combien de membres compte le groupe Stray Kids ?", "8", "6", "7", "9"],
+["Combien de membres compte le groupe aespa ?", "4", "5", "6", "7"],
+["Combien de membres compte le groupe IVE ?", "6", "4", "5", "7"],
+["Combien de membres compte le groupe LE SSERAFIM ?", "5", "4", "6", "7"],
+["Combien de membres compte le groupe NewJeans ?", "5", "4", "6", "7"],
+["Combien de membres compte le groupe ATEEZ ?", "8", "6", "7", "9"],
+["Combien de membres compte le groupe ENHYPEN ?", "7", "5", "6", "8"],
+["Combien de membres compte le groupe TXT ?", "5", "4", "6", "7"],
+["Combien de membres compte le groupe ITZY ?", "5", "4", "6", "7"],
+["Combien de membres compte le groupe LNGSHOT ?", "4", "5", "7", "9"],
 ["Quel titre de BTS est entièrement chanté en anglais et parle de lumière ?", "Dynamite", "Spring Day", "Fake Love", "Blood Sweat & Tears"],
 ["Quel groupe chante « How You Like That » ?", "BLACKPINK", "TWICE", "Red Velvet", "aespa"],
-["Combien de membres compte le groupe SEVENTEEN ?", "13", "7", "11", "17"],
 ["Quel chanteur coréen a fait danser le monde entier avec « Gangnam Style » en 2012 ?", "PSY", "G-Dragon", "Rain", "Taeyang"],
-["Comment appelle-t-on le bâton lumineux officiel d'un groupe de K-pop ?", "Le lightstick", "Le glowstick", "La torche fan", "Le bâton d'or"],
 ["Quel groupe féminin chante « Hype Boy » et « Ditto » ?", "NewJeans", "IVE", "LE SSERAFIM", "(G)I-DLE"],
 ["Quel groupe chante « God's Menu » et « MANIAC » ?", "Stray Kids", "ATEEZ", "TXT", "ENHYPEN"],
 ["Dans le film d'animation « KPop Demon Hunters », quel est le nom du groupe d'héroïnes ?", "HUNTR/X", "Saja Girls", "Demon Hunters", "Seoul Sisters"],
 ["Quelle chanson de « KPop Demon Hunters » est devenue un énorme tube ?", "Golden", "Soda Pop", "Takedown", "Free"],
 ["Quel groupe féminin chante « Love Dive » ?", "IVE", "aespa", "ITZY", "NMIXX"],
-["Comment dit-on « merci » en coréen ?", "Gamsahamnida", "Annyeong", "Saranghae", "Juseyo"],
-["Dans le langage des fans de K-pop, qu'est-ce qu'un « bias » ?", "Ton membre préféré dans un groupe", "Le leader du groupe", "Le membre le plus jeune", "Le chanteur principal"],
 ["Quel groupe chante « Bang Bang Bang » et « Fantastic Baby » ?", "BIGBANG", "BTS", "EXO", "Super Junior"],
-["Lequel de ces titres est une chanson de BIGBANG ?", "Fantastic Baby", "Dynamite", "How You Like That", "God's Menu"],
 ["Lequel de ces groupes a fait ses débuts officiels en 2026 ?", "LNGSHOT", "BTS", "BLACKPINK", "TWICE"],
 ["En quelle année LNGSHOT a-t-il fait ses débuts officiels ?", "2026", "2023", "2020", "2016"],
 ["LNGSHOT est le premier groupe masculin de quel label, fondé par Jay Park ?", "MORE VISION", "HYBE", "SM Entertainment", "YG Entertainment"],
-["Combien de membres compte le groupe LNGSHOT ?", "4", "5", "7", "9"],
-["Comment s'appellent les fans de LNGSHOT ?", "SHOTTIES", "ARMY", "BLINK", "STAY"],
 ["Lequel de ces groupes appartient à l'agence YG Entertainment ?", "TREASURE", "ILLIT", "Stray Kids", "Hearts2Hearts"],
 ["Quel groupe a sorti la chanson « BAD » en 2026 ?", "ATEEZ", "A2O Soul", "NewJeans", "TUIDE"],
-["Qu'est-ce qu'un « maknae » dans la K-pop ?", "Le plus jeune membre du groupe", "Une agence", "Une chanson célèbre", "Un lightstick"],
-["Lequel de ces artistes est membre de Stray Kids ?", "Seungmin", "Keonho", "Sunghoon", "Moka"],
+["De quel pays est originaire Lisa, membre de BLACKPINK ?", "La Thaïlande", "La Corée du Sud", "Le Japon", "L'Australie"],
+["Avec quel chanteur américain Rosé (BLACKPINK) a-t-elle sorti le tube « APT. » ?", "Bruno Mars", "The Weeknd", "Justin Bieber", "Charlie Puth"],
+["Qui est le leader du groupe BTS ?", "RM", "Jungkook", "Jimin", "Jin"],
+["Qui est le leader du groupe Stray Kids ?", "Bang Chan", "Felix", "Hyunjin", "Seungmin"],
+["Qui est la leader du groupe TWICE ?", "Jihyo", "Nayeon", "Momo", "Sana"],
+["Qui est la leader du groupe aespa ?", "Karina", "Winter", "Giselle", "Ningning"],
+["Qui est le leader historique du groupe BIGBANG ?", "G-Dragon", "Taeyang", "Daesung", "PSY"],
+["Qui est le leader du groupe ATEEZ ?", "Hongjoong", "San", "Mingi", "Wooyoung"],
+["Qui est la leader du groupe (G)I-DLE ?", "Soyeon", "Miyeon", "Minnie", "Yuqi"],
+["Qui est la leader du groupe LE SSERAFIM ?", "Chaewon", "Sakura", "Kazuha", "Yunjin"],
+["Qui est la leader du groupe ITZY ?", "Yeji", "Ryujin", "Lia", "Yuna"],
+["Qui est la leader du groupe IVE ?", "An Yujin", "Wonyoung", "Rei", "Gaeul"],
+["Quelle star solo coréenne, aussi actrice, est célèbre pour « Good Day » et « Blueming » ?", "IU", "Taeyeon", "Sunmi", "Chungha"],
+["Dans quel pays a grandi Felix, membre de Stray Kids ?", "L'Australie", "Le Canada", "Les États-Unis", "Le Japon"],
+["De quel pays est originaire Sakura, membre de LE SSERAFIM ?", "Le Japon", "La Corée du Sud", "Taïwan", "La Thaïlande"],
+["De quel pays ou territoire est originaire Tzuyu, membre de TWICE ?", "Taïwan", "Le Japon", "La Thaïlande", "La Corée du Sud"],
+["Quel membre de BTS a sorti le tube solo « Seven » ?", "Jungkook", "V", "Suga", "J-Hope"],
+["Quelle membre de BLACKPINK a sorti le titre solo « MONEY » ?", "Lisa", "Jennie", "Rosé", "Jisoo"],
+["Quelle membre de BLACKPINK a sorti le titre solo « FLOWER » ?", "Jisoo", "Lisa", "Jennie", "Rosé"],
+["Quelle membre de BLACKPINK a sorti le titre solo « SOLO » en 2018 ?", "Jennie", "Rosé", "Jisoo", "Lisa"]
 ],
 "Sport": [
 ["Quelle est la distance d'un marathon, environ ?", "42 km", "26 km", "32 km", "52 km"],
@@ -2489,8 +2548,10 @@ var PAIRS_CINEMA = [["Titanic","James Cameron"],["Avatar","James Cameron"],["Inc
 var PAIRS_STARS = [["Daniel Radcliffe","Harry Potter"],["Emma Watson","Hermione Granger"],["Rupert Grint","Ron Weasley"],["Leonardo DiCaprio","Jack Dawson"],["Kate Winslet","Rose DeWitt"],["Robert Downey Jr.","Tony Stark"],["Chris Evans","Steve Rogers"],["Scarlett Johansson","Natasha Romanoff"],["Tom Holland","Peter Parker"],["Gal Gadot","Diana Prince"],["Jennifer Lawrence","Katniss Everdeen"],["Kristen Stewart","Bella Swan"],["Robert Pattinson","Edward Cullen"],["Jenna Ortega","Mercredi Addams"],["Millie Bobby Brown","Eleven"],["Bryan Cranston","Walter White"],["Emilia Clarke","Daenerys Targaryen"],["Kit Harington","Jon Snow"],["Omar Sy","Driss"],["Audrey Tautou","Amélie Poulain"],["Jean Dujardin","Hubert Bonisseur de La Bath"],["Dany Boon","Antoine Bailleul"],["Kad Merad","Philippe Abrams"],["Zendaya","Chani"],["Timothée Chalamet","Paul Atréides"]];
 var PAIRS_INSTRUMENTS = [["violon","cordes"],["alto","cordes"],["violoncelle","cordes"],["contrebasse","cordes"],["guitare","cordes"],["harpe","cordes"],["piano","clavier"],["orgue","clavier"],["synthétiseur","clavier électronique"],["trompette","cuivres"],["trombone","cuivres"],["cor","cuivres"],["tuba","cuivres"],["flûte traversière","bois"],["clarinette","bois"],["hautbois","bois"],["basson","bois"],["saxophone","bois"],["batterie","percussions"],["xylophone","percussions"],["timbales","percussions"],["djembé","percussions"]];
 var PAIRS_COMPOSITEURS = [["Ludwig van Beethoven","Symphonie n° 9"],["Wolfgang Amadeus Mozart","La Flûte enchantée"],["Jean-Sébastien Bach","Le Clavier bien tempéré"],["Claude Debussy","Clair de lune"],["Maurice Ravel","Boléro"],["Antonio Vivaldi","Les Quatre Saisons"],["Georg Friedrich Haendel","Le Messie"],["Piotr Ilitch Tchaïkovski","Le Lac des cygnes"],["Igor Stravinsky","Le Sacre du printemps"],["Georges Bizet","Carmen"],["Giuseppe Verdi","Aïda"],["Franz Schubert","La Truite"],["Frédéric Chopin","Nocturnes"],["Camille Saint-Saëns","Le Carnaval des animaux"]];
-var PAIRS_KPOP_MOTS = [["annyeong","bonjour"],["sarang","amour"],["chingu","ami"],["gamsahamnida","merci"],["haengbok","bonheur"],["byeol","étoile"],["dal","lune"],["hae","soleil"],["bada","mer"],["haneul","ciel"],["kkum","rêve"],["norae","chanson"],["chum","danse"],["useum","sourire"],["bom","printemps"],["yeoreum","été"],["gaeul","automne"],["gyeoul","hiver"],["oneul","aujourd'hui"],["naeil","demain"],["eoje","hier"],["jigeum","maintenant"],["yeogi","ici"],["maeum","cœur"]];
-var PAIRS_KPOP_AGENCES = [["BTS","HYBE"],["BLACKPINK","YG Entertainment"],["TWICE","JYP Entertainment"],["EXO","SM Entertainment"],["Red Velvet","SM Entertainment"],["aespa","SM Entertainment"],["ITZY","JYP Entertainment"],["Stray Kids","JYP Entertainment"],["SEVENTEEN","Pledis Entertainment"],["LE SSERAFIM","Source Music"],["NewJeans","ADOR"],["IVE","Starship Entertainment"],["(G)I-dle","Cube Entertainment"],["ATEEZ","KQ Entertainment"],["ENHYPEN","Belift Lab"],["TXT","Big Hit Music"]];
+var PAIRS_KPOP_AGENCES = [["BTS","HYBE"],["BLACKPINK","YG Entertainment"],["TWICE","JYP Entertainment"],["EXO","SM Entertainment"],["Red Velvet","SM Entertainment"],["aespa","SM Entertainment"],["ITZY","JYP Entertainment"],["Stray Kids","JYP Entertainment"],["SEVENTEEN","Pledis Entertainment"],["LE SSERAFIM","Source Music"],["NewJeans","ADOR"],["IVE","Starship Entertainment"],["(G)I-DLE","Cube Entertainment"],["ATEEZ","KQ Entertainment"],["ENHYPEN","Belift Lab"],["TXT","Big Hit Music"],["TREASURE","YG Entertainment"],["ILLIT","Belift Lab"],["LNGSHOT","MORE VISION"]];
+var PAIRS_KPOP_FANDOMS = [["BTS","ARMY"],["BLACKPINK","BLINK"],["TWICE","ONCE"],["Stray Kids","STAY"],["SEVENTEEN","CARAT"],["EXO","EXO-L"],["aespa","MY"],["TXT","MOA"],["ENHYPEN","ENGENE"],["ATEEZ","ATINY"],["IVE","DIVE"],["LE SSERAFIM","FEARNOT"],["NewJeans","Bunnies"],["ITZY","MIDZY"],["Red Velvet","ReVeluv"],["BIGBANG","V.I.P"],["SHINee","Shawol"],["NCT","NCTzen"],["TREASURE","TEUME"],["ILLIT","GLLIT"],["LNGSHOT","SHOTTIES"]];
+var PAIRS_KPOP_MEMBRES = [["Jungkook","BTS"],["Jimin","BTS"],["Suga","BTS"],["RM","BTS"],["J-Hope","BTS"],["Jin","BTS"],["V (Kim Taehyung)","BTS"],["Jisoo","BLACKPINK"],["Jennie","BLACKPINK"],["Rosé","BLACKPINK"],["Lisa","BLACKPINK"],["Bang Chan","Stray Kids"],["Felix","Stray Kids"],["Hyunjin","Stray Kids"],["Seungmin","Stray Kids"],["Han","Stray Kids"],["Nayeon","TWICE"],["Momo","TWICE"],["Sana","TWICE"],["Jihyo","TWICE"],["Tzuyu","TWICE"],["Karina","aespa"],["Winter","aespa"],["Giselle","aespa"],["Ningning","aespa"],["Wonyoung","IVE"],["An Yujin","IVE"],["Rei","IVE"],["Sakura","LE SSERAFIM"],["Chaewon","LE SSERAFIM"],["Kazuha","LE SSERAFIM"],["Minji","NewJeans"],["Hanni","NewJeans"],["Danielle","NewJeans"],["Haerin","NewJeans"],["G-Dragon","BIGBANG"],["Taeyang","BIGBANG"],["Daesung","BIGBANG"],["Taemin","SHINee"],["Baekhyun","EXO"],["Kai","EXO"],["Yeji","ITZY"],["Ryujin","ITZY"],["Hongjoong","ATEEZ"],["San","ATEEZ"],["Yeonjun","TXT"],["Soobin","TXT"],["Sunghoon","ENHYPEN"],["Heeseung","ENHYPEN"],["Soyeon","(G)I-DLE"],["Miyeon","(G)I-DLE"],["Mingyu","SEVENTEEN"],["Woozi","SEVENTEEN"],["Hoshi","SEVENTEEN"],["Irene","Red Velvet"],["Seulgi","Red Velvet"],["Wonhee","ILLIT"],["Moka","ILLIT"]];
+var PAIRS_KPOP_TUBES = [["Butter","BTS"],["Fake Love","BTS"],["DDU-DU DDU-DU","BLACKPINK"],["Kill This Love","BLACKPINK"],["Pink Venom","BLACKPINK"],["Fancy","TWICE"],["TT","TWICE"],["What is Love?","TWICE"],["Thunderous","Stray Kids"],["LALALALA","Stray Kids"],["Next Level","aespa"],["Supernova","aespa"],["Spicy","aespa"],["After LIKE","IVE"],["I AM","IVE"],["ANTIFRAGILE","LE SSERAFIM"],["FEARLESS","LE SSERAFIM"],["UNFORGIVEN","LE SSERAFIM"],["OMG","NewJeans"],["Super Shy","NewJeans"],["WANNABE","ITZY"],["DALLA DALLA","ITZY"],["Psycho","Red Velvet"],["Bad Boy","Red Velvet"],["Love Shot","EXO"],["Growl","EXO"],["Very Nice (Aju Nice)","SEVENTEEN"],["Super","SEVENTEEN"],["Bouncy","ATEEZ"],["Wonderland","ATEEZ"],["Bite Me","ENHYPEN"],["Drunk-Dazed","ENHYPEN"],["Tomboy","(G)I-DLE"],["Queencard","(G)I-DLE"],["Magnetic","ILLIT"],["Replay","SHINee"],["Sugar Rush Ride","TXT"],["Seven","Jungkook"],["APT.","Rosé"],["MONEY","Lisa"],["SOLO","Jennie"],["FLOWER","Jisoo"]];
 var PAIRS_SPORT = [["Coupe du monde de football","football"],["Roland-Garros","tennis"],["Tour de France","cyclisme"],["Super Bowl","football américain"],["Coupe Stanley","hockey sur glace"],["Ligue des champions","football"],["Wimbledon","tennis"],["Masters d'Augusta","golf"],["Dakar","rallye-raid"],["24 Heures du Mans","course automobile d'endurance"],["Vendée Globe","voile"],["Coupe du monde de rugby","rugby à XV"],["Ligue 1","football"],["NBA","basket-ball"],["NHL","hockey sur glace"],["MLB","baseball"],["NFL","football américain"],["Grand Prix de Monaco","Formule 1"],["Marathon de Paris","course à pied"],["Championnats du monde d'athlétisme","athlétisme"],["Coupe Davis","tennis"],["Ryder Cup","golf"],["Ligue des champions de handball","handball"],["Tournoi des Six Nations","rugby à XV"]];
 var PAIRS_ANIMAUX_PETITS = [["vache","veau"],["cheval","poulain"],["mouton","agneau"],["chèvre","chevreau"],["cochon","porcelet"],["chien","chiot"],["chat","chaton"],["lion","lionceau"],["tigre","tigreau"],["ours","ourson"],["loup","louveteau"],["renard","renardeau"],["cerf","faon"],["éléphant","éléphanteau"],["girafe","girafeau"],["zèbre","zébreau"],["âne","ânon"],["poule","poussin"],["canard","caneton"],["oie","oison"],["grenouille","têtard"],["papillon","chenille"]];
 var PAIRS_ANIMAUX_CRIS = [["chien","aboiement"],["chat","miaulement"],["vache","meuglement"],["cheval","hennissement"],["mouton","bêlement"],["âne","braiment"],["lion","rugissement"],["loup","hurlement"],["grenouille","coassement"],["canard","cancanement"],["souris","couinement"],["éléphant","barrissement"],["cerf","brame"],["corbeau","croassement"],["hibou","hululement"],["abeille","bourdonnement"],["serpent","sifflement"],["coq","cocorico"]];
@@ -2562,8 +2623,10 @@ var EXTRA_POOL = {
   "Stars": genPairQuestions(PAIRS_STARS, "Quel personnage célèbre incarne {a} ?", "Qui incarne {b} ?"),
   "Musique": genPairQuestions(PAIRS_INSTRUMENTS, "À quelle famille d'instruments appartient : {a} ?", null)
     .concat(genPairQuestions(PAIRS_COMPOSITEURS, "Quelle œuvre célèbre a composé {a} ?", "Qui a composé « {b} » ?")),
-  "K-pop": genPairQuestions(PAIRS_KPOP_MOTS, "Que signifie le mot coréen « {a} » ?", "Comment dit-on « {b} » en coréen (romanisé) ?")
-    .concat(genPairQuestions(PAIRS_KPOP_AGENCES, "De quelle agence fait partie le groupe {a} ?", "Lequel de ces groupes fait partie de l'agence {b} ?")),
+  "K-pop": genPairQuestions(PAIRS_KPOP_AGENCES, "De quelle agence fait partie le groupe {a} ?", "Lequel de ces groupes fait partie de l'agence {b} ?")
+    .concat(genPairQuestions(PAIRS_KPOP_FANDOMS, "Comment s'appellent les fans du groupe {a} ?", "De quel groupe de K-pop les fans s'appellent-ils « {b} » ?"))
+    .concat(genPairQuestions(PAIRS_KPOP_MEMBRES, "De quel groupe de K-pop fait partie {a} ?", "Lequel de ces artistes est membre du groupe {b} ?"))
+    .concat(genPairQuestions(PAIRS_KPOP_TUBES, "Qui interprète le titre K-pop « {a} » ?", "Lequel de ces titres est interprété par {b} ?")),
   "Sport": genPairQuestions(PAIRS_SPORT, "De quel sport fait partie la compétition : {a} ?", "Laquelle de ces compétitions concerne le sport suivant : {b} ?"),
   "Animaux": genPairQuestions(PAIRS_ANIMAUX_PETITS, "Comment s'appelle le petit de cet animal : {a} ?", "De quel animal le petit s'appelle-t-il « {b} » ?")
     .concat(genPairQuestions(PAIRS_ANIMAUX_CRIS, "Comment s'appelle le cri de cet animal : {a} ?", "Quel animal pousse ce cri : {b} ?")),
@@ -2737,6 +2800,11 @@ function drawQuestions(cats, total) {
 function specialLabel(special) {
   if (special === "bonus") return "⭐ BONUS · points doublés si tu trouves !";
   if (special === "malus") return "💥 MALUS · −400 points si tu te trompes !";
+  return "";
+}
+function specialChipLabel(special) {
+  if (special === "bonus") return "⭐ BONUS ×2";
+  if (special === "malus") return "💥 MALUS −400";
   return "";
 }
 function gainText(gain) {
@@ -3655,7 +3723,7 @@ var QUESTION_VISUAL_RULES = [
   [/tennis|roland-garros|wimbledon/i, "🎾", "Tennis"], [/basket|nba/i, "🏀", "Basket"],
   [/formule 1|grand prix|pilote/i, "🏎️", "Course"], [/olympique|médaille/i, "🥇", "Jeux olympiques"],
   [/guitare|rock/i, "🎸", "Guitare"], [/piano|compositeur|symphonie/i, "🎹", "Piano"],
-  [/micro|chanteur|chanteuse|album|single/i, "🎤", "Scène"], [/lightstick|maknae|bias|idol|groupe/i, "✨", "Idols"],
+  [/micro|chanteur|chanteuse|album|single/i, "🎤", "Scène"], [/idol|groupe|fans|agence|leader|bts|blackpink|stray kids|twice|aespa|newjeans|ateez|bigbang|seventeen|k-pop/i, "✨", "K-pop"],
   [/dragon|magie|sorcier|vampire/i, "🐉", "Fantastique"], [/prison|évasion/i, "🔐", "Évasion"],
   [/zombie|monstre|horreur/i, "🧟", "Frissons"], [/super-héros|marvel|batman|spider/i, "🦸", "Héros"],
   [/robot|intelligence artificielle|ordinateur/i, "🤖", "Techno"], [/voiture|moteur/i, "🚗", "Route"],
@@ -3766,7 +3834,7 @@ function renderGame(state) {
     html += '<div class="game-head">' +
       '<span class="chip">Question ' + (state.qi + 1) + " / " + state.total + "</span>" +
       '<span class="chip"><span class="cat-dot" style="background:' + fam.color + '"></span>' + esc(state.cat) + "</span>" +
-      (state.special ? '<span class="chip special-' + state.special + '">' + specialLabel(state.special) + "</span>" : "") +
+      (state.special ? '<span class="chip special-' + state.special + '" title="' + esc(specialLabel(state.special)) + '">' + specialChipLabel(state.special) + "</span>" : "") +
       (role === "host" ? '<button class="pause-btn" id="pauseBtn" type="button">' + (state.paused ? "▶️ Reprendre" : "⏸️ Pause") + "</button>" : "") +
       "</div>";
     html += '<div class="timer-row"><div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>' +
@@ -3837,9 +3905,9 @@ function myName(state, myId) {
 }
 function answeredNamesHtml(state) {
   var connected = state.players.filter(function (p) { return p.connected; });
-  if (!connected.length) return '<span class="answered-label">Réponses :</span><span class="answered-name waiting">en attente de joueurs…</span>';
+  if (!connected.length) return '<span class="answered-label">Réponses :</span><span class="answered-name pending">en attente de joueurs…</span>';
   return '<span class="answered-label">Réponses :</span>' + connected.map(function (p) {
-    return '<span class="answered-name ' + (p.answered ? "done" : "waiting") + '">' +
+    return '<span class="answered-name ' + (p.answered ? "done" : "pending") + '">' +
       (p.answered ? "✓ " : "… ") + playerLabelHtml(p) + "</span>";
   }).join("");
 }
