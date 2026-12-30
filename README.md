@@ -255,3 +255,17 @@ filtré entre 55 Hz et 11 kHz, assez clair sans agressivité, et les
 niveaux du menu, des questions et de la tension finale sont
 rééquilibrés. Aucun nouvel APK requis : l'application Android TV
 profitera de la v24 automatiquement après le push.
+
+## v25 : musique d'ambiance feutrée (anti-stridence)
+
+Correction du rendu trop strident sur les haut-parleurs de télé : le
+filtre passe-bas de la musique descend de 11 kHz à 1 650 Hz (passe-haut
+à 60 Hz), les ondes `triangle` métalliques sont remplacées par des
+ondes `sine` pures (note type piano électrique avec une 2e harmonique
+très brève uniquement sous 520 Hz), et les accords/arpèges du menu et
+des questions descendent d'une octave. Les percussions sont adoucies
+(kick sinus glissé et charleston filtré plus bas), le bip aigu à
+1 568 Hz du mode tension devient une pulsation grave/médium, et les
+effets sonores sont également adoucis en `sine`. Aucun nouvel APK
+requis : l'application Android TV profitera de la v25 automatiquement
+après le push.
