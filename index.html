@@ -1864,6 +1864,173 @@
     overflow: hidden;
     font-size: clamp(13px, 2.2dvh, 21px);
   }
+
+  /* ===== v31 : mode Fun (Uno), jokers, switch, glaçon, séries & trophées ===== */
+  #segFun { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 700px) {
+    #screen-home .card:first-child { grid-template-rows: repeat(13, auto); }
+    #screen-home .opt-fun { grid-column: 1 / -1; grid-row: 8; }
+    #segFun { grid-column: 1 / -1; grid-row: 9; }
+    #screen-home .opt-cats { grid-column: 1 / -1; grid-row: 10; }
+    #catGrid { grid-column: 1 / -1; grid-row: 11; }
+    #bankNote { grid-column: 1 / -1; grid-row: 12; }
+    #createBtn { grid-column: 1 / -1; grid-row: 13; }
+  }
+  html[data-quiz-tv="1"] #screen-home .card:first-child {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto 0 auto auto 0 auto minmax(0, 1fr) 0 auto;
+  }
+  html[data-quiz-tv="1"] #screen-home .opt-duration { grid-column: 1; grid-row: 3; }
+  html[data-quiz-tv="1"] #screen-home .opt-time { grid-column: 2; grid-row: 3; }
+  html[data-quiz-tv="1"] #screen-home .opt-voice { grid-column: 3; grid-row: 3; }
+  html[data-quiz-tv="1"] #screen-home .opt-images { grid-column: 4; grid-row: 3; }
+  html[data-quiz-tv="1"] #screen-home .opt-fun { grid-column: 5; grid-row: 3; }
+  html[data-quiz-tv="1"] #segQuestions { grid-column: 1; grid-row: 4; }
+  html[data-quiz-tv="1"] #segTemps { grid-column: 2; grid-row: 4; }
+  html[data-quiz-tv="1"] #segVoice { grid-column: 3; grid-row: 4; }
+  html[data-quiz-tv="1"] #segImages { grid-column: 4; grid-row: 4; }
+  html[data-quiz-tv="1"] #segFun { grid-column: 5; grid-row: 4; }
+  html[data-quiz-tv="1"] #screen-home .opt-cats { grid-column: 1 / -1; grid-row: 6; }
+  html[data-quiz-tv="1"] #catGrid { grid-column: 1 / -1; grid-row: 7; }
+  html[data-quiz-tv="1"] #createBtn { grid-column: 2 / 5; grid-row: 9; width: 100%; }
+  html[data-quiz-tv="1"] #segFun button { font-size: clamp(13px, 2.7dvh, 27px); }
+  html[data-quiz-tv="1"] #segFun button small { font-size: clamp(10px, 1.8dvh, 18px); }
+
+  /* Nouveaux badges de manches spéciales */
+  .chip.special-slow { background: linear-gradient(135deg, #10b981, #0d9488); color: #fff; border-color: #a7f3d0; box-shadow: 0 0 16px rgba(16,185,129,.65); }
+  .chip.special-switch { background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6); color: #fff; border-color: #fef08a; box-shadow: 0 0 20px rgba(236,72,153,.75); }
+  .chip.special-bomb { background: linear-gradient(135deg, #dc2626, #f97316); color: #fff; border-color: #fed7aa; box-shadow: 0 0 18px rgba(239,68,68,.7); }
+  .chip.special-fog { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff; border-color: #bae6fd; box-shadow: 0 0 18px rgba(56,189,248,.7); }
+  .chip.special-bet { background: linear-gradient(135deg, #eab308, #ca8a04); color: #422006; border-color: #fef9c3; box-shadow: 0 0 18px rgba(250,204,21,.75); }
+
+  /* Boutons d'action ultra-compacts dans .game-head (0 px retiré aux 4 gros boutons de réponse) */
+  .head-action-btn {
+    border: 2px solid #fef08a; background: linear-gradient(135deg, #facc15, #f59e0b);
+    color: #431407; border-radius: 999px; padding: 4px 12px; font-weight: 900;
+    font-size: 13.5px; white-space: nowrap; flex: none;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .head-action-btn.armed {
+    background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border-color: #bbf7d0;
+  }
+  .head-action-btn.fifty-btn {
+    background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; border-color: #bae6fd;
+  }
+  .head-action-btn:disabled { opacity: .45; cursor: default; }
+
+  /* Enveloppe des 4 réponses pour superposer le glaçon sans changer leur taille */
+  #screen-game .answers-wrap {
+    position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  }
+  #screen-game .answers-wrap .answers { flex: 1 1 auto; min-height: 0; }
+  .answer.eliminated {
+    opacity: .18 !important; filter: grayscale(1); text-decoration: line-through;
+    box-shadow: none !important;
+  }
+
+  /* Calque glaçon interactif (5 taps pour briser la glace) */
+  .ice-overlay {
+    position: absolute; inset: 0; z-index: 12; border-radius: 20px;
+    border: 4px solid #bae6fd;
+    background:
+      radial-gradient(circle at 22% 24%, rgba(255,255,255,.55), transparent 40%),
+      radial-gradient(circle at 80% 72%, rgba(186,230,253,.48), transparent 45%),
+      linear-gradient(145deg, rgba(14,165,233,.92), rgba(3,105,161,.95));
+    color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; padding: 16px; text-align: center; cursor: pointer;
+    box-shadow: inset 0 0 36px rgba(255,255,255,.42), 0 12px 30px rgba(3,105,161,.5);
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+  }
+  .ice-overlay:active { transform: scale(.985); }
+  .ice-icon { font-size: clamp(44px, 8vh, 72px); line-height: 1; }
+  .ice-title { font-family: "Baloo 2", sans-serif; font-size: clamp(20px, 3.6vh, 32px); font-weight: 800; line-height: 1.15; }
+  .ice-sub { font-size: clamp(14px, 2.2vh, 19px); font-weight: 900; color: #e0f2fe; }
+  .ice-count {
+    margin-top: 4px; padding: 6px 20px; border-radius: 999px;
+    background: #fff; color: #0369a1; font-family: "Baloo 2", sans-serif;
+    font-size: clamp(20px, 3.4vh, 30px); font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0,0,0,.25);
+  }
+  .ice-dots { display: flex; gap: 8px; margin-top: 2px; }
+  .ice-dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.92); transition: transform .12s, opacity .12s; }
+  .ice-dot.cracked { opacity: .25; transform: scale(.65); }
+
+  /* Badges flamme (série en feu) et glaçon sur les prénoms */
+  .streak-tag {
+    display: inline-flex; align-items: center; margin-left: 4px;
+    padding: 1px 6px; border-radius: 999px;
+    background: linear-gradient(135deg, #f97316, #ef4444); color: #fff;
+    font-size: .78em; font-weight: 900; line-height: 1.25; vertical-align: middle;
+  }
+  .ice-tag { display: inline-block; margin-left: 3px; }
+
+  /* Bandeaux événements spéciaux sur l'écran entre deux questions (Switch Uno & Réponse la plus nulle) */
+  .fun-event-banner {
+    border-radius: 16px; padding: clamp(7px, 1.3vh, 13px) clamp(12px, 2vw, 22px);
+    text-align: center; font-weight: 900; line-height: 1.3;
+    font-size: clamp(13.5px, 2.2vh, 21px);
+  }
+  .fun-event-banner.switch-ev {
+    background: linear-gradient(135deg, #f59e0b, #ec4899, #7c3aed);
+    color: #fff; border: 2.5px solid #fef08a;
+    box-shadow: 0 8px 24px rgba(236,72,153,.45);
+  }
+  .fun-event-banner.nul-ev {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #78350f; border: 2px solid #f59e0b;
+  }
+  .fun-event-banner small { display: block; font-size: .86em; opacity: .94; margin-top: 2px; font-weight: 800; }
+
+  /* Barre de jokers du joueur sur l'écran entre deux questions (ne touche jamais les 4 boutons de réponse) */
+  .joker-bar {
+    display: flex; align-items: center; gap: 7px; flex-wrap: nowrap;
+    background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.32);
+    border-radius: 16px; padding: 6px 8px; flex: 0 0 auto;
+  }
+  .joker-bar-label { color: #fde68a; font-weight: 900; font-size: 13px; white-space: nowrap; flex: none; }
+  .joker-btn {
+    flex: 1 1 0; min-width: 0; min-height: 42px; padding: 5px 8px;
+    border-radius: 12px; border: 2px solid rgba(255,255,255,.45);
+    background: #fff; color: #312e81; font-weight: 900; font-size: 13.5px;
+    line-height: 1.15; text-align: center;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .joker-btn small { display: block; font-size: 10.5px; font-weight: 800; color: #6d28d9; margin-top: 1px; }
+  .joker-btn.armed { background: #fef08a; border-color: #f59e0b; color: #431407; }
+  .joker-btn.armed small { color: #9a3412; }
+  .joker-btn:disabled { opacity: .45; background: rgba(255,255,255,.65); color: #64748b; }
+  @media (max-width: 440px) {
+    .joker-bar-label { display: none; }
+    .joker-btn { font-size: 12.5px; padding: 5px 4px; }
+    .joker-btn small { font-size: 10px; }
+  }
+
+  /* Modale choix de cible pour 🧊 Bloquer */
+  .target-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+  .target-btn {
+    width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 14px;
+    border: 2.5px solid #bae6fd; background: #f0f9ff; color: #0c4a6e;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-weight: 900; font-size: 17px; text-align: left;
+    touch-action: manipulation;
+  }
+  .target-btn:active { background: #bae6fd; }
+  .target-btn .target-score { font-family: "Baloo 2", sans-serif; color: #0284c7; font-size: 18px; white-space: nowrap; }
+
+  /* Trophées drôles sur le podium */
+  .awards-row {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    margin: 2px auto 4px; max-width: 960px;
+  }
+  .award-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #ede9fe; border: 1.5px solid #c4b5fd; color: #3b0764;
+    border-radius: 999px; padding: 4px 12px; font-weight: 900;
+    font-size: clamp(11.5px, 1.8vh, 17px); font-size: clamp(11.5px, 1.8dvh, 17px);
+    line-height: 1.2;
+  }
+  .award-pill b { color: #6d28d9; }
 </style>
 </head>
 <body>
@@ -1872,7 +2039,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v30</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v31</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -1926,6 +2093,11 @@
           <button type="button" data-value="0" aria-pressed="false">Non<small>texte seul</small></button>
         </div>
         <div class="voice-note">Illustrations générées dans la page : aucun lien externe, donc pas d'image cassée ni de ralentissement.</div>
+        <div class="opt-label opt-fun">Ambiance du jeu</div>
+        <div class="seg" id="segFun" role="group" aria-label="Ambiance : Fun avec switch Uno et jokers, ou Classique">
+          <button type="button" data-value="1" aria-pressed="true">🎉 Fun<small>Uno &amp; jokers</small></button>
+          <button type="button" data-value="0" aria-pressed="false">🎯 Classique<small>sans jokers</small></button>
+        </div>
         <div class="opt-label opt-cats">Catégories
           <span class="cat-actions"><button class="mini-btn" id="allCatsBtn" type="button">Toutes</button><button class="mini-btn" id="noCatsBtn" type="button">Tout décocher</button></span>
         </div>
@@ -1945,7 +2117,7 @@
         <div class="emoji-grid" id="emojiGrid" role="radiogroup" aria-label="Choisis un emoji drôle qui te caractérise"></div>
         <button class="big-btn blue" id="joinBtn" type="button">Rejoindre</button>
         <div class="how" style="grid-template-columns:1fr; margin-top:18px">
-          <div style="background:#eef2ff;border-color:#e0e7ff;color:#3730a3"><b style="color:#6d28d9">Le principe :</b> les questions défilent sur la télé, chacun répond au tactile sur son téléphone. Chaque joueur répond sur son téléphone. Bonne réponse = de 100 à 1 000 points selon ta rapidité. La question va toujours jusqu'au bout du chrono, puis la suivante arrive automatiquement. Attention aux questions ⭐ BONUS (points doublés) et 💥 MALUS (points perdus si tu te trompes) !</div>
+          <div style="background:#eef2ff;border-color:#e0e7ff;color:#3730a3"><b style="color:#6d28d9">Le principe :</b> les questions défilent sur la télé, chacun répond au tactile sur son téléphone. Chaque joueur répond sur son téléphone. Bonne réponse = de 100 à 1 000 points selon ta rapidité. La question va toujours jusqu'au bout du chrono, puis la suivante arrive automatiquement. En mode 🎉 Fun : manches ⭐ BONUS, 💥 MALUS, 🔄 SWITCH UNO, 🐢 PLUS LENT, 💣 BOMBE LEADER, 🌀 BROUILLARD, 🎰 QUITTE OU DOUBLE, séries 🔥 et 3 jokers (🧊 Bloquer, 🥷 Braquage, ✂️ 50/50) !</div>
         </div>
       </section>
     </div>
@@ -1984,7 +2156,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v30 · police des questions réduite, podium final lisible, K-pop groupes & stars et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v31 · mode Fun (Uno & jokers), +240 questions, switch des scores, glaçon, trophées et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -2002,10 +2174,20 @@
     </div>
   </div>
 </div>
+<div class="modal-backdrop hidden" id="targetModal" role="dialog" aria-modal="true" aria-labelledby="targetTitle">
+  <div class="modal-card" style="width:min(520px,100%)">
+    <div class="modal-head">
+      <h2 id="targetTitle">🧊 Qui veux-tu bloquer ?</h2>
+      <button class="modal-close-btn" id="closeTargetBtn" type="button">✕</button>
+    </div>
+    <p class="sub" style="margin:0">À la question suivante, sa zone de réponses sera gelée : il devra tapoter 5 fois vite pour briser la glace !</p>
+    <div class="target-list" id="targetList"></div>
+  </div>
+</div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v30 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v31 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -2082,7 +2264,22 @@ var BANK = {
 ["🤪 Si un hibou travaillait de jour, que lui faudrait-il ?", "Des lunettes de soleil et beaucoup de café", "Un réveil géant", "Un chapeau de paille", "Des vacances"],
 ["🤪 Pourquoi les vagues reviennent-elles toujours sur la plage ?", "Parce qu'elles ont oublié quelque chose", "Parce qu'elles aiment le sable", "Parce qu'elles font leur sport", "Parce qu'elles cherchent les coquillages"],
 ["🤪 Que fait une tortue quand elle est pressée ?", "Elle met ses baskets… et avance quand même doucement", "Elle appelle un taxi", "Elle court très vite", "Elle prend l'avion"],
-["🤪 Si tu devais inventer un animal absurde, ce serait lequel ?", "Un lapin avec des ailes de papillon", "Un poisson à roulettes", "Un chat qui miaule en chantant", "Toutes ces réponses à la fois"]
+["🤪 Si tu devais inventer un animal absurde, ce serait lequel ?", "Un lapin avec des ailes de papillon", "Un poisson à roulettes", "Un chat qui miaule en chantant", "Toutes ces réponses à la fois"],
+["🤪 Si une pizza pouvait voter, pour qui voterait-elle ?", "Pour le parti de la pâte fine et du fromage double", "Pour le brocoli vapeur", "Pour le congélateur", "Pour les ciseaux à papier"],
+["🤪 Que fait un réveil quand il prend sa retraite ?", "Il fait enfin la grasse matinée", "Il court un marathon", "Il apprend à nager", "Il devient parapluie"],
+["🤪 Si un grille-pain partait en vacances, que prendrait-il dans sa valise ?", "De la crème solaire et deux tartines", "Des skis de fond", "Un tuba et un piano", "Une botte de foin"],
+["🤪 Pourquoi le canapé ne fait-il jamais de sport ?", "Parce qu'il a déjà un métier très fatigant : soutenir toute la famille", "Parce qu'il n'a pas de survêtement", "Parce qu'il a peur du ballon", "Parce qu'il préfère conduire"],
+["🤪 Que dit un cactus quand on lui propose un câlin ?", "« Attention, je suis un peu piquant le matin ! »", "« Je préfère la neige »", "« Passe-moi une écharpe »", "« Je suis un poisson »"],
+["🤪 Si un aspirateur ouvrait un restaurant, quelle serait sa spécialité ?", "Les miettes soufflées du tapis", "La tarte aux nuages", "La soupe de cailloux", "Les glaces au vent"],
+["🤪 Pourquoi les pigeons hochent-ils la tête en marchant ?", "Parce qu'ils écoutent de la musique imaginaire", "Pour compter leurs pas", "Parce qu'ils ont oublié leurs lunettes", "Pour saluer les feux rouges"],
+["🤪 Que fait un glaçon quand il est stressé ?", "Il fond de panique", "Il met un manteau", "Il prend un bus", "Il chante de l'opéra"],
+["🤪 Si une chèvre devenait DJ, quel serait son nom de scène ?", "DJ Bêêê-toven", "DJ Chaussette", "DJ Frigo", "DJ Parapluie"],
+["🤪 Pourquoi le frigo s'allume-t-il dès qu'on ouvre la porte ?", "Pour que les yaourts puissent faire leur spectacle", "Pour lire la notice", "Parce qu'il a peur du noir", "Pour bronzer le beurre"],
+["🤪 Que dit un oreiller au matelas le dimanche matin ?", "« Allez, encore cinq minutes ! »", "« On part à la plage »", "« Passe-moi le sel »", "« Je vais au travail »"],
+["🤪 Si un lama lançait sa marque de mode, qu'est-ce qui se vendrait le mieux ?", "Les pulls ultra-moelleux qui crachent le style", "Les palmes en bois", "Les parapluies troués", "Les casques de plongée"],
+["🤪 Pourquoi la télécommande se cache-t-elle toujours entre les coussins ?", "Pour jouer à cache-cache avec toute la maison", "Parce qu'elle a froid", "Pour écouter les secrets", "Parce qu'elle aime la poussière"],
+["🤪 Que fait une brosse à dents après un grand dîner ?", "Elle retrousse ses poils et attaque le service", "Elle part au cinéma", "Elle fait du vélo", "Elle tricote une écharpe"],
+["🤪 Si les spaghettis avaient un sport olympique, ce serait lequel ?", "La gymnastique en sauce tomate", "Le saut à la perche", "Le curling sur glace", "La boxe poids lourd"]
 ],
 "Film": [
 ["Dans « Le Roi lion », comment s'appelle le lionceau héros ?", "Simba", "Mufasa", "Scar", "Timon"],
@@ -2100,7 +2297,22 @@ var BANK = {
 ["Dans « Encanto », quel est le don de Mirabel ?", "Elle n'en a pas reçu", "Elle parle aux animaux", "Elle est très forte", "Elle entend de très loin"],
 ["Quel film raconte l'histoire d'un bateau qui coule après avoir heurté un iceberg ?", "Titanic", "Avatar", "Jaws", "Poseidon"],
 ["Dans « Zootopie », quel animal est Judy Hopps ?", "Une lapine", "Une renarde", "Une souris", "Une chatte"],
-["Comment s'appelle le dragon de « Dragons » (How to Train Your Dragon) ?", "Krokmou", "Smaug", "Elliott", "Draco"]
+["Comment s'appelle le dragon de « Dragons » (How to Train Your Dragon) ?", "Krokmou", "Smaug", "Elliott", "Draco"],
+["Dans « Vice-Versa » (Inside Out), de quelle couleur est le personnage de Joie ?", "Jaune (avec les cheveux bleus)", "Rouge vif", "Vert pomme", "Violet foncé"],
+["Dans « Shrek », quel animal bavard accompagne toujours l'ogre ?", "Un âne", "Un chat", "Un cheval", "Un chien"],
+["Dans « Là-haut » (Up), comment Carl fait-il voler sa maison ?", "Avec des milliers de ballons gonflés à l'hélium", "Avec des réacteurs d'avion", "Avec des ailes géantes", "Grâce à un sortilège"],
+["Dans « Retour vers le futur », quelle voiture sert de machine à voyager dans le temps ?", "Une DeLorean", "Une Ferrari", "Une Coccinelle", "Une Mustang"],
+["Dans « Jurassic Park », à partir de quoi les scientifiques retrouvent-ils l'ADN de dinosaure ?", "D'un moustique piégé dans l'ambre", "D'un œuf gelé", "D'une plume fossile", "D'une météorite"],
+["Dans « Star Wars », qui prononce la réplique culte « Je suis ton père » ?", "Dark Vador", "Yoda", "Obi-Wan Kenobi", "Han Solo"],
+["Dans « Monstres et Cie », comment s'appelle le grand monstre bleu poilu ?", "Sulli", "Bob", "Randall", "Bouh"],
+["Dans « Les Indestructibles », quel est le pouvoir de Flèche, le fils ?", "Courir à une vitesse fulgurante", "Devenir invisible", "Tirer des lasers", "S'étirer à l'infini"],
+["Dans « E.T. l'extra-terrestre », que veut faire E.T. en pointant le ciel ?", "Téléphoner maison", "Manger des pizzas", "Devenir président", "Aller à l'école"],
+["Dans « Pirates des Caraïbes », comment s'appelle le bateau favori de Jack Sparrow ?", "Le Black Pearl", "Le Hollandais volant", "Le Titanic", "Le Nautilus"],
+["Dans « Indiana Jones », quel accessoire célèbre utilise-t-il toujours ?", "Un fouet", "Un sabre laser", "Un arc", "Un bouclier"],
+["Dans « Mulan », comment s'appelle le petit dragon rouge qui l'accompagne ?", "Mushu", "Krokmou", "Sisu", "Elliott"],
+["Dans « Cars », quel est le numéro de course de Flash McQueen ?", "95", "1", "42", "77"],
+["Dans « Matrix », quelle pilule Néo choisit-il pour découvrir la vérité ?", "La pilule rouge", "La pilule bleue", "La pilule verte", "La pilule jaune"],
+["Dans « Le Livre de la jungle », comment s'appelle l'ours jovial ami de Mowgli ?", "Baloo", "Bagheera", "Shere Khan", "Kaa"]
 ],
 "Série TV": [
 ["Dans « Stranger Things », comment s'appelle la ville de l'histoire ?", "Hawkins", "Riverdale", "Sunnydale", "Stars Hollow"],
@@ -2146,6 +2358,18 @@ var BANK = {
 ["Dans « Squid Game », quel numéro porte Seong Gi-hun ?", "456", "001", "067", "218"],
 ["Dans « Squid Game », quel est le premier jeu mortel ?", "1, 2, 3, soleil", "Le tir à la corde", "Les billes", "Le pont de verre"],
 ["Dans « Squid Game », combien de joueurs participent au début ?", "456", "100", "300", "500"],
+["Dans « La Casa de papel », comment les braqueurs choisissent-ils leurs noms de code ?", "Des noms de villes", "Des noms de planètes", "Des noms d'animaux", "Des noms de couleurs"],
+["Dans « Les Simpson », dans quelle ville vit la famille ?", "Springfield", "Shelbyville", "South Park", "Quahog"],
+["Dans « Peaky Blinders », dans quelle ville anglaise opère la famille Shelby ?", "Birmingham", "Londres", "Manchester", "Liverpool"],
+["Dans « Kaamelott », qui joue le roi Arthur ?", "Alexandre Astier", "Franck Pitiot", "Lionnel Astier", "Jean-Christophe Hembert"],
+["Dans « HPI », comment s'appelle l'héroïne jouée par Audrey Fleurot ?", "Morgane Alvaro", "Camille Laurent", "Chloé Saint-Laurent", "Astrid Nielsen"],
+["Dans « The Walking Dead », quel est le métier de Rick Grimes avant l'apocalypse ?", "Shérif adjoint", "Médecin", "Pompier", "Avocat"],
+["Dans « The Last of Us », quel acteur incarne Joel dans la série HBO ?", "Pedro Pascal", "Norman Reedus", "Bryan Cranston", "Kit Harington"],
+["Dans « Arcane », de quel jeu vidéo la série animée est-elle adaptée ?", "League of Legends", "Valorant", "Overwatch", "Fortnite"],
+["Dans « Lupin », de quel écrivain Assane Diop s'inspire-t-il pour ses coups ?", "Maurice Leblanc", "Victor Hugo", "Émile Zola", "Jules Verne"],
+["Dans « The Big Bang Theory », quelle expression lance Sheldon quand il fait une blague ?", "Bazinga !", "Eureka !", "Bingo !", "Bouyah !"],
+["Dans « Dragon Ball Z », combien de boules de cristal faut-il réunir pour invoquer Shenron ?", "7", "5", "9", "12"],
+["Dans « L'Attaque des Titans », comment s'appelle le héros principal ?", "Eren Jäger", "Levi Ackerman", "Mikasa", "Armin"]
 ],
 "Musique": [
 ["Combien de cordes possède une guitare classique ?", "6", "4", "5", "7"],
@@ -2163,7 +2387,22 @@ var BANK = {
 ["Qui a chanté « La Vie en rose » ?", "Édith Piaf", "Dalida", "France Gall", "Barbara"],
 ["Quel festival de musique a lieu chaque été à Belfort ?", "Les Eurockéennes", "Rock en Seine", "Les Vieilles Charrues", "Solidays"],
 ["Comment s'appelle le chanteur du groupe Queen ?", "Freddie Mercury", "David Bowie", "Elton John", "Mick Jagger"],
-["Quel style de musique est né à La Nouvelle-Orléans au début du XXe siècle ?", "Le jazz", "Le rock", "Le reggae", "La techno"]
+["Quel style de musique est né à La Nouvelle-Orléans au début du XXe siècle ?", "Le jazz", "Le rock", "Le reggae", "La techno"],
+["Quel groupe suédois a chanté « Dancing Queen » et « Mamma Mia » ?", "ABBA", "Queen", "Bee Gees", "Roxette"],
+["Qui est surnommé le « Roi de la Pop » ?", "Michael Jackson", "Elvis Presley", "Prince", "Stevie Wonder"],
+["Quel duo électro français masqué a signé « Get Lucky » et « Around the World » ?", "Daft Punk", "Justice", "Air", "Ofenbach"],
+["Quelle chanteuse a interprété « Rolling in the Deep » et « Someone Like You » ?", "Adele", "Amy Winehouse", "Sia", "Céline Dion"],
+["Qui a chanté « Bohemian Rhapsody » et « We Will Rock You » ?", "Queen", "The Beatles", "Pink Floyd", "U2"],
+["Quel chanteur français a chanté « L'Envie » et « Allumer le feu » ?", "Johnny Hallyday", "Jean-Jacques Goldman", "Florent Pagny", "Renaud"],
+["Quel rappeur français de Marseille a signé « Bande organisée » avec son collectif ?", "Jul", "Ninho", "Orelsan", "Nekfeu"],
+["Quel instrument écossais est constitué d'une poche d'air et de tuyaux ?", "La cornemuse", "L'accordéon", "Le hautbois", "La clarinette"],
+["Qui chante « Blinding Lights » ?", "The Weeknd", "Bruno Mars", "Drake", "Post Malone"],
+["Quelle chanteuse canadienne a chanté la chanson du film « Titanic » ?", "Céline Dion", "Shania Twain", "Avril Lavigne", "Alanis Morissette"],
+["Quel groupe de rock australien est célèbre pour « Highway to Hell » et « Thunderstruck » ?", "AC/DC", "Metallica", "Nirvana", "Guns N' Roses"],
+["Qui a chanté « Uptown Funk » avec Mark Ronson ?", "Bruno Mars", "Pharrell Williams", "Justin Timberlake", "Chris Brown"],
+["Quel chanteur français a composé et chanté « Je te donne » et « Quand la musique est bonne » ?", "Jean-Jacques Goldman", "Francis Cabrel", "Michel Berger", "Daniel Balavoine"],
+["Combien de lignes compte une portée musicale classique ?", "5", "4", "6", "7"],
+["Quel style de musique jamaïcain a été popularisé dans le monde par Bob Marley ?", "Le reggae", "La salsa", "Le blues", "Le flamenco"]
 ],
 "Cinéma": [
 ["Qui a réalisé « Avatar » et « Titanic » ?", "James Cameron", "Steven Spielberg", "Christopher Nolan", "Ridley Scott"],
@@ -2197,6 +2436,18 @@ var BANK = {
 ["Dans « Le Cinquième Élément », comment s'appelle le personnage joué par Milla Jovovich ?", "Leeloo", "Ruby Rhod", "Diva Plavalaguna", "Cornelius"],
 ["Dans « Le Cinquième Élément », quel acteur incarne Korben Dallas ?", "Bruce Willis", "Jean Reno", "Gary Oldman", "Chris Tucker"],
 ["Qui a réalisé « Le Cinquième Élément » ?", "Luc Besson", "Jean-Pierre Jeunet", "Ridley Scott", "James Cameron"],
+["Dans quelle saga de films entend-on « Que la Force soit avec toi » ?", "Star Wars", "Star Trek", "Dune", "Avatar"],
+["Quelle célèbre cérémonie américaine remet des statuettes dorées appelées Oscars ?", "Les Academy Awards", "Les Golden Globes", "Les Grammy Awards", "Les Emmy Awards"],
+["Qui a réalisé « Les Dents de la mer », « E.T. » et « Jurassic Park » ?", "Steven Spielberg", "George Lucas", "Martin Scorsese", "Tim Burton"],
+["Quel acteur incarne Jack Sparrow dans « Pirates des Caraïbes » ?", "Johnny Depp", "Orlando Bloom", "Brad Pitt", "Tom Cruise"],
+["Dans « Astérix et Obélix : Mission Cléopâtre », quel comédien joue Numérobis ?", "Jamel Debbouze", "Gérard Darmon", "Alain Chabat", "Édouard Baer"],
+["Qui a réalisé « Inception », « Interstellar » et « Oppenheimer » ?", "Christopher Nolan", "Denis Villeneuve", "David Fincher", "Ridley Scott"],
+["Dans « La Grande Vadrouille », quel duo mythique forme Louis de Funès ?", "Avec Bourvil", "Avec Fernandel", "Avec Jean Gabin", "Avec Coluche"],
+["Quel film coréen de Bong Joon-ho a remporté la Palme d'or et l'Oscar du meilleur film ?", "Parasite", "Old Boy", "Dernier train pour Busan", "Memories of Murder"],
+["Quel acteur joue le rôle principal dans la saga « Mission: Impossible » ?", "Tom Cruise", "Matt Damon", "Keanu Reeves", "Daniel Craig"],
+["Quel célèbre acteur muet incarnait le personnage de Charlot ?", "Charlie Chaplin", "Buster Keaton", "Harold Lloyd", "Stan Laurel"],
+["Dans quel film de 2023 Margot Robbie incarne-t-elle la poupée la plus célèbre du monde ?", "Barbie", "Wonka", "Wicked", "Cruella"],
+["Quel studio d'animation a créé « Shrek », « Madagascar » et « Kung Fu Panda » ?", "DreamWorks", "Pixar", "Ghibli", "Blue Sky"]
 ],
 "Stars": [
 ["Quelle chanteuse a mené la tournée mondiale « The Eras Tour » ?", "Taylor Swift", "Beyoncé", "Adele", "Rihanna"],
@@ -2212,7 +2463,22 @@ var BANK = {
 ["Quel footballeur français est surnommé « Kyky » ?", "Kylian Mbappé", "Antoine Griezmann", "Paul Pogba", "Olivier Giroud"],
 ["Qui a chanté « Poker Face » et « Shallow » ?", "Lady Gaga", "Katy Perry", "Miley Cyrus", "Britney Spears"],
 ["Quel acteur incarne Paul Atreides dans « Dune » ?", "Timothée Chalamet", "Tom Holland", "Austin Butler", "Jacob Elordi"],
-["Quelle chanteuse belge chante « Balance ton quoi » ?", "Angèle", "Stromae", "Damaris", "Alice on the Roof"]
+["Quelle chanteuse belge chante « Balance ton quoi » ?", "Angèle", "Stromae", "Damaris", "Alice on the Roof"],
+["Quel footballeur argentin a remporté 8 Ballons d'or ?", "Lionel Messi", "Cristiano Ronaldo", "Diego Maradona", "Neymar"],
+["Quel footballeur portugais est célèbre pour sa célébration « Siuuu » ?", "Cristiano Ronaldo", "Bruno Fernandes", "Pepe", "Luís Figo"],
+["Quel acteur incarne Iron Man dans les films Marvel ?", "Robert Downey Jr.", "Chris Evans", "Chris Hemsworth", "Mark Ruffalo"],
+["Quelle chanteuse américaine est surnommée « Queen Bey » ?", "Beyoncé", "Rihanna", "Taylor Swift", "Madonna"],
+["Quel youtubeur américain est célèbre pour ses défis géants et ses dons spectaculaires ?", "MrBeast", "PewDiePie", "Squeezie", "Logan Paul"],
+["Quel créateur de contenu français a organisé le GP Explorer au Mans ?", "Squeezie", "Inoxtag", "Michou", "Cyprien"],
+["Quel youtubeur français a gravi l'Everest pour son documentaire « Kaizen » ?", "Inoxtag", "Squeezie", "Tibo InShape", "Amixem"],
+["Quelle actrice joue Mercredi dans la série « Mercredi » sur Netflix ?", "Jenna Ortega", "Millie Bobby Brown", "Sadie Sink", "Zendaya"],
+["Quel basketteur français de plus de 2,20 m a été choisi n° 1 de la draft NBA 2023 ?", "Victor Wembanyama", "Tony Parker", "Rudy Gobert", "Evan Fournier"],
+["Quel acteur britannique incarne Spider-Man dans les films récents de Marvel ?", "Tom Holland", "Andrew Garfield", "Tobey Maguire", "Timothée Chalamet"],
+["Quelle chanteuse française a chanté « Dernière danse » ?", "Indila", "Louane", "Zaz", "Clara Luciani"],
+["Quel humoriste et acteur français a réalisé et joué dans « Bienvenue chez les Ch'tis » ?", "Dany Boon", "Kad Merad", "Gad Elmaleh", "Franck Dubosc"],
+["Quel chanteur britannique a commencé dans le groupe One Direction avant « Watermelon Sugar » ?", "Harry Styles", "Zayn Malik", "Niall Horan", "Ed Sheeran"],
+["Quelle chanteuse colombienne a chanté « Waka Waka » pour la Coupe du monde 2010 ?", "Shakira", "Karol G", "Rosalía", "Jennifer Lopez"],
+["Quel acteur incarne John Wick et Néo dans « Matrix » ?", "Keanu Reeves", "Brad Pitt", "Tom Hardy", "Jason Statham"]
 ],
 "K-pop": [
 ["Combien de membres compte le groupe BTS ?", "7", "5", "6", "9"],
@@ -2262,7 +2528,19 @@ var BANK = {
 ["Quel membre de BTS a sorti le tube solo « Seven » ?", "Jungkook", "V", "Suga", "J-Hope"],
 ["Quelle membre de BLACKPINK a sorti le titre solo « MONEY » ?", "Lisa", "Jennie", "Rosé", "Jisoo"],
 ["Quelle membre de BLACKPINK a sorti le titre solo « FLOWER » ?", "Jisoo", "Lisa", "Jennie", "Rosé"],
-["Quelle membre de BLACKPINK a sorti le titre solo « SOLO » en 2018 ?", "Jennie", "Rosé", "Jisoo", "Lisa"]
+["Quelle membre de BLACKPINK a sorti le titre solo « SOLO » en 2018 ?", "Jennie", "Rosé", "Jisoo", "Lisa"],
+["Quelle chanson de BTS sortie en 2021 a battu des records avec son titre au beurre ?", "Butter", "Dynamite", "Permission to Dance", "MIC Drop"],
+["Quel membre de Stray Kids est célèbre pour sa voix très grave ?", "Felix", "Seungmin", "I.N", "Changbin"],
+["Quel groupe féminin de K-pop a chanté « Wannabe » avec la célèbre danse des épaules ?", "ITZY", "TWICE", "aespa", "IVE"],
+["Quel membre de SEVENTEEN est le principal producteur des chansons du groupe ?", "Woozi", "Mingyu", "Vernon", "Dino"],
+["Dans quel pays est née Rosé, membre de BLACKPINK ?", "La Nouvelle-Zélande", "La Corée du Sud", "Les États-Unis", "Le Canada"],
+["Quel groupe masculin de K-pop est connu pour ses nombreuses sous-unités (127, Dream, WayV…) ?", "NCT", "EXO", "SEVENTEEN", "ATEEZ"],
+["Quel groupe féminin a sorti le tube viral « Magnetic » en 2024 ?", "ILLIT", "NewJeans", "BABYMONSTER", "KISS OF LIFE"],
+["Quel groupe féminin de YG Entertainment s'est fait remarquer avec « SHEESH » ?", "BABYMONSTER", "BLACKPINK", "2NE1", "MEOVV"],
+["Quel groupe féminin légendaire de YG Entertainment chantait « I Am the Best » ?", "2NE1", "Girls' Generation", "Wonder Girls", "KARA"],
+["Quel membre de BTS a sorti l'album solo « Layover » ?", "V (Kim Taehyung)", "RM", "Jin", "J-Hope"],
+["Quel groupe féminin de SM Entertainment a chanté « Gee » et « Into the New World » ?", "Girls' Generation", "Red Velvet", "aespa", "f(x)"],
+["Quel membre de BIGBANG a chanté la ballade solo culte « Eyes, Nose, Lips » ?", "Taeyang", "G-Dragon", "Daesung", "T.O.P"]
 ],
 "Sport": [
 ["Quelle est la distance d'un marathon, environ ?", "42 km", "26 km", "32 km", "52 km"],
@@ -2280,7 +2558,22 @@ var BANK = {
 ["Combien de sets faut-il gagner au minimum pour remporter un match de tennis masculin en Grand Chelem ?", "3", "2", "4", "5"],
 ["Dans quel sport les joueurs portent-ils des patins et frappent un palet ?", "Le hockey sur glace", "Le patinage artistique", "Le curling", "Le bobsleigh"],
 ["Quel est le surnom de l'équipe de France de football ?", "Les Bleus", "Les Rouges", "Les Verts", "Les Tricolores de Paris"],
-["Dans quelle discipline Teddy Riner est-il champion olympique ?", "Le judo", "La lutte", "La boxe", "Le taekwondo"]
+["Dans quelle discipline Teddy Riner est-il champion olympique ?", "Le judo", "La lutte", "La boxe", "Le taekwondo"],
+["Combien de points vaut un essai transformé au rugby à XV ?", "7 points", "5 points", "6 points", "8 points"],
+["Dans quel sport utilise-t-on un « birdie », un « eagle » et un « bunker » ?", "Le golf", "Le cricket", "Le baseball", "Le hockey sur gazon"],
+["Quelle durée réglementaire a un match de football (hors prolongations) ?", "90 minutes", "60 minutes", "80 minutes", "100 minutes"],
+["Quel club français a remporté la Ligue des champions en 1993 ?", "L'Olympique de Marseille", "Le Paris Saint-Germain", "L'Olympique lyonnais", "L'AS Monaco"],
+["Combien de joueurs par équipe sont sur le terrain en volley-ball ?", "6", "5", "7", "9"],
+["Quel sprinter jamaïcain détient le record du monde du 100 mètres (9 s 58) ?", "Usain Bolt", "Carl Lewis", "Yohan Blake", "Tyson Gay"],
+["Dans quelle ville se court la célèbre course automobile des 24 Heures ?", "Le Mans", "Monaco", "Magny-Cours", "Reims"],
+["Quel est le nom du trophée remis au vainqueur du championnat de France de rugby (Top 14) ?", "Le bouclier de Brennus", "La coupe Henri-Delaunay", "Le saladier d'argent", "Le trophée des Champions"],
+["Quel sport pratique-t-on sur un ring avec des gants ?", "La boxe", "L'escrime", "La lutte", "Le judo"],
+["Combien de points vaut un panier réussi derrière la ligne des 3 points au basket ?", "3 points", "2 points", "4 points", "1 point"],
+["Dans quel sport le joueur peut-il faire un « strike » ou un « spare » ?", "Le bowling", "Le billard", "Les fléchettes", "Le tennis"],
+["Quel pays a remporté le plus de Coupes du monde de football masculin ?", "Le Brésil", "L'Allemagne", "L'Italie", "L'Argentine"],
+["En cyclisme, que récompense le maillot à pois sur le Tour de France ?", "Le meilleur grimpeur", "Le meilleur sprinteur", "Le meilleur jeune", "Le vainqueur d'étape"],
+["Combien de fois au maximum peut-on toucher le ballon dans son camp au volley-ball ?", "3 fois", "2 fois", "4 fois", "1 fois"],
+["Dans quel sport de combat français utilise-t-on à la fois les pieds et les poings ?", "La savate (boxe française)", "Le judo", "Le sumo", "L'aïkido"]
 ],
 "Culture générale": [
 ["Combien de couleurs compte un arc-en-ciel ?", "7", "5", "6", "8"],
@@ -2296,7 +2589,22 @@ var BANK = {
 ["Quel symbole chimique représente l'oxygène ?", "O", "Ox", "Og", "H"],
 ["Combien de secondes y a-t-il dans une heure ?", "3 600", "600", "1 800", "7 200"],
 ["Quelle planète est la plus proche du Soleil ?", "Mercure", "Vénus", "Mars", "La Terre"],
-["Combien de joueurs faut-il au minimum pour une partie d'échecs ?", "2", "4", "3", "1"]
+["Combien de joueurs faut-il au minimum pour une partie d'échecs ?", "2", "4", "3", "1"],
+["Quelle couleur obtient-on en mélangeant du bleu et du jaune ?", "Du vert", "Du violet", "De l'orange", "Du marron"],
+["Combien de dents possède un adulte en moyenne (dents de sagesse comprises) ?", "32", "24", "28", "36"],
+["Combien y a-t-il de cartes dans un jeu de cartes classique (sans les jokers) ?", "52", "48", "54", "60"],
+["Quel est le seul mammifère capable de voler activement ?", "La chauve-souris", "L'écureuil volant", "L'autruche", "Le manchot"],
+["Combien de cases compte un échiquier ?", "64", "32", "48", "100"],
+["Quel pays a pour drapeau un rond rouge sur fond blanc ?", "Le Japon", "La Suisse", "La Corée du Sud", "La Turquie"],
+["Quelle pierre précieuse est traditionnellement de couleur verte ?", "L'émeraude", "Le rubis", "Le saphir", "L'améthyste"],
+["Combien de zéros y a-t-il dans un milliard ?", "9", "6", "8", "12"],
+["Quel mot désigne un mot qui se lit de la même façon dans les deux sens, comme « kayak » ?", "Un palindrome", "Un anagramme", "Un acronyme", "Un synonyme"],
+["Quelle est la langue officielle du Brésil ?", "Le portugais", "L'espagnol", "Le français", "L'italien"],
+["Combien de mois dans l'année comptent exactement 31 jours ?", "7", "5", "6", "8"],
+["De quelle couleur est la boîte noire d'un avion ?", "Orange vif", "Noire", "Grise", "Bleue"],
+["Quel sens est associé au nerf olfactif ?", "L'odorat", "La vue", "L'ouïe", "Le goût"],
+["Quelle unité sert à mesurer l'intensité d'un son ?", "Le décibel", "Le watt", "Le volt", "Le lumen"],
+["Quel jeu de société utilise des billets de banque et la rue de la Paix ?", "Le Monopoly", "Le Cluedo", "La Bonne Paye", "Le Risk"]
 ],
 "Géographie": [
 ["Quel est le plus grand océan de la Terre ?", "L'océan Pacifique", "L'océan Atlantique", "L'océan Indien", "L'océan Arctique"],
@@ -2310,7 +2618,22 @@ var BANK = {
 ["Dans quel pays se trouve la ville de Sydney ?", "L'Australie", "La Nouvelle-Zélande", "Le Canada", "L'Afrique du Sud"],
 ["Quel détroit sépare l'Espagne du Maroc ?", "Le détroit de Gibraltar", "Le détroit de Béring", "Le canal de Suez", "Le détroit de Messine"],
 ["Quelle est la plus grande île du monde ?", "Le Groenland", "Madagascar", "Bornéo", "La Nouvelle-Guinée"],
-["Quel pays est surnommé le pays du Soleil levant ?", "Le Japon", "La Chine", "La Corée du Sud", "Le Vietnam"]
+["Quel pays est surnommé le pays du Soleil levant ?", "Le Japon", "La Chine", "La Corée du Sud", "Le Vietnam"],
+["Dans quel pays se trouve le Taj Mahal ?", "L'Inde", "La Thaïlande", "La Turquie", "Le Maroc"],
+["Quelle chaîne de montagnes sépare la France de l'Espagne ?", "Les Pyrénées", "Les Alpes", "Les Vosges", "Le Jura"],
+["Quel fleuve traverse l'Égypte du sud au nord ?", "Le Nil", "Le Tigre", "Le Congo", "Le Niger"],
+["Dans quel pays se trouve la ville de Venise ?", "L'Italie", "La Grèce", "La Croatie", "L'Espagne"],
+["Quel est le plus petit pays du monde en superficie ?", "Le Vatican", "Monaco", "Saint-Marin", "Le Liechtenstein"],
+["Quel océan borde la côte ouest de la France ?", "L'océan Atlantique", "L'océan Indien", "L'océan Pacifique", "L'océan Arctique"],
+["Dans quel pays se trouve le mont Fuji ?", "Le Japon", "La Chine", "La Corée du Sud", "Le Népal"],
+["Quelle île française est surnommée l'« île de Beauté » ?", "La Corse", "La Réunion", "La Martinique", "Oléron"],
+["Quel pays possède le plus grand nombre de fuseaux horaires (outre-mer inclus) ?", "La France", "La Russie", "Les États-Unis", "Le Canada"],
+["Sur quel continent se trouve le désert d'Atacama, l'un des plus secs du monde ?", "L'Amérique du Sud", "L'Afrique", "L'Asie", "L'Océanie"],
+["Quelle mer est si salée qu'on y flotte sans effort ?", "La mer Morte", "La mer Noire", "La mer Rouge", "La mer Baltique"],
+["Avec quel pays les États-Unis partagent-ils les chutes du Niagara ?", "Le Canada", "Le Mexique", "Le Brésil", "L'Argentine"],
+["Quel fleuve traverse Lyon avant de rejoindre la Méditerranée ?", "Le Rhône", "La Loire", "La Seine", "Le Rhin"],
+["Quelle ville américaine est surnommée « The Big Apple » (la Grosse Pomme) ?", "New York", "Los Angeles", "Chicago", "Miami"],
+["Quel pays a la forme reconnaissable d'une botte sur la carte ?", "L'Italie", "La Grèce", "Le Portugal", "La Norvège"]
 ],
 "Histoire": [
 ["Dans quel pays se trouvent les pyramides de Gizeh ?", "L'Égypte", "Le Mexique", "La Grèce", "L'Inde"],
@@ -2326,7 +2649,22 @@ var BANK = {
 ["Qui a inventé l'imprimerie moderne en Europe, vers 1450 ?", "Gutenberg", "Galilée", "Newton", "Edison"],
 ["Quel pays a offert la statue de la Liberté aux États-Unis ?", "La France", "L'Angleterre", "L'Italie", "L'Espagne"],
 ["Pendant quelle guerre a eu lieu la bataille de Verdun ?", "La Première Guerre mondiale", "La Seconde Guerre mondiale", "La guerre de Cent Ans", "La guerre d'Algérie"],
-["Qui était le premier empereur de Rome ?", "Auguste", "Jules César", "Néron", "Constantin"]
+["Qui était le premier empereur de Rome ?", "Auguste", "Jules César", "Néron", "Constantin"],
+["Quelle célèbre reine d'Égypte antique a eu une histoire avec Jules César puis Marc Antoine ?", "Cléopâtre", "Néfertiti", "Hatchepsout", "Isis"],
+["Quel mur a séparé Berlin-Est et Berlin-Ouest de 1961 à 1989 ?", "Le mur de Berlin", "Le mur d'Hadrien", "La Grande Muraille", "La ligne Maginot"],
+["Qui fut le premier homme à marcher sur la Lune en 1969 ?", "Neil Armstrong", "Buzz Aldrin", "Youri Gagarine", "Thomas Pesquet"],
+["Quel grand chef gaulois a mené la résistance contre Jules César à Alésia ?", "Vercingétorix", "Ambiorix", "Clovis", "Brennos"],
+["Quel célèbre château Louis XIV a-t-il fait agrandir pour y installer sa cour ?", "Le château de Versailles", "Le château de Chambord", "Le château de Fontainebleau", "Le château de Chenonceau"],
+["Quelle scientifique franco-polonaise a reçu deux prix Nobel (physique et chimie) ?", "Marie Curie", "Rosalind Franklin", "Ada Lovelace", "Irène Joliot-Curie"],
+["Quel célèbre paquebot a coulé lors de son voyage inaugural en avril 1912 ?", "Le Titanic", "Le Lusitania", "Le France", "Le Queen Mary"],
+["Quelle route commerciale reliait autrefois la Chine à l'Europe ?", "La route de la soie", "La route des épices du Nord", "La route de l'ambre", "La route du sel"],
+["Quel monument parisien a été inauguré en 1889 pour l'Exposition universelle ?", "La tour Eiffel", "L'Arc de triomphe", "Le Panthéon", "Le Sacré-Cœur"],
+["Quel président américain a aboli l'esclavage aux États-Unis en 1865 ?", "Abraham Lincoln", "George Washington", "Thomas Jefferson", "John F. Kennedy"],
+["Quelle cité antique italienne a été ensevelie par le Vésuve en 79 après J.-C. ?", "Pompéi", "Rome", "Venise", "Syracuse"],
+["Quel militant sud-africain a lutté contre l'apartheid avant de devenir président en 1994 ?", "Nelson Mandela", "Desmond Tutu", "Mahatma Gandhi", "Martin Luther King"],
+["Quel explorateur portugais a lancé la première expédition autour du monde en 1519 ?", "Fernand de Magellan", "Christophe Colomb", "Vasco de Gama", "Jacques Cartier"],
+["Dans quel pays les Jeux olympiques antiques sont-ils nés ?", "La Grèce", "L'Italie", "L'Égypte", "La Turquie"],
+["Quel roi des Francs a été baptisé à Reims vers 496 ?", "Clovis", "Charlemagne", "Hugues Capet", "Saint Louis"]
 ],
 "Sciences": [
 ["Combien de cœurs possède une pieuvre ?", "3", "1", "2", "4"],
@@ -2342,7 +2680,22 @@ var BANK = {
 ["Quel scientifique a formulé la théorie de la relativité ?", "Albert Einstein", "Isaac Newton", "Niels Bohr", "Louis Pasteur"],
 ["Quelle partie de la cellule contient l'ADN, principalement ?", "Le noyau", "La membrane", "Le cytoplasme", "La mitochondrie"],
 ["Quel est le gaz le plus abondant dans l'air que nous respirons ?", "L'azote", "L'oxygène", "Le dioxyde de carbone", "L'argon"],
-["Comment appelle-t-on l'énergie produite par le Soleil et captée par des panneaux ?", "L'énergie solaire", "L'énergie éolienne", "L'énergie hydraulique", "La géothermie"]
+["Comment appelle-t-on l'énergie produite par le Soleil et captée par des panneaux ?", "L'énergie solaire", "L'énergie éolienne", "L'énergie hydraulique", "La géothermie"],
+["Quelle planète du système solaire est célèbre pour ses grands anneaux visibles ?", "Saturne", "Mars", "Mercure", "Vénus"],
+["Quelle est la plus grande planète du système solaire ?", "Jupiter", "Saturne", "Neptune", "La Terre"],
+["À quelle température l'eau pure gèle-t-elle à pression normale ?", "0 °C", "−10 °C", "4 °C", "10 °C"],
+["Quel organe du corps humain filtre le sang et produit l'urine ?", "Le rein", "Le foie", "L'estomac", "La rate"],
+["Combien de planètes compte officiellement notre système solaire ?", "8", "7", "9", "10"],
+["Quel scientifique a mis au point le vaccin contre la rage ?", "Louis Pasteur", "Alexander Fleming", "Charles Darwin", "Galilée"],
+["Quelle partie de l'œil change de taille selon la quantité de lumière ?", "La pupille", "La rétine", "Le tympan", "La cornée"],
+["Quel métal est liquide à température ambiante ?", "Le mercure", "Le fer", "Le cuivre", "L'aluminium"],
+["Comment appelle-t-on l'étude des tremblements de terre ?", "La sismologie", "La météorologie", "L'astronomie", "La botanique"],
+["Quel est le nom de notre galaxie ?", "La Voie lactée", "Andromède", "Orion", "La Grande Ourse"],
+["De quelle vitamine le corps fait-il le plein grâce au soleil sur la peau ?", "La vitamine D", "La vitamine C", "La vitamine K", "La vitamine B12"],
+["Quel est le principal composant du diamant pur ?", "Le carbone", "Le silicium", "Le fer", "Le quartz"],
+["Comment appelle-t-on le passage direct d'un solide à un gaz sans passer par l'état liquide ?", "La sublimation", "La fusion", "La condensation", "La solidification"],
+["Quel astronome a observé les lunes de Jupiter avec sa lunette en 1610 ?", "Galilée", "Copernic", "Kepler", "Hubble"],
+["Combien de chromosomes possède normalement une cellule humaine (hors cellules reproductrices) ?", "46", "23", "32", "64"]
 ],
 "Animaux": [
 ["Quel est le plus grand animal du monde ?", "La baleine bleue", "L'éléphant d'Afrique", "La girafe", "Le requin-baleine"],
@@ -2360,7 +2713,22 @@ var BANK = {
 ["Quel poisson peut gonfler son corps comme un ballon ?", "Le poisson-globe", "Le thon", "Le saumon", "La sardine"],
 ["Quel animal hiberne tout l'hiver dans une tanière ?", "L'ours", "Le renard", "Le cerf", "Le sanglier"],
 ["Combien de cœurs possède un ver de terre, environ ?", "5 paires d'arcs aortiques", "1", "2", "10 cœurs complets"],
-["Quel est l'animal terrestre le plus rapide ?", "Le guépard", "Le lion", "L'antilope", "Le cheval"]
+["Quel est l'animal terrestre le plus rapide ?", "Le guépard", "Le lion", "L'antilope", "Le cheval"],
+["Quel animal est capable de changer la couleur de sa peau pour se camoufler ou communiquer ?", "Le caméléon", "Le crocodile", "La tortue", "L'iguane vert"],
+["Quel est le plus grand félin du monde ?", "Le tigre", "Le lion", "Le léopard", "Le jaguar"],
+["Quel oiseau est capable de voler sur place et même à reculons ?", "Le colibri", "L'hirondelle", "Le faucon", "Le pélican"],
+["Quel mammifère marin possède une longue dent en spirale qui ressemble à une corne ?", "Le narval", "Le béluga", "L'orque", "Le lamantin"],
+["Combien de bosses possède un dromadaire ?", "1", "2", "3", "Aucune"],
+["Combien de bosses possède un chameau de Bactriane ?", "2", "1", "3", "4"],
+["Quel animal australien dort jusqu'à 20 heures par jour dans les eucalyptus ?", "Le koala", "Le kangourou", "Le wombat", "L'ornithorynque"],
+["Comment appelle-t-on un animal qui ne mange que des végétaux ?", "Un herbivore", "Un carnivore", "Un omnivore", "Un insectivore"],
+["Quel insecte produit de la lumière la nuit grâce à son abdomen ?", "La luciole", "La cigale", "La libellule", "La mante religieuse"],
+["Quel animal a le plus long cou du règne animal ?", "La girafe", "L'autruche", "Le lama", "Le flamant rose"],
+["Quel oiseau nocturne peut tourner sa tête jusqu'à 270 degrés ?", "La chouette (ou le hibou)", "Le corbeau", "Le perroquet", "Le pic vert"],
+["Quel poisson remonte les rivières pour pondre là où il est né ?", "Le saumon", "La sardine", "Le maquereau", "La sole"],
+["Comment appelle-t-on les animaux qui vivent dans l'eau et sur terre, comme la grenouille ?", "Les amphibiens", "Les reptiles", "Les mollusques", "Les rongeurs"],
+["Quel grand oiseau d'Afrique ne vole pas mais court jusqu'à 70 km/h ?", "L'autruche", "Le pélican", "La cigogne", "Le condor"],
+["Quel animal fabrique des barrages sur les rivières avec des branches ?", "Le castor", "La loutre", "Le blaireau", "Le raton laveur"]
 ],
 "Cuisine": [
 ["De quel pays viennent les sushis ?", "Le Japon", "La Chine", "La Corée", "La Thaïlande"],
@@ -2378,7 +2746,22 @@ var BANK = {
 ["Avec quoi prépare-t-on les crêpes de la Chandeleur ?", "De la farine, des œufs et du lait", "Du riz et du lait", "De la semoule", "Des pommes de terre"],
 ["Quel fruit est surnommé le roi des fruits en Asie du Sud-Est, malgré son odeur forte ?", "Le durian", "La mangue", "Le litchi", "La papaye"],
 ["Comment appelle-t-on le plat coréen de chou fermenté pimenté ?", "Le kimchi", "Le bibimbap", "Le bulgogi", "Le japchae"],
-["Quel ustensile sert à râper du fromage ?", "Une râpe", "Un économe", "Un fouet", "Une louche"]
+["Quel ustensile sert à râper du fromage ?", "Une râpe", "Un économe", "Un fouet", "Une louche"],
+["Quel dessert italien associe biscuits à la cuillère, café, mascarpone et cacao ?", "Le tiramisu", "La panna cotta", "Le cannolo", "Le sabayon"],
+["Dans quelle région française prépare-t-on traditionnellement la tartiflette ?", "En Savoie", "En Bretagne", "En Alsace", "En Provence"],
+["Quel fromage est traditionnellement fondu sur la tartiflette ?", "Le reblochon", "Le roquefort", "Le comté", "Le maroilles"],
+["Quelle pâtisserie française est faite de pâte feuilletée et de crème pâtissière en couches ?", "Le mille-feuille", "Le clafoutis", "Le cannelé", "Le kouign-amann"],
+["Avec quel légume prépare-t-on la choucroute ?", "Le chou blanc fermenté", "Le poireau", "Le navet", "Le céleri"],
+["De quelle ville française vient la bouillabaisse ?", "Marseille", "Lyon", "Bordeaux", "Lille"],
+["Quel ingrédient principal compose le tofu ?", "Le soja", "Le pois chiche", "Le riz", "Le blé"],
+["Comment appelle-t-on le riz gluant entouré d'algue nori en rouleau au Japon ?", "Un maki", "Un ramen", "Un gyoza", "Un tempura"],
+["Quel fruit sert à préparer la tarte Tatin traditionnelle ?", "La pomme", "La fraise", "L'abricot", "La cerise"],
+["Quel plat mexicain se compose d'une galette garnie et pliée ?", "Le taco", "La paella", "Le risotto", "Le falafel"],
+["Quelle épice très chère provient des stigmates d'une fleur de crocus ?", "Le safran", "La vanille", "La cardamome", "Le clou de girofle"],
+["Avec quelle légumineuse prépare-t-on le houmous ?", "Les pois chiches", "Les lentilles", "Les haricots rouges", "Les petits pois"],
+["Quel plat traditionnel du Sud-Ouest mélange haricots blancs, confit de canard et saucisse ?", "Le cassoulet", "La potée", "La blanquette", "Le bœuf bourguignon"],
+["Comment appelle-t-on l'action de battre des blancs d'œufs jusqu'à ce qu'ils soient fermes ?", "Monter en neige", "Blanchir", "Déglacer", "Flamber"],
+["Quel dessert consiste en des cerises cuites dans un appareil proche de la pâte à crêpes ?", "Le clafoutis", "Le fraisier", "Le Paris-Brest", "L'opéra"]
 ],
 "Jeux vidéo": [
 ["Quel plombier moustachu est la mascotte de Nintendo ?", "Mario", "Luigi", "Wario", "Sonic"],
@@ -2432,7 +2815,19 @@ var BANK = {
 ["🎮 Quel jeu d'action de 2024 s'inspire du Roi Singe de la mythologie chinoise ?", "Black Myth: Wukong", "Sekiro", "Nioh", "Wo Long"],
 ["🎮 Dans « Fortnite », que construit-on pour se protéger ?", "Des murs et des rampes", "Des châteaux de sable", "Des tunnels", "Des ponts en pierre uniquement"],
 ["🎮 Quel jeu de survie en blocs est sorti officiellement en 2011 ?", "Minecraft", "Terraria", "Valheim", "Don't Starve"],
-["🎮 Dans « GTA V », combien de personnages principaux peut-on incarner ?", "3", "1", "2", "5"]
+["🎮 Dans « GTA V », combien de personnages principaux peut-on incarner ?", "3", "1", "2", "5"],
+["Dans « Mario Kart », quel objet redouté vise toujours le joueur en première place ?", "La carapace bleue", "La peau de banane", "Le champignon doré", "La carapace verte"],
+["Dans « Minecraft », quel outil faut-il au minimum pour miner du diamant ?", "Une pioche en fer", "Une pioche en bois", "Une pioche en pierre", "Une pelle en or"],
+["Dans « Pokémon », quel objet lance-t-on pour capturer un Pokémon sauvage ?", "Une Poké Ball", "Un Pokédex", "Une Potion", "Un Badge"],
+["Comment s'appelle le dinosaure vert ami et monture de Mario ?", "Yoshi", "Bowser", "Koopa", "Toad"],
+["Dans « Fortnite », comment s'appelle le véhicule volant dont sautent les joueurs au début ?", "Le Bus de combat", "L'Avion de ligne", "Le Dirigeable", "La Fusée"],
+["Dans « The Legend of Zelda », comment s'appelle la relique composée de trois triangles d'or ?", "La Triforce", "La Master Sword", "Le Rubis royal", "L'Ocarina"],
+["Dans « FIFA » / « EA Sports FC », quel sport simule-t-on ?", "Le football", "Le basket-ball", "Le tennis", "Le rugby"],
+["Dans « Super Smash Bros. », quel est le but pour éliminer un adversaire ?", "L'éjecter hors de l'arène", "Réduire sa barre de mana à zéro", "Gagner une course", "Résoudre une énigme"],
+["Quel jeu indépendant met en scène un petit chevalier insecte dans le royaume d'Hallownest ?", "Hollow Knight", "Celeste", "Hades", "Stardew Valley"],
+["Dans « Among Us », que fait-on quand on appuie sur le bouton rouge de la cafétéria ?", "On convoque une réunion d'urgence", "On gagne immédiatement", "On éteint les lumières", "On lance une fusée"],
+["Quel studio japonais a créé Mario, Zelda et Pokémon ?", "Nintendo", "Capcom", "Square Enix", "Konami"],
+["Dans « Minecraft », comment appelle-t-on la dimension infernale pleine de lave ?", "Le Nether", "L'End", "L'Overworld", "L'Aether"]
 ],
 "Littérature": [
 ["Qui a écrit « Le Petit Prince » ?", "Antoine de Saint-Exupéry", "Victor Hugo", "Jules Verne", "Alexandre Dumas"],
@@ -2450,7 +2845,22 @@ var BANK = {
 ["Qui a écrit la pièce « Cyrano de Bergerac » ?", "Edmond Rostand", "Molière", "Racine", "Corneille"],
 ["Qui a écrit « Roméo et Juliette » ?", "William Shakespeare", "Charles Dickens", "Jane Austen", "Oscar Wilde"],
 ["Comment s'appelle le lion de Narnia ?", "Aslan", "Simba", "Mufasa", "Aslan le terrible"],
-["Qui a écrit « Notre-Dame de Paris » ?", "Victor Hugo", "Alexandre Dumas", "Prosper Mérimée", "Théophile Gautier"]
+["Qui a écrit « Notre-Dame de Paris » ?", "Victor Hugo", "Alexandre Dumas", "Prosper Mérimée", "Théophile Gautier"],
+["Dans « Les Fables » de La Fontaine, quel animal perd son fromage face au renard ?", "Le corbeau", "Le lièvre", "La cigale", "Le loup"],
+["Dans la fable « La Cigale et la Fourmi », qu'a fait la cigale tout l'été ?", "Elle a chanté", "Elle a dormi", "Elle a voyagé", "Elle a construit une maison"],
+["Dans « Le Petit Prince », quel animal demande au Petit Prince de l'apprivoiser ?", "Un renard", "Un mouton", "Un serpent", "Un oiseau"],
+["Comment s'appelle le fidèle compagnon de Sherlock Holmes ?", "Le docteur Watson", "L'inspecteur Lestrade", "Hercule Poirot", "Capitaine Haddock"],
+["Dans « Tintin », comment s'appelle le petit chien blanc du héros ?", "Milou", "Idéfix", "Rantanplan", "Bill"],
+["Dans « Astérix », comment s'appelle le petit chien blanc d'Obélix ?", "Idéfix", "Milou", "Bill", "Snoopy"],
+["Qui a écrit « Vingt mille lieues sous les mers » et « Voyage au centre de la Terre » ?", "Jules Verne", "Victor Hugo", "Émile Zola", "Alexandre Dumas"],
+["Dans « Le Seigneur des anneaux », quel objet Frodon doit-il détruire ?", "L'Anneau unique", "Une épée magique", "Un sceptre d'or", "Une couronne"],
+["Comment s'appelle le célèbre gentleman cambrioleur créé par Maurice Leblanc ?", "Arsène Lupin", "Fantômas", "Rouletabille", "Sherlock Holmes"],
+["Dans « Harry Potter », comment s'appelle la chouette blanche d'Harry ?", "Hedwige", "Pattenrond", "Croûtard", "Fumseck"],
+["Qui est l'auteur des pièces « L'Avare », « Le Malade imaginaire » et « Le Bourgeois gentilhomme » ?", "Molière", "Racine", "Corneille", "Beaumarchais"],
+["Dans « Lucky Luke », comment s'appelle le cheval qui parle et réfléchit ?", "Jolly Jumper", "Rantanplan", "Tornado", "Pégase"],
+["Quel auteur américain est surnommé le « maître de l'horreur » (Ça, Shining, Misery) ?", "Stephen King", "Edgar Allan Poe", "H. P. Lovecraft", "Dan Brown"],
+["Dans « Pinocchio », que se passe-t-il quand le pantin ment ?", "Son nez s'allonge", "Ses oreilles grandissent", "Il devient bleu", "Il rétrécit"],
+["Dans « Cendrillon », que perd-elle en s'enfuyant du bal à minuit ?", "Une pantoufle de verre", "Un gant blanc", "Un collier", "Un diadème"]
 ],
 "Nature": [
 ["Comment appelle-t-on le phénomène par lequel les plantes fabriquent leur nourriture grâce à la lumière ?", "La photosynthèse", "La respiration", "La germination", "La pollinisation"],
@@ -2468,7 +2878,22 @@ var BANK = {
 ["Comment appelle-t-on une forêt très dense et humide près de l'équateur ?", "La forêt tropicale", "La taïga", "La savane", "Le maquis"],
 ["Que mesure un thermomètre ?", "La température", "La pression", "L'humidité", "La vitesse du vent"],
 ["Comment appelle-t-on le point le plus haut d'une montagne ?", "Le sommet", "Le col", "Le versant", "La crête basse"],
-["Quel phénomène lumineux colore le ciel près des pôles ?", "Les aurores polaires", "Les éclipses", "Les mirages", "Les arcs-en-ciel de nuit"]
+["Quel phénomène lumineux colore le ciel près des pôles ?", "Les aurores polaires", "Les éclipses", "Les mirages", "Les arcs-en-ciel de nuit"],
+["Quel arbre est connu pour son tronc très épais en Afrique et sa silhouette inversée ?", "Le baobab", "Le séquoia", "Le bouleau", "Le saule pleureur"],
+["Comment appelle-t-on la lave lorsqu'elle est encore sous terre, avant l'éruption ?", "Le magma", "Le basalte", "La cendre", "Le granit"],
+["Quel phénomène météo forme un tourbillon d'air très violent qui touche le sol ?", "Une tornade", "Un tsunami", "Un arc-en-ciel", "Un blizzard"],
+["Comment appelle-t-on la grande vague provoquée par un séisme sous-marin ?", "Un tsunami", "Une marée haute", "Une mousson", "Un geyser"],
+["Quelle fleur jaune est célèbre pour suivre la direction du soleil lorsqu'elle est jeune ?", "Le tournesol", "La tulipe", "La lavande", "Le coquelicot"],
+["Comment appelle-t-on les arbres qui gardent leurs aiguilles vertes en hiver ?", "Les conifères (ou résineux)", "Les feuillus", "Les fougères", "Les mousses"],
+["De quelle couleur est la chlorophylle qui donne leur teinte aux feuilles ?", "Verte", "Jaune", "Rouge", "Bleue"],
+["Quel point cardinal indique le lever du soleil ?", "L'est", "L'ouest", "Le nord", "Le sud"],
+["Comment appelle-t-on une source d'eau chaude qui jaillit périodiquement du sol ?", "Un geyser", "Un glacier", "Un delta", "Un fjord"],
+["Quelle partie de la plante puise l'eau et les minéraux dans le sol ?", "Les racines", "Les pétales", "Le pollen", "Les graines"],
+["Comment appelle-t-on la couche de gaz qui protège la Terre d'une grande partie des rayons UV ?", "La couche d'ozone", "La banquise", "La croûte terrestre", "Le magma"],
+["En quelle saison les jours sont-ils les plus longs dans l'hémisphère nord ?", "En été", "En hiver", "Au printemps", "En automne"],
+["Quel nuage géant en forme d'enclume est typique des gros orages ?", "Le cumulonimbus", "Le cirrus", "Le stratus", "Le brouillard"],
+["Quel arbre donne les glands ?", "Le chêne", "Le hêtre", "Le peuplier", "Le platane"],
+["Comment appelle-t-on un grand bloc de glace d'eau douce détaché d'un glacier qui flotte sur la mer ?", "Un iceberg", "Un stalactite", "Un récif", "Un atoll"]
 ]
 };
 
@@ -2935,24 +3360,89 @@ function drawQuestions(cats, total) {
     }
   }
   picked = shuffle(picked);
-  /* Questions bonus/malus aléatoires : 1+1 en rapide, 2+2 en classique, 4+4 en longue (jamais la première) */
-  var pairs = picked.length >= 20 ? 4 : (picked.length >= 10 ? 2 : 1);
-  var spots = shuffle(picked.map(function (_, i) { return i; }).filter(function (i) { return i > 0; }));
-  for (var s2 = 0; s2 < pairs && spots.length >= 2; s2++) {
-    picked[spots.shift()].special = "bonus";
-    picked[spots.shift()].special = "malus";
+  var fun = typeof H !== "undefined" ? H.funMode !== false : true;
+  if (!fun) {
+    /* Mode classique : uniquement bonus et malus (jamais la première) */
+    var pairs = picked.length >= 20 ? 4 : (picked.length >= 10 ? 2 : 1);
+    var spots = shuffle(picked.map(function (_, i) { return i; }).filter(function (i) { return i > 0; }));
+    for (var s2 = 0; s2 < pairs && spots.length >= 2; s2++) {
+      picked[spots.shift()].special = "bonus";
+      picked[spots.shift()].special = "malus";
+    }
+    return picked;
+  }
+  /* Mode Fun (Uno) : manches pimentées variées, switch jamais en 1re ni en dernière question */
+  var n = picked.length;
+  var taken = {};
+  function takeSpot(candidates) {
+    var avail = shuffle(candidates.filter(function (idx) { return idx > 0 && idx < n && !taken[idx]; }));
+    if (!avail.length) return -1;
+    taken[avail[0]] = 1;
+    return avail[0];
+  }
+  if (n >= 5) {
+    /* Placement du ou des Switch Uno au cœur de la partie */
+    if (n >= 20) {
+      var sw1 = takeSpot([5, 6, 7, 8, 9]);
+      if (sw1 !== -1) picked[sw1].special = "switch";
+      var sw2 = takeSpot([12, 13, 14, 15, 16]);
+      if (sw2 !== -1) picked[sw2].special = "switch";
+    } else if (n >= 10) {
+      var sw = takeSpot([4, 5, 6, 7]);
+      if (sw !== -1) picked[sw].special = "switch";
+    } else {
+      var sw5 = takeSpot([2, 3]);
+      if (sw5 !== -1) picked[sw5].special = "switch";
+    }
+    var specialsList = n >= 20
+      ? ["slow", "slow", "bomb", "bomb", "fog", "fog", "bet", "bet", "bonus", "bonus", "malus", "malus"]
+      : (n >= 10
+        ? ["slow", "bomb", "fog", "bet", "bonus", "malus"]
+        : ["slow", "bonus", pick(["malus", "bomb", "fog", "bet"])]);
+    var allSpots = [];
+    for (var idx = 1; idx < n; idx++) allSpots.push(idx);
+    shuffle(specialsList).forEach(function (sp) {
+      var pos = takeSpot(allSpots);
+      if (pos !== -1) picked[pos].special = sp;
+    });
   }
   return picked;
 }
 function specialLabel(special) {
   if (special === "bonus") return "⭐ BONUS · points doublés si tu trouves !";
   if (special === "malus") return "💥 MALUS · −400 points si tu te trompes !";
+  if (special === "slow") return "🐢 INVERSION · le plus lent qui répond juste gagne le max !";
+  if (special === "switch") return "🔄 SWITCH UNO · les scores basculent à la fin de cette question !";
+  if (special === "bomb") return "💣 BOMBE LEADER · si le 1er se trompe, les autres se partagent son butin !";
+  if (special === "fog") return "🌀 BROUILLARD · réponses et couleurs mélangées sur chaque téléphone !";
+  if (special === "bet") return "🎰 QUITTE OU DOUBLE · parie avant de répondre (+500 ou −300) !";
   return "";
 }
 function specialChipLabel(special) {
   if (special === "bonus") return "⭐ BONUS ×2";
   if (special === "malus") return "💥 MALUS −400";
+  if (special === "slow") return "🐢 PLUS LENT";
+  if (special === "switch") return "🔄 SWITCH UNO";
+  if (special === "bomb") return "💣 BOMBE LEADER";
+  if (special === "fog") return "🌀 BROUILLARD";
+  if (special === "bet") return "🎰 QUITTE OU DOUBLE";
   return "";
+}
+/* Permutation déterministe 0..3 par joueur + question pour la manche Brouillard */
+function playerFogOrder(playerId, qi) {
+  var arr = [0, 1, 2, 3];
+  var seed = 17 + (qi || 0) * 131;
+  var s = String(playerId || "p");
+  for (var i = 0; i < s.length; i++) seed = (seed * 33 + s.charCodeAt(i)) >>> 0;
+  for (var k = 3; k > 0; k--) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    var j = seed % (k + 1);
+    var t = arr[k]; arr[k] = arr[j]; arr[j] = t;
+  }
+  if (arr[0] === 0 && arr[1] === 1 && arr[2] === 2 && arr[3] === 3) {
+    arr = [2, 0, 3, 1];
+  }
+  return arr;
 }
 function gainText(gain) {
   gain = gain || 0;
@@ -3538,9 +4028,14 @@ function playerAvatarText(p) {
   if (p && p.emoji) return esc(p.emoji);
   return esc(((p && p.name) || "?").trim().charAt(0).toUpperCase() || "?");
 }
-function playerLabelHtml(p) {
+function playerLabelHtml(p, showStatusTags) {
+  var tags = "";
+  if (showStatusTags && p) {
+    if ((p.streak || 0) >= 3) tags += '<span class="streak-tag" title="Série en feu">🔥×' + p.streak + "</span>";
+    if (p.frozenBy) tags += '<span class="ice-tag" title="Gelé par ' + esc(p.frozenBy) + '">🧊</span>';
+  }
   return (p && p.emoji ? '<span class="p-emoji" aria-hidden="true">' + esc(p.emoji) + "</span> " : "") +
-    esc((p && p.name) || "Joueur");
+    esc((p && p.name) || "Joueur") + tags;
 }
 function pillHtml(p) {
   var hasE = !!(p && p.emoji);
@@ -3926,10 +4421,116 @@ function questionVisualHtml(visual) {
     '</svg></div>';
 }
 
+function findPlayer(state, id) {
+  if (!state || !state.players || !id) return null;
+  for (var i = 0; i < state.players.length; i++) {
+    if (state.players[i].id === id) return state.players[i];
+  }
+  return null;
+}
+function openTargetModal(state) {
+  var modal = $("targetModal"), list = $("targetList");
+  if (!modal || !list) return;
+  var myId = role === "player" ? P.id : "host-local";
+  var targets = sortedPlayers((state && state.players) || []).filter(function (p) {
+    return p.id !== myId && p.connected;
+  });
+  if (!targets.length) return;
+  list.innerHTML = targets.map(function (p) {
+    return '<button type="button" class="target-btn" data-target="' + esc(p.id) + '">' +
+      '<span>' + playerLabelHtml(p, true) + '</span>' +
+      '<span class="target-score">' + fmt(p.score || 0) + ' pts</span></button>';
+  }).join("");
+  list.querySelectorAll(".target-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var tid = btn.getAttribute("data-target");
+      sounds.validate();
+      closeTargetModal();
+      triggerJoker("freeze", tid);
+    });
+  });
+  modal.classList.remove("hidden");
+}
+function closeTargetModal() {
+  var modal = $("targetModal");
+  if (modal) modal.classList.add("hidden");
+}
+function triggerJoker(kind, targetId) {
+  if (role === "player") {
+    if (P.spectator || !P.state || !P.state.funMode) return;
+    if (P.conn && P.conn.open) {
+      try { P.conn.send({ type: "joker", kind: kind, targetId: targetId || "" }); } catch (e) {}
+    }
+  } else if (role === "host") {
+    if (!H.funMode) return;
+    if (!H.players["host-local"]) {
+      H.players["host-local"] = makePlayerRecord("host-local", "Animateur", "🎙️", false);
+    }
+    hostOnJoker("host-local", kind, targetId);
+  }
+}
+function triggerBet() {
+  if (role === "player") {
+    if (P.spectator || P.myChoice != null || !P.state || P.state.phase !== "question" || P.state.special !== "bet") return;
+    if (P.conn && P.conn.open) {
+      try { P.conn.send({ type: "bet" }); } catch (e) {}
+    }
+  } else if (role === "host") {
+    if (H.phase !== "question") return;
+    if (!H.players["host-local"]) {
+      H.players["host-local"] = makePlayerRecord("host-local", "Animateur", "🎙️", false);
+    }
+    hostOnBet("host-local");
+  }
+}
+function jokerBarHtml(state, myId) {
+  if (!state.funMode || state.qi + 1 >= state.total) return "";
+  var me = findPlayer(state, myId);
+  if (!me || !me.jokers) return "";
+  var others = state.players.filter(function (p) { return p.id !== myId && p.connected; });
+  var freezeLeft = me.jokers.freeze > 0;
+  var stealLeft = me.jokers.steal > 0;
+  var fiftyLeft = me.jokers.fifty > 0;
+  var freezeArmed = !!me.freezeTargetName;
+  var stealArmed = !!me.stealArmed;
+  var fiftyArmed = !!me.fiftyArmed;
+  return '<div class="joker-bar" id="jokerBar">' +
+    '<span class="joker-bar-label">🃏 Jokers</span>' +
+    '<button type="button" class="joker-btn' + (freezeArmed ? " armed" : "") + '" id="jkFreezeBtn"' +
+      (!freezeLeft || !others.length ? " disabled" : "") + '>🧊 Bloquer<small>' +
+      (freezeArmed ? "Cible : " + esc(me.freezeTargetName) : (freezeLeft ? (others.length ? "1× glaçon" : "Aucun rival") : "✓ Utilisé")) +
+    '</small></button>' +
+    '<button type="button" class="joker-btn' + (stealArmed ? " armed" : "") + '" id="jkStealBtn"' +
+      (!stealLeft ? " disabled" : "") + '>🥷 Braquage<small>' +
+      (stealArmed ? "Armé (−250)" : (stealLeft ? "Vol 250 pts" : "✓ Utilisé")) +
+    '</small></button>' +
+    '<button type="button" class="joker-btn' + (fiftyArmed ? " armed" : "") + '" id="jkFiftyBtn"' +
+      (!fiftyLeft ? " disabled" : "") + '>✂️ 50/50<small>' +
+      (fiftyArmed ? "Armé !" : (fiftyLeft ? "−2 fausses" : "✓ Utilisé")) +
+    '</small></button>' +
+  '</div>';
+}
 function renderGame(state) {
   var myId = role === "player" ? P.id : null;
   var isSpectator = role === "player" && P.spectator;
-  var key = state.phase + ":" + state.qi + ":" + (role === "player" ? P.myChoice : "") + ":" + isSpectator + ":" + (state.paused ? "pause" : "") + ":" + (state.waitingVoice ? "voice" : "") + ":" + (state.special || "");
+  var activeId = role === "player" ? P.id : "host-local";
+  var meObj = findPlayer(state, activeId);
+  if (state.phase === "question" && role === "player" && !isSpectator && meObj && meObj.frozenBy) {
+    if (P.iceQi !== state.qi) { P.iceQi = state.qi; P.iceLeft = 5; }
+  } else if (state.phase !== "question") {
+    P.iceLeft = 0; P.iceQi = -1;
+    closeTargetModal();
+  }
+  var iceLeftNow = (role === "player" && !isSpectator && meObj && meObj.frozenBy) ? (P.iceLeft || 0) : 0;
+  var myBetNow = !!(meObj && meObj.betActive);
+  var myFiftyKey = (meObj && meObj.fiftyElim) ? meObj.fiftyElim.join(",") : "";
+  var myJokerKey = (meObj && meObj.jokers)
+    ? (meObj.jokers.freeze + "" + meObj.jokers.steal + "" + meObj.jokers.fifty + ":" +
+       (meObj.freezeTargetName || "") + ":" + (meObj.stealArmed ? 1 : 0) + ":" + (meObj.fiftyArmed ? 1 : 0))
+    : "";
+  var key = state.phase + ":" + state.qi + ":" + (role === "player" ? P.myChoice : "") + ":" + isSpectator +
+    ":" + (state.paused ? "pause" : "") + ":" + (state.waitingVoice ? "voice" : "") + ":" + (state.special || "") +
+    ":" + iceLeftNow + ":" + (myBetNow ? "B" : "") + ":" + myFiftyKey + ":" + myJokerKey;
   if (state.phase === "question" && key === lastRenderKey && $("timerFill")) {
     updateTimerDom(state.remaining, state.temps);
     var ac = $("answeredBar");
@@ -3941,6 +4542,15 @@ function renderGame(state) {
         ? "✅ Tout le monde a répondu — on attend la fin du chrono…"
         : "✅ Réponse envoyée !Tout le monde a répondu, on attend la fin du chrono…";
       if (!note || note.textContent !== wanted) { lastRenderKey = ""; renderGame(state); }
+    }
+    return;
+  }
+  if (state.phase === "reveal" && key === lastRenderKey && $("autoNextNote")) {
+    var an = $("autoNextNote");
+    if (an) {
+      an.textContent = role === "host"
+        ? (state.paused ? "(en pause)" : "(auto dans " + (state.autoIn || 6) + " s)")
+        : ("⏭️ Question suivante automatique dans " + (state.autoIn || 6) + " s…");
     }
     return;
   }
@@ -3966,8 +4576,11 @@ function renderGame(state) {
       state.players.filter(function (p) { return p.connected; }).length + " / " + MAX_PLAYERS + " joueurs</p>" +
       '<div class="pills">' + state.players.map(pillHtml).join("") + "</div></section>";
   } else if (state.phase === "reveal") {
-    /* Entre les questions : uniquement la bonne réponse et l'avancée des joueurs. */
+    /* Entre les questions : bonne réponse, événements fun, avancée et jokers. */
     html += revealHtml(state, myId);
+    if (role === "player" && !isSpectator) {
+      html += jokerBarHtml(state, myId);
+    }
     if (role === "host") {
       html += '<div class="host-controls"><button class="big-btn" id="nextBtn" type="button">' +
         (state.qi + 1 >= state.total ? "🏆 Voir le podium" : "Question suivante ➡️") +
@@ -3978,10 +4591,24 @@ function renderGame(state) {
     }
   } else if (state.phase === "question") {
     var fam = FAMILIES[state.family || 0];
+    var myCanAct = (role === "player" && !isSpectator && P.myChoice == null && !state.paused);
+    var headExtra = "";
+    if (role === "player" && !isSpectator && state.funMode) {
+      if (state.special === "bet") {
+        headExtra += '<button type="button" class="head-action-btn' + (myBetNow ? " armed" : "") + '" id="betBtn"' +
+          (myBetNow || !myCanAct ? " disabled" : "") + '>' +
+          (myBetNow ? "🎰 Pari actif !" : "🎰 Parier") + "</button>";
+      }
+      var hasFiftyNow = meObj && meObj.jokers && meObj.jokers.fifty > 0 && !(meObj.fiftyElim && meObj.fiftyElim.length);
+      if (hasFiftyNow && myCanAct && !state.waitingVoice) {
+        headExtra += '<button type="button" class="head-action-btn fifty-btn" id="liveFiftyBtn">✂️ 50/50</button>';
+      }
+    }
     html += '<div class="game-head">' +
       '<span class="chip">Question ' + (state.qi + 1) + " / " + state.total + "</span>" +
       '<span class="chip"><span class="cat-dot" style="background:' + fam.color + '"></span>' + esc(state.cat) + "</span>" +
       (state.special ? '<span class="chip special-' + state.special + '" title="' + esc(specialLabel(state.special)) + '">' + specialChipLabel(state.special) + "</span>" : "") +
+      headExtra +
       (role === "host" ? '<button class="pause-btn" id="pauseBtn" type="button">' + (state.paused ? "▶️ Reprendre" : "⏸️ Pause") + "</button>" : "") +
       "</div>";
     html += '<div class="timer-row"><div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>' +
@@ -3990,19 +4617,39 @@ function renderGame(state) {
     html += '<section class="card question-card' + (state.visual ? " has-visual" : "") + '">' +
       (state.visual ? questionVisualHtml(state.visual) : "") +
       '<p class="question-text">' + esc(state.q) + "</p></section>";
-    html += '<div class="answers">' + state.a.map(function (choice, i) {
-      var cls = "answer c" + i;
-      if (role === "player" && P.myChoice === i) cls += " picked";
-      var hostMe = role === "host" ? state.players.filter(function (pl) { return pl.id === "host-local"; })[0] : null;
-      if (hostMe && hostMe.choice === i) cls += " picked";
+    var dispOrder = (role === "player" && !isSpectator && state.special === "fog")
+      ? playerFogOrder(P.id, state.qi)
+      : [0, 1, 2, 3];
+    var elimList = (meObj && meObj.fiftyElim) ? meObj.fiftyElim : [];
+    var hostMe = role === "host" ? findPlayer(state, "host-local") : null;
+    var iceHtml = "";
+    if (iceLeftNow > 0) {
+      var dots = "";
+      for (var idot = 0; idot < 5; idot++) dots += '<span class="ice-dot' + (idot >= iceLeftNow ? " cracked" : "") + '"></span>';
+      iceHtml = '<button type="button" class="ice-overlay" id="iceOverlay">' +
+        '<span class="ice-icon" aria-hidden="true">🧊</span>' +
+        '<span class="ice-title">' + esc(meObj.frozenBy) + " t'a gelé !</span>" +
+        '<span class="ice-sub">' + (state.waitingVoice ? "Prépare tes doigts, la glace va pouvoir se briser…" : "Tape vite pour briser la glace !") + '</span>' +
+        '<span class="ice-count" id="iceCount">' + iceLeftNow + ' coup' + (iceLeftNow > 1 ? "s" : "") + '</span>' +
+        '<span class="ice-dots" id="iceDots">' + dots + '</span>' +
+      '</button>';
+    }
+    html += '<div class="answers-wrap"><div class="answers">' + dispOrder.map(function (origIdx, slot) {
+      var choice = state.a[origIdx];
+      var cls = "answer c" + slot;
+      if (role === "player" && P.myChoice === origIdx) cls += " picked";
+      if (hostMe && hostMe.choice === origIdx) cls += " picked";
+      var isElim = elimList.indexOf(origIdx) !== -1;
+      if (isElim) cls += " eliminated";
       var inner = "<span>" + esc(choice) + "</span>";
       if ((role === "player" && !isSpectator) || role === "host") {
-        var already = state.paused || state.waitingVoice || (role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered));
-        return '<button type="button" class="' + cls + '" data-choice="' + i + '"' +
+        var already = isElim || state.paused || state.waitingVoice || iceLeftNow > 0 ||
+          (role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered));
+        return '<button type="button" class="' + cls + '" data-choice="' + origIdx + '"' +
           (already ? " disabled" : "") + ">" + inner + "</button>";
       }
       return '<div class="' + cls + '">' + inner + "</div>";
-    }).join("") + "</div>";
+    }).join("") + "</div>" + iceHtml + "</div>";
 
     var allAnswered = state.players.filter(function (pl) { return pl.connected; }).length > 0 &&
       state.players.filter(function (pl) { return pl.connected; }).every(function (pl) { return pl.answered; });
@@ -4045,6 +4692,38 @@ function renderGame(state) {
   if (playerHomeBtn) playerHomeBtn.addEventListener("click", function () { sounds.click(); playerBackToHome(""); });
   var podPalmBtn = $("podiumPalmaresBtn");
   if (podPalmBtn) podPalmBtn.addEventListener("click", function () { sounds.click(); openPalmaresModal(podPalmBtn); });
+  var betBtn = $("betBtn");
+  if (betBtn) betBtn.addEventListener("click", function () { sounds.validate(); triggerBet(); });
+  var liveFiftyBtn = $("liveFiftyBtn");
+  if (liveFiftyBtn) liveFiftyBtn.addEventListener("click", function () { sounds.validate(); triggerJoker("fifty"); });
+  var iceBtn = $("iceOverlay");
+  if (iceBtn) {
+    iceBtn.addEventListener("click", function () {
+      if (!P.state || P.state.paused || P.state.waitingVoice) return;
+      P.iceLeft = Math.max(0, (P.iceLeft || 0) - 1);
+      sounds.click();
+      if (navigator.vibrate) navigator.vibrate(25);
+      if (P.iceLeft <= 0) {
+        sounds.validate();
+        lastRenderKey = "";
+        renderGame(P.state);
+      } else {
+        var ic = $("iceCount");
+        if (ic) ic.textContent = P.iceLeft + " coup" + (P.iceLeft > 1 ? "s" : "");
+        var dotsEl = $("iceDots");
+        if (dotsEl) {
+          var ds = dotsEl.querySelectorAll(".ice-dot");
+          for (var d = 0; d < ds.length; d++) ds[d].classList.toggle("cracked", d >= P.iceLeft);
+        }
+      }
+    });
+  }
+  var jkFreeze = $("jkFreezeBtn");
+  if (jkFreeze) jkFreeze.addEventListener("click", function () { sounds.click(); openTargetModal(state); });
+  var jkSteal = $("jkStealBtn");
+  if (jkSteal) jkSteal.addEventListener("click", function () { sounds.validate(); triggerJoker("steal"); });
+  var jkFifty = $("jkFiftyBtn");
+  if (jkFifty) jkFifty.addEventListener("click", function () { sounds.validate(); triggerJoker("fifty"); });
 }
 function myName(state, myId) {
   var me = state.players.filter(function (p) { return p.id === myId; })[0];
@@ -4055,7 +4734,7 @@ function answeredNamesHtml(state) {
   if (!connected.length) return '<span class="answered-label">Réponses :</span><span class="answered-name pending">en attente de joueurs…</span>';
   return '<span class="answered-label">Réponses :</span>' + connected.map(function (p) {
     return '<span class="answered-name ' + (p.answered ? "done" : "pending") + '">' +
-      (p.answered ? "✓ " : "… ") + playerLabelHtml(p) + "</span>";
+      (p.answered ? "✓ " : "… ") + playerLabelHtml(p, true) + "</span>";
   }).join("");
 }
 function formatAnswerTime(ms) {
@@ -4074,7 +4753,7 @@ function revealHtml(state, myId) {
       '<div class="progress-top">' +
         '<span class="rank-pos">' + (["🥇", "🥈", "🥉"][i] || (i + 1)) + "</span>" +
         '<span class="progress-avatar" style="background:' + avatarColor(p.name || "?") + '">' + playerAvatarText(p) + "</span>" +
-        '<span class="progress-name">' + playerLabelHtml(p) + (p.connected ? "" : " (déconnecté)") + "</span>" +
+        '<span class="progress-name">' + playerLabelHtml(p, true) + (p.connected ? "" : " (déconnecté)") + "</span>" +
         '<span class="progress-status">' + status + " · " + formatAnswerTime(p.answerMs) + "</span>" +
         '<span class="progress-gain' + (p.gain < 0 ? " negative" : (p.gain > 0 ? "" : " zero")) + '">' + gainText(p.gain) + " pts</span>" +
         '<span class="progress-total">' + fmt(p.score || 0) + " pts</span>" +
@@ -4085,12 +4764,20 @@ function revealHtml(state, myId) {
         " · Camemberts : " + wedges + " / 6" + (p.note ? " · " + esc(p.note) : "") + "</div>" +
     "</li>";
   }).join("");
+  var eventsHtml = "";
+  if (state.switchEvent) {
+    eventsHtml += '<div class="fun-event-banner switch-ev">🔄 ' + esc(state.switchEvent.title) +
+      (state.switchEvent.detail ? "<small>" + esc(state.switchEvent.detail) + "</small>" : "") + "</div>";
+  }
+  if (state.nulEvent) {
+    eventsHtml += '<div class="fun-event-banner nul-ev">🤡 ' + esc(state.nulEvent) + "</div>";
+  }
   return '<section class="card correct-card">' +
       '<div class="correct-label">✅ Bonne réponse</div>' +
       '<div class="correct-answer">' + esc(state.a[state.ok]) + "</div>" +
       '<p class="correct-note">Question ' + (state.qi + 1) + " / " + state.total +
         (state.special ? " · " + specialLabel(state.special) : " · plus la bonne réponse est rapide, plus elle rapporte de points.") + "</p>" +
-    "</section>" +
+    "</section>" + eventsHtml +
     '<section class="card progress-card"><h3>📈 Avancée des joueurs</h3>' +
       (rows ? '<ol class="progress-list">' + rows + "</ol>" : '<p class="empty-note">Aucun joueur dans la partie.</p>') +
     "</section>";
@@ -4141,6 +4828,10 @@ function podiumHtml(state, myId, isSpectator) {
       "</b> +" + fmt(state.slowBonus.pts) + " pts — " + state.slowBonus.correctCount +
       " bonne(s) réponse(s) en moyenne en " + formatAnswerTime(state.slowBonus.avgMs) +
       ", pour ne pas pénaliser les moins rapides.</div>" : "") +
+    (state.awards && state.awards.length ? '<div class="awards-row">' + state.awards.map(function (aw) {
+      return '<span class="award-pill">' + esc(aw.icon) + " " + esc(aw.title) + " : <b>" +
+        playerLabelHtml(aw) + "</b>" + (aw.detail ? " (" + esc(aw.detail) + ")" : "") + "</span>";
+    }).join("") + "</div>" : "") +
     '<div class="podium">' + cols + "</div>" +
     rankListHtml(state.players, myId, false) + "</section>";
   if (role === "host") {
@@ -4276,10 +4967,32 @@ var H = {
   waitingVoice: false, voiceWaitTimer: null, clockStarted: false,
   transport: null, lobbyReady: false, mqttClient: null, mqttConns: {},
   mqttStarting: false, mqttRetries: 0, peerWatchdog: null, heartbeatTimer: null,
-  gameId: "", gameRecorded: false
+  gameId: "", gameRecorded: false, funMode: true,
+  switchEvent: null, nulEvent: "", awards: []
 };
 function hostPlayersArray() {
   return Object.keys(H.players).map(function (id) { return H.players[id]; });
+}
+function makePlayerRecord(id, name, emoji, isBot) {
+  return {
+    id: id, name: name, emoji: emoji || "", score: 0, connected: true,
+    answered: false, choice: null, gain: 0, lastOk: null, pos: 0,
+    wedges: [false, false, false, false, false, false], note: "", doubleNext: false, isBot: !!isBot,
+    correctCount: 0, correctMsTotal: 0, slowBonusPts: 0,
+    streak: 0, maxStreak: 0, wrongCount: 0, loneWrongCount: 0, nulBonusGiven: false,
+    jokers: { freeze: 1, steal: 1, fifty: 1 }, jokersUsed: 0,
+    pendingFreezeBy: "", frozenBy: "", freezeTargetName: "",
+    stealArmed: false, fiftyArmed: false, fiftyElim: [], betActive: false
+  };
+}
+function resetPlayerForGame(p) {
+  p.score = 0; p.pos = 0; p.wedges = [false, false, false, false, false, false];
+  p.doubleNext = false; p.note = ""; p.gain = 0; p.answered = false; p.choice = null;
+  p.lastOk = null; p.answerMs = null; p.correctCount = 0; p.correctMsTotal = 0; p.slowBonusPts = 0;
+  p.streak = 0; p.maxStreak = 0; p.wrongCount = 0; p.loneWrongCount = 0; p.nulBonusGiven = false;
+  p.jokers = { freeze: 1, steal: 1, fifty: 1 }; p.jokersUsed = 0;
+  p.pendingFreezeBy = ""; p.frozenBy = ""; p.freezeTargetName = "";
+  p.stealArmed = false; p.fiftyArmed = false; p.fiftyElim = []; p.betActive = false;
 }
 function publicPlayers(includeChoices) {
   var revealChoices = includeChoices || H.phase === "reveal" || H.phase === "podium";
@@ -4292,6 +5005,11 @@ function publicPlayers(includeChoices) {
       gain: p.gain || 0, lastOk: p.lastOk == null ? null : p.lastOk,
       pos: p.pos || 0, wedges: p.wedges || [false, false, false, false, false, false],
       correctCount: p.correctCount || 0, slowBonusPts: p.slowBonusPts || 0,
+      streak: p.streak || 0, frozenBy: p.frozenBy || "",
+      freezeTargetName: p.freezeTargetName || "",
+      stealArmed: !!p.stealArmed, fiftyArmed: !!p.fiftyArmed,
+      fiftyElim: p.fiftyElim || [], betActive: !!p.betActive,
+      jokers: p.jokers || { freeze: 0, steal: 0, fifty: 0 },
       note: p.note || ""
     };
   });
@@ -4307,7 +5025,11 @@ function hostState(includeChoices) {
     q: q && H.phase !== "lobby" ? q.q : "", a: q && H.phase !== "lobby" ? q.a : [],
     visual: q && H.phase === "question" && H.images !== false ? visualForQuestion(q.cat, q.q) : null,
     slowBonus: H.slowBonus || null,
-    gameId: H.gameId || ""
+    gameId: H.gameId || "",
+    funMode: H.funMode !== false,
+    switchEvent: H.phase === "reveal" ? (H.switchEvent || null) : null,
+    nulEvent: H.phase === "reveal" ? (H.nulEvent || "") : "",
+    awards: H.phase === "podium" ? (H.awards || []) : []
   };
   if (H.phase === "reveal" && q) {
     state.ok = q.ok;
@@ -4441,7 +5163,7 @@ function hostLobbyReady() {
   $("lobbyCode").textContent = H.code;
   $("joinLink").textContent = url;
   $("lobbySettings").textContent = H.total + " questions · " + H.temps + " s par question · " +
-    (H.voiceGoogle ? (H.voiceAnswers ? "voix Google question + réponses · " : "voix Google question · ") : "") + (H.images === false ? "images désactivées · " : "images activées · ") +
+    (H.funMode !== false ? "mode 🎉 Fun (Uno & jokers) · " : "mode 🎯 Classique · ") + (H.voiceGoogle ? (H.voiceAnswers ? "voix Google question + réponses · " : "voix Google question · ") : "") + (H.images === false ? "images désactivées · " : "images activées · ") +
     (H.cats.length === CATEGORIES.length ? "toutes catégories mélangées" : H.cats.join(", ")) +
     (H.transport === "mqtt" ? " · connexion de secours" : " · connexion directe + secours");
   hostUpdateLobby();
@@ -4540,6 +5262,8 @@ function hostOnConnection(conn) {
     if (!data || typeof data !== "object") return;
     if (data.type === "join") hostOnJoin(conn, data);
     else if (data.type === "answer" && conn.playerId) hostOnAnswer(conn.playerId, data.choice);
+    else if (data.type === "joker" && conn.playerId) hostOnJoker(conn.playerId, data.kind, data.targetId);
+    else if (data.type === "bet" && conn.playerId) hostOnBet(conn.playerId);
   });
   conn.on("close", function () { hostOnDisconnect(conn); });
   conn.on("error", function () { hostOnDisconnect(conn); });
@@ -4564,11 +5288,7 @@ function hostOnJoin(conn, data) {
     return;
   }
   if (!player) {
-    player = {
-      id: id || ("p-" + Math.random().toString(36).slice(2, 10)), name: name, emoji: emoji, score: 0,
-      connected: true, answered: false, choice: null, gain: 0, lastOk: null,
-      pos: 0, wedges: [false, false, false, false, false, false], note: "", doubleNext: false, isBot: false
-    };
+    player = makePlayerRecord(id || ("p-" + Math.random().toString(36).slice(2, 10)), name, emoji, false);
     H.players[player.id] = player;
   }
   player.name = name;
@@ -4605,11 +5325,7 @@ function hostAddBot() {
   var botIdx = names.indexOf(name);
   var botEmoji = BOT_EMOJIS[(botIdx >= 0 ? botIdx : connected) % BOT_EMOJIS.length];
   var id = "bot-" + Math.random().toString(36).slice(2, 9);
-  H.players[id] = {
-    id: id, name: name, emoji: botEmoji, score: 0, connected: true, answered: false, choice: null,
-    gain: 0, lastOk: null, pos: 0, wedges: [false, false, false, false, false, false],
-    note: "", doubleNext: false, isBot: true
-  };
+  H.players[id] = makePlayerRecord(id, name, botEmoji, true);
   sounds.join();
   hostUpdateLobby();
   broadcast();
@@ -4618,13 +5334,10 @@ function hostStartGame() {
   H.paused = false;
   clearInterval(H.autoTimer);
   H.slowBonus = null; H.slowBonusApplied = false;
+  H.switchEvent = null; H.nulEvent = ""; H.awards = [];
   H.gameId = (H.code || "TV") + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
   H.gameRecorded = false;
-  hostPlayersArray().forEach(function (p) {
-    p.score = 0; p.pos = 0; p.wedges = [false, false, false, false, false, false];
-    p.doubleNext = false; p.note = ""; p.gain = 0;
-    p.correctCount = 0; p.correctMsTotal = 0; p.slowBonusPts = 0;
-  });
+  hostPlayersArray().forEach(resetPlayerForGame);
   H.questions = drawQuestions(H.cats, H.total);
   H.total = H.questions.length;
   H.qi = 0;
@@ -4658,8 +5371,21 @@ function hostStartQuestion() {
   H.lastTickSec = -1;
   H.waitingVoice = false;
   H.clockStarted = false;
+  H.switchEvent = null;
+  H.nulEvent = "";
+  var wrongIdxs = [0, 1, 2, 3].filter(function (idx) { return idx !== q.ok; });
   hostPlayersArray().forEach(function (p) {
-    p.answered = false; p.choice = null; p.gain = 0; p.lastOk = null; p.note = ""; p.remainingAtAnswer = 0; p.answerMs = null;
+    p.answered = false; p.choice = null; p.gain = 0; p.lastOk = null; p.note = "";
+    p.remainingAtAnswer = 0; p.answerMs = null; p.betActive = false;
+    p.frozenBy = p.pendingFreezeBy || "";
+    p.pendingFreezeBy = "";
+    p.freezeTargetName = "";
+    if (p.fiftyArmed) {
+      p.fiftyElim = shuffle(wrongIdxs).slice(0, 2);
+      p.fiftyArmed = false;
+    } else {
+      p.fiftyElim = [];
+    }
   });
   /* Synchro voix : si la voix Google est active, la question s'affiche,
      la lecture se lance, et le chrono (et les réponses) ne partent qu'au
@@ -4812,6 +5538,56 @@ function hostOnAnswer(playerId, choice) {
 function hostMaybeEndQuestion() {
   /* v6 : volontairement vide — la question va toujours jusqu'au bout du timing */
 }
+function hostOnBet(playerId) {
+  if (!H.funMode || H.phase !== "question" || H.paused) return;
+  var q = H.questions[H.qi];
+  if (!q || q.special !== "bet") return;
+  var p = H.players[playerId];
+  if (!p || p.answered || p.betActive) return;
+  p.betActive = true;
+  renderGame(broadcast());
+}
+function hostOnJoker(playerId, kind, targetId) {
+  if (!H.funMode) return;
+  var p = H.players[playerId];
+  if (!p || !p.jokers) return;
+  if (kind === "freeze") {
+    if (H.phase !== "reveal" || p.jokers.freeze <= 0 || H.qi + 1 >= H.total) return;
+    var target = H.players[targetId];
+    if (!target || target.id === p.id || !target.connected) return;
+    p.jokers.freeze = 0;
+    p.jokersUsed = (p.jokersUsed || 0) + 1;
+    p.freezeTargetName = target.name;
+    target.pendingFreezeBy = p.name;
+    renderGame(broadcast());
+  } else if (kind === "steal") {
+    if (H.phase !== "reveal" || p.jokers.steal <= 0 || H.qi + 1 >= H.total) return;
+    p.jokers.steal = 0;
+    p.jokersUsed = (p.jokersUsed || 0) + 1;
+    p.stealArmed = true;
+    renderGame(broadcast());
+  } else if (kind === "fifty") {
+    if (p.jokers.fifty <= 0) return;
+    if (H.phase === "reveal" && H.qi + 1 < H.total) {
+      p.jokers.fifty = 0;
+      p.jokersUsed = (p.jokersUsed || 0) + 1;
+      p.fiftyArmed = true;
+      renderGame(broadcast());
+    } else if (H.phase === "question" && !p.answered && !(p.fiftyElim && p.fiftyElim.length)) {
+      var q = H.questions[H.qi];
+      if (!q) return;
+      p.jokers.fifty = 0;
+      p.jokersUsed = (p.jokersUsed || 0) + 1;
+      var wrongs = [0, 1, 2, 3].filter(function (idx) { return idx !== q.ok; });
+      p.fiftyElim = shuffle(wrongs).slice(0, 2);
+      renderGame(broadcast());
+    }
+  }
+}
+function addNote(p, msg) {
+  if (!msg) return;
+  p.note = p.note ? (p.note + " · " + msg) : msg;
+}
 function hostReveal() {
   if (H.phase !== "question" || H.paused) return;
   clearInterval(H.timer);
@@ -4819,54 +5595,241 @@ function hostReveal() {
   H.remaining = 0;
   var q = H.questions[H.qi];
   var famIdx = CAT_FAMILY[q.cat];
-  hostPlayersArray().forEach(function (p) {
+  var players = hostPlayersArray();
+  var preRanked = sortedPlayers(players);
+  var preLeader = (preRanked.length >= 2 && (preRanked[0].score || 0) > 0) ? preRanked[0] : null;
+  var durationMs = Math.max(1, H.temps * 1000);
+
+  /* 1. Points de base + manches spéciales individuelles + séries 🔥 + paris 🎰 */
+  players.forEach(function (p) {
     p.gain = 0;
     p.note = "";
     p.doubleNext = false;
+    var hadSteal = !!p.stealArmed;
+    p.stealArmed = false;
+    p._stealTrigger = false;
+
     if (p.choice == null) {
-      p.lastOk = null; p.answerMs = null;
+      p.lastOk = null; p.answerMs = null; p.streak = 0;
       if (q.special === "malus") {
-        p.gain = -Math.min(150, p.score || 0);
-        p.score = (p.score || 0) + p.gain;
-        p.note = "💥 Malus : pas de réponse, −150 pts" + (p.gain > -150 ? " (limité à ton score : " + gainText(p.gain) + ")" : "");
+        var mLoss = Math.min(150, p.score || 0);
+        p.gain -= mLoss; p.score = (p.score || 0) - mLoss;
+        addNote(p, "💥 Malus : pas de réponse, −" + mLoss + " pts");
+      }
+      if (p.betActive) {
+        var bLoss0 = Math.min(300, p.score || 0);
+        p.gain -= bLoss0; p.score = (p.score || 0) - bLoss0;
+        addNote(p, "🎰 Pari perdu : −" + bLoss0 + " pts");
       }
       return;
     }
+
     p.lastOk = p.choice === q.ok;
     if (!p.lastOk) {
+      p.streak = 0;
+      p.wrongCount = (p.wrongCount || 0) + 1;
       if (q.special === "malus") {
-        p.gain = -Math.min(400, p.score || 0);
-        p.score = (p.score || 0) + p.gain;
+        var wLoss = Math.min(400, p.score || 0);
+        p.gain -= wLoss; p.score = (p.score || 0) - wLoss;
         p.pos = Math.max(0, (p.pos || 0) - 1);
-        p.note = "💥 Malus : −400 pts" + (p.gain > -400 ? " (limité à ton score : " + gainText(p.gain) + ")" : "") + " et recul d'une case";
+        addNote(p, "💥 Malus : −" + wLoss + " pts et recul d'une case");
+      }
+      if (p.betActive) {
+        var bLoss1 = Math.min(300, p.score || 0);
+        p.gain -= bLoss1; p.score = (p.score || 0) - bLoss1;
+        addNote(p, "🎰 Pari perdu : −" + bLoss1 + " pts");
       }
       return;
     }
-    var durationMs = Math.max(1, H.temps * 1000);
+
     var ratio = Math.max(0, Math.min(1, (p.answerMs == null ? durationMs : p.answerMs) / durationMs));
-    p.gain = Math.round(1000 - 900 * ratio);
+    var basePts = q.special === "slow"
+      ? Math.round(150 + 850 * ratio)
+      : Math.round(1000 - 900 * ratio);
+    p.gain += basePts;
     if (q.special === "bonus") {
       p.gain = p.gain * 2;
-      p.note = "⭐ Bonus : points doublés !";
+      addNote(p, "⭐ Bonus : points doublés !");
       p.pos = (p.pos || 0) + 2;
+    } else if (q.special === "slow") {
+      addNote(p, "🐢 Inversion : le plus lent gagne !");
+      p.pos = (p.pos || 0) + 1;
     } else {
-      if (q.special === "malus") p.note = "🛡️ Malus évité, bravo !";
+      if (q.special === "malus") addNote(p, "🛡️ Malus évité !");
       p.pos = (p.pos || 0) + 1;
     }
-    p.score += p.gain;
+
+    if (H.funMode) {
+      p.streak = (p.streak || 0) + 1;
+      if (p.streak > (p.maxStreak || 0)) p.maxStreak = p.streak;
+      if (p.streak >= 3) {
+        p.gain += 150;
+        addNote(p, "🔥 Série ×" + p.streak + " : +150 pts");
+      }
+      if (p.betActive) {
+        p.gain += 500;
+        addNote(p, "🎰 Pari gagné : +500 pts !");
+      }
+      if (hadSteal) p._stealTrigger = true;
+    }
+
+    p.score = (p.score || 0) + p.gain;
     p.wedges[famIdx] = true;
     p.correctCount = (p.correctCount || 0) + 1;
     p.correctMsTotal = (p.correctMsTotal || 0) + (p.answerMs == null ? durationMs : p.answerMs);
   });
+
+  /* 2. Bombe sur le leader 💣 */
+  if (H.funMode && q.special === "bomb" && preLeader) {
+    if (preLeader.lastOk === true) {
+      preLeader.gain += 200;
+      preLeader.score = (preLeader.score || 0) + 200;
+      addNote(preLeader, "🛡️ Bombe désamorcée : +200 pts !");
+    } else {
+      var bombPen = Math.min(300, preLeader.score || 0);
+      preLeader.gain -= bombPen;
+      preLeader.score = (preLeader.score || 0) - bombPen;
+      addNote(preLeader, "💣 Bombe explosée : −" + bombPen + " pts !");
+      var challengers = players.filter(function (p) { return p.id !== preLeader.id && p.lastOk === true; });
+      if (challengers.length) {
+        var share = Math.max(150, Math.round(400 / challengers.length));
+        challengers.forEach(function (ch) {
+          ch.gain += share;
+          ch.score = (ch.score || 0) + share;
+          addNote(ch, "💣 Butin du leader : +" + share + " pts !");
+        });
+      }
+    }
+  }
+
+  /* 3. Jokers Braquage 🥷 */
+  if (H.funMode) {
+    players.forEach(function (p) {
+      if (!p._stealTrigger) return;
+      p._stealTrigger = false;
+      var curRank = sortedPlayers(players);
+      var victim = curRank.filter(function (v) { return v.id !== p.id && (v.score || 0) > 0; })[0] || null;
+      if (victim) {
+        var stolen = Math.min(250, victim.score || 0);
+        victim.score -= stolen;
+        victim.gain -= stolen;
+        p.score += stolen;
+        p.gain += stolen;
+        addNote(p, "🥷 Braquage sur " + victim.name + " : +" + stolen + " pts !");
+        addNote(victim, "🥷 Braqué par " + p.name + " : −" + stolen + " pts !");
+      } else {
+        p.score += 250;
+        p.gain += 250;
+        addNote(p, "🥷 Braquage bonus : +250 pts !");
+      }
+    });
+  }
+
+  /* 4. Bonus « Réponse la plus nulle » 🤡 (seul contre tous sur une mauvaise réponse) */
+  H.nulEvent = "";
+  if (H.funMode) {
+    var answeredPlayers = players.filter(function (p) { return p.choice != null; });
+    var okPlayers = answeredPlayers.filter(function (p) { return p.lastOk === true; });
+    var badPlayers = answeredPlayers.filter(function (p) { return p.lastOk === false; });
+    if (answeredPlayers.length >= 2 && okPlayers.length >= 1 && badPlayers.length >= 1) {
+      var loneBad = null;
+      if (badPlayers.length === 1) {
+        loneBad = badPlayers[0];
+      } else {
+        var choiceCounts = {};
+        badPlayers.forEach(function (p) { choiceCounts[p.choice] = (choiceCounts[p.choice] || 0) + 1; });
+        var uniques = badPlayers.filter(function (p) { return choiceCounts[p.choice] === 1; });
+        if (uniques.length === 1) loneBad = uniques[0];
+      }
+      if (loneBad) {
+        loneBad.loneWrongCount = (loneBad.loneWrongCount || 0) + 1;
+        if (!loneBad.nulBonusGiven) {
+          loneBad.nulBonusGiven = true;
+          loneBad.score = (loneBad.score || 0) + 200;
+          loneBad.gain += 200;
+          addNote(loneBad, "🤡 Réponse la plus nulle : +200 pts consolation !");
+          H.nulEvent = "Bonus réponse la plus nulle pour " + loneBad.name + " (+200 pts pour le suspense !)";
+        }
+      }
+    }
+  }
+
+  /* 5. 🔄 SWITCH UNO : bascule des scores entre participants ! */
+  H.switchEvent = null;
+  if (H.funMode && q.special === "switch") {
+    var active = players.filter(function (p) { return p.connected; });
+    if (active.length < 2) active = players.slice();
+    if (active.length === 2) {
+      var a = active[0], b = active[1];
+      var tmp = a.score; a.score = b.score; b.score = tmp;
+      H.switchEvent = {
+        title: "SWITCH UNO ! Échange des scores !",
+        detail: a.name + " (" + fmt(a.score) + " pts) ↔ " + b.name + " (" + fmt(b.score) + " pts)"
+      };
+      addNote(a, "🔄 Score échangé avec " + b.name + " !");
+      addNote(b, "🔄 Score échangé avec " + a.name + " !");
+    } else if (active.length >= 3) {
+      if (Math.random() < 0.5) {
+        /* Rotation générale façon Uno (chaque joueur prend le score du suivant) */
+        var ring = shuffle(active);
+        var savedScores = ring.map(function (p) { return p.score; });
+        var pairsTxt = [];
+        for (var ri = 0; ri < ring.length; ri++) {
+          var fromP = ring[(ri + 1) % ring.length];
+          ring[ri].score = savedScores[(ri + 1) % ring.length];
+          addNote(ring[ri], "🔄 Récupère le score de " + fromP.name + " !");
+          pairsTxt.push(ring[ri].name + " → " + fmt(ring[ri].score));
+        }
+        H.switchEvent = {
+          title: "SWITCH UNO ! Rotation générale des scores !",
+          detail: pairsTxt.slice(0, 4).join(" · ") + (pairsTxt.length > 4 ? "…" : "")
+        };
+      } else {
+        /* Échange choc du leader avec un challenger tiré au sort */
+        var rk = sortedPlayers(active);
+        var leader = rk[0];
+        var lucky = pick(rk.slice(1));
+        var oldL = leader.score;
+        leader.score = lucky.score;
+        lucky.score = oldL;
+        H.switchEvent = {
+          title: "SWITCH UNO ! Le leader échange son score !",
+          detail: leader.name + " ↔ " + lucky.name + " (" + fmt(lucky.score) + " pts pour " + lucky.name + " !)"
+        };
+        addNote(leader, "🔄 Score échangé avec " + lucky.name + " !");
+        addNote(lucky, "🔄 Score échangé avec " + leader.name + " !");
+      }
+    }
+  }
+
+  /* Robots démo : en mode Fun, un robot peut parfois lancer un glaçon rigolo */
+  if (H.funMode && H.qi + 1 < H.total) {
+    players.forEach(function (bot) {
+      if (!bot.isBot || !bot.connected || !bot.jokers || bot.jokers.freeze <= 0) return;
+      if (Math.random() < 0.16) {
+        var humans = players.filter(function (t) { return t.id !== bot.id && t.connected && !t.pendingFreezeBy; });
+        if (humans.length) {
+          var pickT = pick(humans);
+          bot.jokers.freeze = 0;
+          bot.jokersUsed = (bot.jokersUsed || 0) + 1;
+          pickT.pendingFreezeBy = bot.name;
+        }
+      }
+    });
+  }
+
   H.waitingVoice = false;
   clearTimeout(H.voiceWaitTimer);
   H.phase = "reveal";
-  H.revealRemaining = 6000;
+  H.revealRemaining = H.switchEvent ? 8500 : (H.funMode ? 7000 : 6000);
   H.revealDeadline = Date.now() + H.revealRemaining;
   stopSpeech();
   music.stop();
   sounds.drumroll();
-  setTimeout(function () { sounds.correct(); }, 1050);
+  setTimeout(function () {
+    if (H.switchEvent) sounds.opening();
+    else sounds.correct();
+  }, 1050);
   clearTimeout(H.revealSpeechTimer);
   if (H.voiceAnswers && H.voiceGoogle && !muted) {
     var revealQi = H.qi;
@@ -4904,8 +5867,39 @@ function hostApplySlowBonus() {
   H.slowBonus = { id: slowest.p.id, name: slowest.p.name, emoji: slowest.p.emoji || "", pts: pts,
     correctCount: slowest.p.correctCount, avgMs: Math.round(slowest.avgMs) };
 }
+function hostBuildAwards() {
+  var players = hostPlayersArray();
+  var awards = [];
+  /* ⚡ Doigt le plus rapide */
+  var fastList = players.filter(function (p) { return (p.correctCount || 0) > 0; })
+    .map(function (p) { return { p: p, avg: (p.correctMsTotal || 0) / p.correctCount }; })
+    .sort(function (a, b) { return a.avg - b.avg; });
+  if (fastList.length) {
+    awards.push({ icon: "⚡", title: "Doigt le plus rapide", name: fastList[0].p.name, emoji: fastList[0].p.emoji || "", detail: formatAnswerTime(fastList[0].avg) });
+  }
+  /* 🔥 En feu (meilleure série >= 2) */
+  var fireList = players.filter(function (p) { return (p.maxStreak || 0) >= 2; })
+    .sort(function (a, b) { return (b.maxStreak || 0) - (a.maxStreak || 0); });
+  if (fireList.length) {
+    awards.push({ icon: "🔥", title: "En feu", name: fireList[0].name, emoji: fireList[0].emoji || "", detail: fireList[0].maxStreak + " d'affilée" });
+  }
+  /* 🤡 Champion du pif */
+  var pifList = players.filter(function (p) { return (p.wrongCount || 0) >= 1; })
+    .sort(function (a, b) { return (b.loneWrongCount || 0) - (a.loneWrongCount || 0) || (b.wrongCount || 0) - (a.wrongCount || 0); });
+  if (pifList.length) {
+    awards.push({ icon: "🤡", title: "Champion du pif", name: pifList[0].name, emoji: pifList[0].emoji || "", detail: pifList[0].wrongCount + " raté" + (pifList[0].wrongCount > 1 ? "s" : "") });
+  }
+  /* 🧊 Roi du sabotage */
+  var sabList = players.filter(function (p) { return (p.jokersUsed || 0) >= 1; })
+    .sort(function (a, b) { return (b.jokersUsed || 0) - (a.jokersUsed || 0); });
+  if (sabList.length) {
+    awards.push({ icon: "🧊", title: "Roi du sabotage", name: sabList[0].name, emoji: sabList[0].emoji || "", detail: sabList[0].jokersUsed + " joker" + (sabList[0].jokersUsed > 1 ? "s" : "") });
+  }
+  H.awards = awards;
+}
 function hostPodium() {
   hostApplySlowBonus();
+  hostBuildAwards();
   clearInterval(H.autoTimer);
   clearTimeout(H.revealSpeechTimer);
   H.paused = false;
@@ -4936,11 +5930,8 @@ function hostBackToLobby() {
   H.paused = false;
   H.phase = "lobby";
   H.slowBonus = null; H.slowBonusApplied = false;
-  hostPlayersArray().forEach(function (p) {
-    p.score = 0; p.pos = 0; p.wedges = [false, false, false, false, false, false];
-    p.note = ""; p.gain = 0; p.answered = false; p.choice = null; p.doubleNext = false;
-    p.correctCount = 0; p.correctMsTotal = 0; p.slowBonusPts = 0;
-  });
+  H.switchEvent = null; H.nulEvent = ""; H.awards = [];
+  hostPlayersArray().forEach(resetPlayerForGame);
   hostUpdateLobby();
   showScreen("lobby");
   broadcast();
@@ -5006,7 +5997,8 @@ var P = {
   name: "", emoji: "", code: "", spectator: false, myChoice: null, state: null,
   deadline: 0, gotState: false, reconnecting: false, reconnectTries: 0,
   lastPhaseKey: "", lastTickSec: -1, joinTimeout: null,
-  transport: null, generation: 0, mqttClient: null, pingTimer: null, peerWatchdog: null
+  transport: null, generation: 0, mqttClient: null, pingTimer: null, peerWatchdog: null,
+  iceLeft: 0, iceQi: -1
 };
 function playerJoin(code, name, emoji) {
   ensureAudio();
@@ -5238,7 +6230,8 @@ function playerOnState(state) {
       if (!state.paused) sounds.drumroll();
       var me = state.players.filter(function (p) { return p.id === P.id; })[0];
       setTimeout(function () {
-        if (P.spectator || !me) sounds.correct();
+        if (state.switchEvent) sounds.opening();
+        else if (P.spectator || !me) sounds.correct();
         else if (me.lastOk === true) sounds.correct();
         else sounds.wrong();
       }, 1050);
@@ -5263,11 +6256,7 @@ function playerOnState(state) {
 function hostLocalAnswer(choice) {
   if (role !== "host" || H.phase !== "question" || H.paused || H.waitingVoice) return;
   if (!H.players["host-local"]) {
-    H.players["host-local"] = {
-      id: "host-local", name: "Animateur", emoji: "🎙️", score: 0, connected: true,
-      answered: false, choice: null, gain: 0, lastOk: null, pos: 0,
-      wedges: [false, false, false, false, false, false], note: "", doubleNext: false, isBot: false
-    };
+    H.players["host-local"] = makePlayerRecord("host-local", "Animateur", "🎙️", false);
   }
   sounds.validate();
   if (navigator.vibrate) navigator.vibrate(30);
@@ -5284,7 +6273,7 @@ document.addEventListener("click", function (e) {
   else if (role === "player") playerAnswer(choice);
 });
 function playerAnswer(choice) {
-  if (P.spectator || P.myChoice != null || !P.state || P.state.phase !== "question" || P.state.paused || P.state.waitingVoice) return;
+  if (P.spectator || P.myChoice != null || (P.iceLeft || 0) > 0 || !P.state || P.state.phase !== "question" || P.state.paused || P.state.waitingVoice) return;
   P.myChoice = choice;
   sounds.validate();
   if (navigator.vibrate) navigator.vibrate(30);
@@ -5387,6 +6376,22 @@ function init() {
     H.images = segValue("segImages") === 1;
     try { localStorage.setItem("quiztv-images", H.images ? "1" : "0"); } catch (e) {}
   });
+  var savedFun = true;
+  try { savedFun = localStorage.getItem("quiztv-fun-mode") !== "0"; } catch (e) {}
+  if ($("segFun")) {
+    $("segFun").querySelectorAll("button").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String((btn.getAttribute("data-value") === "1") === savedFun));
+    });
+    H.funMode = savedFun;
+    wireSeg("segFun", function () {
+      H.funMode = segValue("segFun") === 1;
+      try { localStorage.setItem("quiztv-fun-mode", H.funMode ? "1" : "0"); } catch (e) {}
+    });
+  }
+  if ($("closeTargetBtn")) $("closeTargetBtn").addEventListener("click", function () { sounds.click(); closeTargetModal(); });
+  if ($("targetModal")) $("targetModal").addEventListener("click", function (e) {
+    if (e.target === $("targetModal")) { sounds.click(); closeTargetModal(); }
+  });
   wireSeg("segVoice", function () {
     var voiceMode = segValue("segVoice") || 0;
     H.voiceGoogle = voiceMode > 0;
@@ -5414,6 +6419,7 @@ function init() {
     H.voiceGoogle = createVoiceMode > 0;
     H.voiceAnswers = createVoiceMode === 2;
     H.images = segValue("segImages") === 1;
+    H.funMode = $("segFun") ? (segValue("segFun") === 1) : true;
     H.cats = selectedCats();
     if (!H.cats.length) { showError("Choisis au moins une catégorie pour créer la partie."); return; }
     welcomeDone = true;
@@ -5537,6 +6543,8 @@ function init() {
      (fin de rangée -> début de la suivante) et haut/bas saute d'une
      rangée entière : désactiver des catégories devient prévisible. */
   document.addEventListener("keydown", function (e) {
+    var tModal = $("targetModal");
+    if (tModal && !tModal.classList.contains("hidden") && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); closeTargetModal(); return; }
     var modal = $("palmaresModal");
     var modalOpen = !!(modal && !modal.classList.contains("hidden"));
     if (modalOpen && (e.key === "Escape" || (e.key === "Backspace" && (!document.activeElement || document.activeElement.tagName !== "INPUT")))) {

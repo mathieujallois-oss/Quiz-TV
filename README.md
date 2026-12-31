@@ -393,3 +393,48 @@ pousser l'archive sur GitHub Pages suffit.
 Bande-son studio v26 (`audio/*.wav`), marges sûres TV v27, palmarès et
 emojis v28, et K-pop 100 % groupes & stars v29 conservés à l'identique.
 Aucun nouvel APK requis : pousser l'archive sur GitHub Pages suffit.
+
+## v31 : mode Fun (Uno & jokers), +243 nouvelles questions et trophées podium
+
+Grande mise à jour party-game, tout en préservant les 4 gros boutons de
+réponse sur smartphone :
+
+- **+243 nouvelles questions rédigées** réparties dans les
+  17 catégories (Film, Série TV, Cinéma, Stars, Musique, K-pop, Sport,
+  Culture générale, Géographie, Histoire, Sciences, Animaux, Cuisine,
+  Jeux vidéo, Littérature, Nature et Absurde), sans aucun doublon.
+- **Réglage « Ambiance du jeu » sur l'accueil** : choix mémorisé entre
+  **🎉 Fun (Uno & jokers)** (activé par défaut) et **🎯 Classique**
+  (uniquement bonus/malus, sans jokers ni switch).
+- **Nouvelles manches spéciales en mode Fun** :
+  - **🔄 SWITCH UNO** : en cours de partie (jamais à la 1re ni à la
+    dernière question), rotation générale des scores ou échange choc du
+    leader avec un autre joueur !
+  - **🐢 PLUS LENT GAGNE** : inversion du chrono — parmi les bonnes
+    réponses, plus tu oses attendre la fin, plus tu gagnes de points.
+  - **💣 BOMBE LEADER** : si le 1er au classement se trompe, il perd
+    300 pts et les challengers qui trouvent se partagent un butin ; s'il
+    répond juste, il désamorce et prend +200 pts.
+  - **🌀 BROUILLARD** : ordre et couleurs des 4 réponses mélangés
+    différemment sur chaque téléphone (anti-copie).
+  - **🎰 QUITTE OU DOUBLE** : bouton compact *Parier* directement dans
+    la barre du haut (+500 pts si bonne réponse, −300 pts sinon).
+- **Bonus dynamiques** : **🔥 Série en feu** (+150 pts et badge `🔥×3`
+  dès 3 bonnes réponses d'affilée) et **🤡 Bonus réponse la plus nulle**
+  (+200 pts de consolation, 1 fois par joueur, s'il se trompe seul
+  contre tous).
+- **3 jokers individuels (1 fois chacun par partie)** sans réduire les
+  4 boutons de réponse :
+  - **🧊 Bloquer** (armé entre deux questions) : recouvre la zone de
+    réponses de la cible par un glaçon qu'elle doit tapoter 5 fois vite
+    pour briser la glace avant de répondre.
+  - **🥷 Braquage** (armé entre deux questions) : vole 250 pts au leader
+    si tu réponds juste à la question suivante.
+  - **✂️ 50/50** (armé entre deux questions ou activable en direct dans
+    la barre du haut) : élimine 2 mauvaises réponses sur ton téléphone.
+- **🏅 Trophées drôles sur le podium** : *⚡ Doigt le plus rapide*,
+  *🔥 En feu*, *🤡 Champion du pif* et *🧊 Roi du sabotage*, en plus du
+  *🐢 Bonus tortue futée*.
+
+Bande-son studio v26 (`audio/*.wav`) conservée à l'identique. Aucun
+nouvel APK requis : pousser l'archive sur GitHub Pages suffit.
