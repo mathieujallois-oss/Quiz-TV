@@ -486,3 +486,12 @@ de cliquer (ou pendant que plusieurs joueurs répondent) :
 Contenu v32 (724 questions rédigées + générateurs), mode Fun v31 et
 bande-son studio v26 (`audio/*.wav`) conservés à l'identique. Aucun
 nouvel APK requis : pousser l'archive sur GitHub Pages suffit.
+
+## v34 : question surprise unique (one-shot)
+
+Ajout d'un mécanisme de question unique (*one-shot*) injectée dans la
+prochaine série de questions puis définitivement retirée une fois posée
+(stockage dédié `quiztv-oneshot-*` + mémoire de session, hors banque
+`POOL` pour ne jamais être recyclée dans les parties suivantes).
+Base v33 (stabilité multijoueur, mode Fun, 724 questions rédigées et
+bande-son studio `audio/*.wav`) conservée à l'identique.

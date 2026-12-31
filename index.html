@@ -2158,7 +2158,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v33</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v34</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -2275,7 +2275,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v33 · affichage figé sans décalage des réponses en multijoueur, mode Fun (Uno & jokers) et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v34 · question surprise unique, affichage figé en multijoueur, mode Fun (Uno & jokers) et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -2306,7 +2306,7 @@
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v33 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v34 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -3452,10 +3452,16 @@ var seenStore = {
   }
 };
 var seenQuestions = {};
+var oneShotDone = {};
 seenStore.load().forEach(function (k) { seenQuestions[k] = 1; });
 function markSeen(qText) {
   seenQuestions[qText] = 1;
   seenStore.save(Object.keys(seenQuestions));
+}
+function markOneShotDone(id) {
+  if (!id) return;
+  oneShotDone[id] = 1;
+  try { localStorage.setItem("quiztv-oneshot-" + id, "1"); } catch (e) {}
 }
 
 /* Tirage sans doublon ni quasi-doublon, catégories équilibrées,
@@ -3536,6 +3542,28 @@ function drawQuestions(cats, total) {
     buckets[cat] = shuffle(fresh.length >= 2 ? fresh : POOL[cat].slice());
   });
   var order = shuffle(cats), picked = [], pickedItems = [], used = {};
+  /* Questions uniques (one-shot) : posées une seule fois dans la prochaine série, puis jamais reposées */
+  var oneShots = [
+    {
+      id: "tiffany-plat-v34",
+      cat: "Cuisine",
+      item: ["Quel est le plat préféré de Tiffany ?", "Ramen de viande humaine", "L'urine de chien", "Les tripes", "La viande canine"]
+    }
+  ];
+  oneShots.forEach(function (osq) {
+    if (picked.length >= total) return;
+    var alreadyDone = !!oneShotDone[osq.id] || !!seenQuestions[osq.item[0]];
+    if (!alreadyDone) {
+      try { if (localStorage.getItem("quiztv-oneshot-" + osq.id) === "1") alreadyDone = true; } catch (e) {}
+    }
+    if (!alreadyDone) {
+      used[osq.item[0]] = 1;
+      pickedItems.push(osq.item);
+      var qObj = makeQuestion(osq.cat, osq.item);
+      qObj.oneShotId = osq.id;
+      picked.push(qObj);
+    }
+  });
   /* Question privée familiale mise en avant une première fois dès qu'Absurde ou Cuisine est activé */
   var familyJokeQ = "🤪 Qui a dit : « La place de la femme, c'est la cuisine » ?";
   if ((cats.indexOf("Absurde") !== -1 || cats.indexOf("Cuisine") !== -1) && !seenQuestions[familyJokeQ]) {
@@ -5660,6 +5688,7 @@ function hostStartQuestion() {
   var q = H.questions[H.qi];
   if (!q) { hostPodium(); return; }
   markSeen(q.q);
+  if (q.oneShotId) markOneShotDone(q.oneShotId);
   H.paused = false;
   clearInterval(H.autoTimer);
   clearTimeout(H.voiceWaitTimer);
