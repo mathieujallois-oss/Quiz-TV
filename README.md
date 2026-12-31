@@ -438,3 +438,22 @@ réponse sur smartphone :
 
 Bande-son studio v26 (`audio/*.wav`) conservée à l'identique. Aucun
 nouvel APK requis : pousser l'archive sur GitHub Pages suffit.
+
+## v32 : +87 questions drôles & insolites dans les 17 rubriques + question spéciale
+
+- **Question drôle personnalisée ajoutée** dans *Absurde* :
+  *« Qui a dit : "La place de la femme, c'est la cuisine" ? »* (avec les
+  4 propositions : Mathis Jallois, Dorian Jallois, Mamadou du Bled et
+  Elisa Jallois). Elle est mise en avant automatiquement sur la
+  première partie lancée avec *Absurde* ou *Cuisine* activé, puis
+  revient dans le tirage normal une fois posée.
+- **+86 questions drôles et insolites ajoutées dans toutes
+  les rubriques** (5 par catégorie dans Animaux, Cuisine, Histoire,
+  Géographie, Sciences, Sport, Film, Série TV, Cinéma, Musique, Stars,
+  K-pop, Jeux vidéo, Littérature, Nature et Culture générale, + 6 autres
+  dans Absurde), portant la banque rédigée à **724 questions**
+  en plus des générateurs automatiques.
+
+Mode Fun (Uno & jokers) v31 et bande-son studio v26 (`audio/*.wav`)
+conservés à l'identique. Aucun nouvel APK requis : pousser l'archive
+sur GitHub Pages suffit.

@@ -2039,7 +2039,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v31</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v32</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -2156,7 +2156,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v31 · mode Fun (Uno & jokers), +240 questions, switch des scores, glaçon, trophées et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v32 · questions drôles & insolites dans toutes les rubriques, mode Fun (Uno & jokers) et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -2187,7 +2187,7 @@
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v31 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v32 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -2279,7 +2279,14 @@ var BANK = {
 ["🤪 Si un lama lançait sa marque de mode, qu'est-ce qui se vendrait le mieux ?", "Les pulls ultra-moelleux qui crachent le style", "Les palmes en bois", "Les parapluies troués", "Les casques de plongée"],
 ["🤪 Pourquoi la télécommande se cache-t-elle toujours entre les coussins ?", "Pour jouer à cache-cache avec toute la maison", "Parce qu'elle a froid", "Pour écouter les secrets", "Parce qu'elle aime la poussière"],
 ["🤪 Que fait une brosse à dents après un grand dîner ?", "Elle retrousse ses poils et attaque le service", "Elle part au cinéma", "Elle fait du vélo", "Elle tricote une écharpe"],
-["🤪 Si les spaghettis avaient un sport olympique, ce serait lequel ?", "La gymnastique en sauce tomate", "Le saut à la perche", "Le curling sur glace", "La boxe poids lourd"]
+["🤪 Si les spaghettis avaient un sport olympique, ce serait lequel ?", "La gymnastique en sauce tomate", "Le saut à la perche", "Le curling sur glace", "La boxe poids lourd"],
+["🤪 Qui a dit : « La place de la femme, c'est la cuisine » ?", "Mathis Jallois", "Dorian Jallois", "Mamadou du Bled", "Elisa Jallois"],
+["🤪 Quel est le pire moment pour découvrir qu'il n'y a plus de papier toilette ?", "Juste après avoir fini, quand personne n'est à la maison", "Au supermarché", "En regardant la télé", "Dans la voiture"],
+["🤪 Quelle excuse est officiellement la plus utilisée quand on rate un appel ?", "« Mon téléphone était en silencieux ! »", "« J'étais sur la Lune »", "« Mon chat a raccroché »", "« Je ne sais pas lire l'heure »"],
+["🤪 Que fait automatiquement quelqu'un quand la télécommande ne répond plus ?", "Il appuie beaucoup plus fort sur les boutons", "Il la met au micro-ondes", "Il appelle les pompiers", "Il la peint en vert"],
+["🤪 Quand on monte un meuble en kit et qu'il reste deux vis à la fin, que dit-on ?", "« C'est des vis de rechange, ça tient très bien ! »", "« Je vais tout démonter tout de suite »", "« C'est pour faire une soupe »", "« Il manque un toit »"],
+["🤪 Pourquoi baisse-t-on le volume de la musique en voiture au moment de se garer ?", "Pour mieux voir où on met les roues", "Pour économiser l'essence", "Parce que la marche arrière chante", "Pour écouter le moteur dormir"],
+["🤪 Quel objet disparaît mystérieusement dès qu'on en a vraiment besoin ?", "Les ciseaux, le briquet ou la deuxième chaussette", "Le réfrigérateur", "La table du salon", "La machine à laver"]
 ],
 "Film": [
 ["Dans « Le Roi lion », comment s'appelle le lionceau héros ?", "Simba", "Mufasa", "Scar", "Timon"],
@@ -2312,7 +2319,12 @@ var BANK = {
 ["Dans « Mulan », comment s'appelle le petit dragon rouge qui l'accompagne ?", "Mushu", "Krokmou", "Sisu", "Elliott"],
 ["Dans « Cars », quel est le numéro de course de Flash McQueen ?", "95", "1", "42", "77"],
 ["Dans « Matrix », quelle pilule Néo choisit-il pour découvrir la vérité ?", "La pilule rouge", "La pilule bleue", "La pilule verte", "La pilule jaune"],
-["Dans « Le Livre de la jungle », comment s'appelle l'ours jovial ami de Mowgli ?", "Baloo", "Bagheera", "Shere Khan", "Kaa"]
+["Dans « Le Livre de la jungle », comment s'appelle l'ours jovial ami de Mowgli ?", "Baloo", "Bagheera", "Shere Khan", "Kaa"],
+["Dans « Le Père Noël est une ordure », à quoi Pierre compare-t-il le gilet offert par Zézette ?", "À une serpillière", "À un smoking de luxe", "À un manteau en vison", "À un parapluie"],
+["Dans « Les Bronzés font du ski », quelle boisson improbable goûtent les héros chez les montagnards ?", "De la liqueur d'échalote (avec un crapaud)", "Du jus de chaussette", "De la limonade aux anchois", "Du café au camembert"],
+["Dans « La Cité de la peur », quel est le métier d'Odile Deray ?", "Attachée de presse", "Détective privée", "Pâtissière", "Astronaute"],
+["Dans « Toy Story », pourquoi Buzz l'Éclair saute-t-il du haut de l'escalier au début ?", "Parce qu'il croit vraiment savoir voler", "Pour attraper un gâteau", "Parce qu'il a peur d'un chat", "Pour faire la course avec Rex"],
+["Dans « Moi, moche et méchant », quel fruit les Minions adorent-ils en criant son nom ?", "La banane", "Le brocoli", "Le navet", "L'endive"]
 ],
 "Série TV": [
 ["Dans « Stranger Things », comment s'appelle la ville de l'histoire ?", "Hawkins", "Riverdale", "Sunnydale", "Stars Hollow"],
@@ -2369,7 +2381,12 @@ var BANK = {
 ["Dans « Lupin », de quel écrivain Assane Diop s'inspire-t-il pour ses coups ?", "Maurice Leblanc", "Victor Hugo", "Émile Zola", "Jules Verne"],
 ["Dans « The Big Bang Theory », quelle expression lance Sheldon quand il fait une blague ?", "Bazinga !", "Eureka !", "Bingo !", "Bouyah !"],
 ["Dans « Dragon Ball Z », combien de boules de cristal faut-il réunir pour invoquer Shenron ?", "7", "5", "9", "12"],
-["Dans « L'Attaque des Titans », comment s'appelle le héros principal ?", "Eren Jäger", "Levi Ackerman", "Mikasa", "Armin"]
+["Dans « L'Attaque des Titans », comment s'appelle le héros principal ?", "Eren Jäger", "Levi Ackerman", "Mikasa", "Armin"],
+["Dans « Friends », quelle phrase culte utilise Joey pour draguer ?", "« Ça va, toi ? » (How you doin'?)", "« Tu aimes les pâtes ? »", "« Quelle heure est-il ? »", "« On fait un quiz ? »"],
+["Dans « Kaamelott », quelle réplique culte sort Perceval dès qu'il ne comprend pas un mot compliqué ?", "« C'est pas faux ! »", "« C'est très clair ! »", "« Passe-moi l'épée ! »", "« Je vais au lit ! »"],
+["Dans « Les Simpson », quel cri poussé par Homer quand il fait une bêtise est entré dans le dictionnaire anglais ?", "« D'oh ! »", "« Youpi ! »", "« Oupsy ! »", "« Aïe caramba ! »"],
+["Dans « Bob l'éponge », dans quel objet improbable habite Bob au fond de l'océan ?", "Un ananas", "Une chaussure géante", "Une boîte de conserve", "Un sous-marin jaune"],
+["Dans « Un gars, une fille », quels surnoms affectueux se donnent les deux personnages ?", "Chouchou et Loulou", "Roméo et Juliette", "Dupont et Dupond", "Tom et Jerry"]
 ],
 "Musique": [
 ["Combien de cordes possède une guitare classique ?", "6", "4", "5", "7"],
@@ -2402,7 +2419,12 @@ var BANK = {
 ["Qui a chanté « Uptown Funk » avec Mark Ronson ?", "Bruno Mars", "Pharrell Williams", "Justin Timberlake", "Chris Brown"],
 ["Quel chanteur français a composé et chanté « Je te donne » et « Quand la musique est bonne » ?", "Jean-Jacques Goldman", "Francis Cabrel", "Michel Berger", "Daniel Balavoine"],
 ["Combien de lignes compte une portée musicale classique ?", "5", "4", "6", "7"],
-["Quel style de musique jamaïcain a été popularisé dans le monde par Bob Marley ?", "Le reggae", "La salsa", "Le blues", "Le flamenco"]
+["Quel style de musique jamaïcain a été popularisé dans le monde par Bob Marley ?", "Le reggae", "La salsa", "Le blues", "Le flamenco"],
+["Dans la chanson festive « Tourner les serviettes » de Patrick Sébastien, que fait-on tourner dans tous les mariages ?", "Les serviettes", "Les chaises", "Les assiettes", "Les chaussures"],
+["Quel instrument de musique insolite se joue sans jamais le toucher, en bougeant les mains dans l'air ?", "Le thérémine", "Le trombone", "La batterie", "Le banjo"],
+["Dans quelle chanson décalée Philippe Katerine s'amuse-t-il à couper le son avant de le remettre ?", "Louxor j'adore", "La Banane", "Alexandrie Alexandra", "La Vie en rose"],
+["Quel tube rigolo de 2012 a été le tout premier clip à dépasser le milliard de vues sur YouTube ?", "Gangnam Style (PSY)", "Despacito", "Baby Shark", "Thriller"],
+["Dans la célèbre danse de « La Chenille », comment se déplacent les invités en soirée ?", "En file indienne, mains sur les épaules du voisin", "À cloche-pied dos à dos", "En faisant la roue", "Assis sur des chaises"]
 ],
 "Cinéma": [
 ["Qui a réalisé « Avatar » et « Titanic » ?", "James Cameron", "Steven Spielberg", "Christopher Nolan", "Ridley Scott"],
@@ -2447,7 +2469,12 @@ var BANK = {
 ["Quel acteur joue le rôle principal dans la saga « Mission: Impossible » ?", "Tom Cruise", "Matt Damon", "Keanu Reeves", "Daniel Craig"],
 ["Quel célèbre acteur muet incarnait le personnage de Charlot ?", "Charlie Chaplin", "Buster Keaton", "Harold Lloyd", "Stan Laurel"],
 ["Dans quel film de 2023 Margot Robbie incarne-t-elle la poupée la plus célèbre du monde ?", "Barbie", "Wonka", "Wicked", "Cruella"],
-["Quel studio d'animation a créé « Shrek », « Madagascar » et « Kung Fu Panda » ?", "DreamWorks", "Pixar", "Ghibli", "Blue Sky"]
+["Quel studio d'animation a créé « Shrek », « Madagascar » et « Kung Fu Panda » ?", "DreamWorks", "Pixar", "Ghibli", "Blue Sky"],
+["Dans « Astérix et Obélix : Mission Cléopâtre », quel personnage fait un monologue improvisé culte sur la « bonne ou mauvaise situation » ?", "Otis (Édouard Baer)", "Panoramix", "Jules César", "Amonbofis"],
+["Dans « Les Visiteurs », que crie Jacquouille en jouant avec l'interrupteur électrique ?", "« Jour ! Nuit ! Jour ! Nuit ! »", "« Soleil ! Lune ! »", "« Feu ! Glace ! »", "« Magie ! Sorcellerie ! »"],
+["Dans quelle comédie culte de 1998 François Pignon passionné d'allumettes fait-il vivre un enfer à Pierre Brochant ?", "Le Dîner de cons", "Le Prénom", "Bienvenue chez les Ch'tis", "Intouchables"],
+["Dans « Le Cinquième Élément », quel mot répète Leeloo en montrant sa carte d'identité futuriste ?", "« Multipass ! »", "« Superpass ! »", "« Taxi-pass ! »", "« Passeport ! »"],
+["Dans « Les Tuche », quel aliment est la grande passion culinaire de Jeff Tuche ?", "Les frites", "Les huîtres", "Les sushis", "Les épinards"]
 ],
 "Stars": [
 ["Quelle chanteuse a mené la tournée mondiale « The Eras Tour » ?", "Taylor Swift", "Beyoncé", "Adele", "Rihanna"],
@@ -2478,7 +2505,12 @@ var BANK = {
 ["Quel humoriste et acteur français a réalisé et joué dans « Bienvenue chez les Ch'tis » ?", "Dany Boon", "Kad Merad", "Gad Elmaleh", "Franck Dubosc"],
 ["Quel chanteur britannique a commencé dans le groupe One Direction avant « Watermelon Sugar » ?", "Harry Styles", "Zayn Malik", "Niall Horan", "Ed Sheeran"],
 ["Quelle chanteuse colombienne a chanté « Waka Waka » pour la Coupe du monde 2010 ?", "Shakira", "Karol G", "Rosalía", "Jennifer Lopez"],
-["Quel acteur incarne John Wick et Néo dans « Matrix » ?", "Keanu Reeves", "Brad Pitt", "Tom Hardy", "Jason Statham"]
+["Quel acteur incarne John Wick et Néo dans « Matrix » ?", "Keanu Reeves", "Brad Pitt", "Tom Hardy", "Jason Statham"],
+["Quel footballeur français s'est fait surnommer « Donatello » (une tortue ninja) par ses coéquipiers ?", "Kylian Mbappé", "Olivier Giroud", "Karim Benzema", "N'Golo Kanté"],
+["Quel acteur de films d'action a commencé sa carrière sur un ring de catch avant de devenir une star à Hollywood ?", "Dwayne Johnson (The Rock)", "Brad Pitt", "Leonardo DiCaprio", "George Clooney"],
+["Quel rappeur marseillais fait son célèbre signe avec les deux mains pour écrire son nom ?", "Jul", "Vianney", "Florent Pagny", "Julien Doré"],
+["Quelle chanteuse américaine a réenregistré ses anciens albums sous le nom « Taylor's Version » ?", "Taylor Swift", "Madonna", "Céline Dion", "Dua Lipa"],
+["Quel acteur français a remporté l'Oscar du meilleur acteur en 2012 grâce à un film muet (« The Artist ») ?", "Jean Dujardin", "Omar Sy", "Gérard Depardieu", "Vincent Cassel"]
 ],
 "K-pop": [
 ["Combien de membres compte le groupe BTS ?", "7", "5", "6", "9"],
@@ -2540,7 +2572,12 @@ var BANK = {
 ["Quel groupe féminin légendaire de YG Entertainment chantait « I Am the Best » ?", "2NE1", "Girls' Generation", "Wonder Girls", "KARA"],
 ["Quel membre de BTS a sorti l'album solo « Layover » ?", "V (Kim Taehyung)", "RM", "Jin", "J-Hope"],
 ["Quel groupe féminin de SM Entertainment a chanté « Gee » et « Into the New World » ?", "Girls' Generation", "Red Velvet", "aespa", "f(x)"],
-["Quel membre de BIGBANG a chanté la ballade solo culte « Eyes, Nose, Lips » ?", "Taeyang", "G-Dragon", "Daesung", "T.O.P"]
+["Quel membre de BIGBANG a chanté la ballade solo culte « Eyes, Nose, Lips » ?", "Taeyang", "G-Dragon", "Daesung", "T.O.P"],
+["Quel membre de BTS s'est autoproclamé avec humour « Worldwide Handsome » ?", "Jin", "Suga", "RM", "J-Hope"],
+["Quel membre de BTS était surnommé en rigolant le « Dieu de la destruction » parce qu'il cassait tout par maladresse ?", "RM", "Jimin", "Jin", "Jungkook"],
+["Quel membre de Stray Kids est célèbre auprès des fans pour cuisiner des brownies pour son groupe ?", "Felix", "Bang Chan", "Hyunjin", "Han"],
+["Quel groupe de K-pop porte le chiffre 17 dans son nom alors qu'il compte 13 membres ?", "SEVENTEEN", "NCT", "EXO", "TWICE"],
+["Quel groupe féminin de K-pop a un nom inspiré des jeans indémodables qu'on porte tous les jours ?", "NewJeans", "IVE", "aespa", "ITZY"]
 ],
 "Sport": [
 ["Quelle est la distance d'un marathon, environ ?", "42 km", "26 km", "32 km", "52 km"],
@@ -2573,7 +2610,12 @@ var BANK = {
 ["Quel pays a remporté le plus de Coupes du monde de football masculin ?", "Le Brésil", "L'Allemagne", "L'Italie", "L'Argentine"],
 ["En cyclisme, que récompense le maillot à pois sur le Tour de France ?", "Le meilleur grimpeur", "Le meilleur sprinteur", "Le meilleur jeune", "Le vainqueur d'étape"],
 ["Combien de fois au maximum peut-on toucher le ballon dans son camp au volley-ball ?", "3 fois", "2 fois", "4 fois", "1 fois"],
-["Dans quel sport de combat français utilise-t-on à la fois les pieds et les poings ?", "La savate (boxe française)", "Le judo", "Le sumo", "L'aïkido"]
+["Dans quel sport de combat français utilise-t-on à la fois les pieds et les poings ?", "La savate (boxe française)", "Le judo", "Le sumo", "L'aïkido"],
+["Quel sport totalement insolite consiste à repasser son linge au sommet d'une montagne ou sous l'eau ?", "Le repassage extrême", "Le ski-lessive", "La plongée-couture", "L'escalade-aspirateur"],
+["Quel championnat insolite né en Finlande consiste à faire une course d'obstacles en portant sa compagne sur le dos ?", "Le porter de femme (Eukonkanto)", "Le lancer de canapé", "Le marathon en chaussons", "Le saut en pyjama"],
+["Dans quelle course anglaise complètement folle des gens dévalent-ils une pente pour rattraper un fromage qui roule ?", "La course au fromage de Cooper's Hill", "Le Grand Prix du Camembert", "Le Tour du Roquefort", "Le Derby du Cheddar"],
+["Au football, quelle sanction reçoit automatiquement un joueur qui enlève son maillot pour fêter un but ?", "Un carton jaune", "Un point bonus de style", "Un penalty immédiat", "L'obligation de jouer pieds nus"],
+["Quel sport improbable alterne des rounds de boxe sur un ring et des coups sur un échiquier ?", "Le chessboxing", "Le judo-scrabble", "Le ping-pong-catch", "Le golf-karaté"]
 ],
 "Culture générale": [
 ["Combien de couleurs compte un arc-en-ciel ?", "7", "5", "6", "8"],
@@ -2604,7 +2646,12 @@ var BANK = {
 ["De quelle couleur est la boîte noire d'un avion ?", "Orange vif", "Noire", "Grise", "Bleue"],
 ["Quel sens est associé au nerf olfactif ?", "L'odorat", "La vue", "L'ouïe", "Le goût"],
 ["Quelle unité sert à mesurer l'intensité d'un son ?", "Le décibel", "Le watt", "Le volt", "Le lumen"],
-["Quel jeu de société utilise des billets de banque et la rue de la Paix ?", "Le Monopoly", "Le Cluedo", "La Bonne Paye", "Le Risk"]
+["Quel jeu de société utilise des billets de banque et la rue de la Paix ?", "Le Monopoly", "Le Cluedo", "La Bonne Paye", "Le Risk"],
+["Quel nom insolite porte le petit embout en plastique ou en métal au bout d'un lacet de chaussure ?", "Un ferret (ou aglet)", "Un laceton", "Un chapeau-fil", "Un bout-clic"],
+["Comment appelle-t-on la peur panique d'être séparé de son téléphone portable ?", "La nomophobie", "La wifi-phobie", "La cliquophobie", "La chargophobie"],
+["Quel objet qu'on adore faire éclater entre les doigts devait au départ servir de papier peint en 1957 ?", "Le papier bulle", "Le ruban adhésif", "La fermeture éclair", "Le carton ondulé"],
+["Quelle célèbre fourniture de bureau a été inventée par accident grâce à une colle qui ne collait presque pas ?", "Le Post-it", "La super-glue", "Le scotch double-face", "Le velcro"],
+["Sur un clavier français, quelles sont les six premières lettres de la rangée du haut ?", "A Z E R T Y", "Q W E R T Y", "A B C D E F", "P O I U Y T"]
 ],
 "Géographie": [
 ["Quel est le plus grand océan de la Terre ?", "L'océan Pacifique", "L'océan Atlantique", "L'océan Indien", "L'océan Arctique"],
@@ -2633,7 +2680,12 @@ var BANK = {
 ["Avec quel pays les États-Unis partagent-ils les chutes du Niagara ?", "Le Canada", "Le Mexique", "Le Brésil", "L'Argentine"],
 ["Quel fleuve traverse Lyon avant de rejoindre la Méditerranée ?", "Le Rhône", "La Loire", "La Seine", "Le Rhin"],
 ["Quelle ville américaine est surnommée « The Big Apple » (la Grosse Pomme) ?", "New York", "Los Angeles", "Chicago", "Miami"],
-["Quel pays a la forme reconnaissable d'une botte sur la carte ?", "L'Italie", "La Grèce", "Le Portugal", "La Norvège"]
+["Quel pays a la forme reconnaissable d'une botte sur la carte ?", "L'Italie", "La Grèce", "Le Portugal", "La Norvège"],
+["Comment s'appelle un vrai village français du Lot au nom qui fait toujours sourire les touristes ?", "Montcuq", "Pizza-sur-Mer", "Friteville", "Tacos-les-Bains"],
+["Quel pays compte environ 3 millions de saunas pour seulement 5,5 millions d'habitants ?", "La Finlande", "L'Égypte", "Le Brésil", "Le Maroc"],
+["Dans quel pays existe-t-il une vraie commune dont le nom s'écrit avec une seule lettre : « Y » ?", "La France (dans la Somme)", "Le Japon", "L'Australie", "Le Mexique"],
+["Quel pays européen est tellement plat que son point culminant naturel ne dépasse pas 171 mètres ?", "Le Danemark", "La Suisse", "L'Autriche", "L'Italie"],
+["Dans quel pays existe-t-il une vraie grande ville appelée « Batman » ?", "La Turquie", "Les États-Unis", "Le Canada", "L'Angleterre"]
 ],
 "Histoire": [
 ["Dans quel pays se trouvent les pyramides de Gizeh ?", "L'Égypte", "Le Mexique", "La Grèce", "L'Inde"],
@@ -2664,7 +2716,12 @@ var BANK = {
 ["Quel militant sud-africain a lutté contre l'apartheid avant de devenir président en 1994 ?", "Nelson Mandela", "Desmond Tutu", "Mahatma Gandhi", "Martin Luther King"],
 ["Quel explorateur portugais a lancé la première expédition autour du monde en 1519 ?", "Fernand de Magellan", "Christophe Colomb", "Vasco de Gama", "Jacques Cartier"],
 ["Dans quel pays les Jeux olympiques antiques sont-ils nés ?", "La Grèce", "L'Italie", "L'Égypte", "La Turquie"],
-["Quel roi des Francs a été baptisé à Reims vers 496 ?", "Clovis", "Charlemagne", "Hugues Capet", "Saint Louis"]
+["Quel roi des Francs a été baptisé à Reims vers 496 ?", "Clovis", "Charlemagne", "Hugues Capet", "Saint Louis"],
+["En 1932, contre quel oiseau l'armée australienne a-t-elle mené (et raté) une drôle de « guerre » ?", "Les émeus", "Les pigeons voyageurs", "Les flamants roses", "Les perroquets"],
+["Combien de temps environ a duré la guerre la plus courte de l'histoire (Royaume-Uni contre Zanzibar en 1896) ?", "Environ 38 à 45 minutes", "12 jours", "6 mois", "3 semaines"],
+["Quel empereur romain excentrique aurait voulu nommer son cheval préféré Incitatus consul ?", "Caligula", "Jules César", "Auguste", "Marc Aurèle"],
+["En France, quelle vieille ordonnance parisienne de 1800 interdisait officiellement aux femmes de porter un pantalon (abrogée seulement en 2013) ?", "Une ordonnance de la préfecture de police de Paris", "Un décret de Charlemagne", "Le Code de la route", "La Constitution de 1958"],
+["En Égypte antique, que rasaient souvent les membres d'une famille en signe de deuil quand leur chat mourait ?", "Leurs sourcils", "Leur chien", "Leurs chaussures", "La barbe du pharaon"]
 ],
 "Sciences": [
 ["Combien de cœurs possède une pieuvre ?", "3", "1", "2", "4"],
@@ -2695,7 +2752,12 @@ var BANK = {
 ["Quel est le principal composant du diamant pur ?", "Le carbone", "Le silicium", "Le fer", "Le quartz"],
 ["Comment appelle-t-on le passage direct d'un solide à un gaz sans passer par l'état liquide ?", "La sublimation", "La fusion", "La condensation", "La solidification"],
 ["Quel astronome a observé les lunes de Jupiter avec sa lunette en 1610 ?", "Galilée", "Copernic", "Kepler", "Hubble"],
-["Combien de chromosomes possède normalement une cellule humaine (hors cellules reproductrices) ?", "46", "23", "32", "64"]
+["Combien de chromosomes possède normalement une cellule humaine (hors cellules reproductrices) ?", "46", "23", "32", "64"],
+["Que fait la tour Eiffel en plein été à cause de la chaleur qui dilate son métal ?", "Elle grandit d'environ 15 centimètres", "Elle grandit de 10 mètres", "Elle rétrécit de 2 mètres", "Elle change de couleur toute seule"],
+["Quelle partie de son propre corps est-il presque impossible de lécher avec sa langue ?", "Son propre coude", "Son propre nez", "Son propre pouce", "Son propre poignet"],
+["Quelle bizarrerie astronomique caractérise la planète Vénus ?", "Un jour y dure plus longtemps qu'une année entière", "Elle a 20 lunes carrées", "Il y neige des glaçons d'eau", "Elle tourne en 5 minutes"],
+["Sur quelles planètes du système solaire pense-t-on qu'il pourrait « pleuvoir des diamants » en profondeur ?", "Neptune et Uranus", "Mercure et Mars", "La Terre et la Lune", "Mars uniquement"],
+["Pourquoi dit-on souvent en rigolant que le nez et les oreilles ne s'arrêtent jamais de pousser ?", "Parce que la gravité les allonge légèrement avec l'âge", "Parce qu'on les tire trop fort", "Parce qu'ils mangent des vitamines", "Parce qu'ils grandissent de 5 cm par an"]
 ],
 "Animaux": [
 ["Quel est le plus grand animal du monde ?", "La baleine bleue", "L'éléphant d'Afrique", "La girafe", "Le requin-baleine"],
@@ -2728,7 +2790,12 @@ var BANK = {
 ["Quel poisson remonte les rivières pour pondre là où il est né ?", "Le saumon", "La sardine", "Le maquereau", "La sole"],
 ["Comment appelle-t-on les animaux qui vivent dans l'eau et sur terre, comme la grenouille ?", "Les amphibiens", "Les reptiles", "Les mollusques", "Les rongeurs"],
 ["Quel grand oiseau d'Afrique ne vole pas mais court jusqu'à 70 km/h ?", "L'autruche", "Le pélican", "La cigogne", "Le condor"],
-["Quel animal fabrique des barrages sur les rivières avec des branches ?", "Le castor", "La loutre", "Le blaireau", "Le raton laveur"]
+["Quel animal fabrique des barrages sur les rivières avec des branches ?", "Le castor", "La loutre", "Le blaireau", "Le raton laveur"],
+["Quelle particularité insolite ont les crottes du wombat, un marsupial australien ?", "Elles ont la forme de petits cubes", "Elles brillent dans le noir", "Elles rebondissent comme des balles", "Elles sentent la fraise"],
+["Comment les loutres de mer évitent-elles de dériver loin l'une de l'autre en dormant ?", "Elles se tiennent la patte", "Elles s'attachent à un poisson", "Elles dorment uniquement sur la plage", "Elles jettent une petite ancre"],
+["Quel grand animal terrestre est incapable de sauter, même pour franchir un tout petit obstacle ?", "L'éléphant", "La girafe", "Le zèbre", "Le kangourou"],
+["Chez certains manchots, quel cadeau insolite offre le mâle pour séduire une femelle ?", "Le plus beau caillou qu'il trouve", "Une fleur des glaces", "Un igloo privé", "Un collier d'algues"],
+["De quelle couleur est vraiment la peau d'un ours polaire sous sa fourrure blanche ?", "Noire", "Rose bonbon", "Blanche", "Bleue"]
 ],
 "Cuisine": [
 ["De quel pays viennent les sushis ?", "Le Japon", "La Chine", "La Corée", "La Thaïlande"],
@@ -2761,7 +2828,12 @@ var BANK = {
 ["Avec quelle légumineuse prépare-t-on le houmous ?", "Les pois chiches", "Les lentilles", "Les haricots rouges", "Les petits pois"],
 ["Quel plat traditionnel du Sud-Ouest mélange haricots blancs, confit de canard et saucisse ?", "Le cassoulet", "La potée", "La blanquette", "Le bœuf bourguignon"],
 ["Comment appelle-t-on l'action de battre des blancs d'œufs jusqu'à ce qu'ils soient fermes ?", "Monter en neige", "Blanchir", "Déglacer", "Flamber"],
-["Quel dessert consiste en des cerises cuites dans un appareil proche de la pâte à crêpes ?", "Le clafoutis", "Le fraisier", "Le Paris-Brest", "L'opéra"]
+["Quel dessert consiste en des cerises cuites dans un appareil proche de la pâte à crêpes ?", "Le clafoutis", "Le fraisier", "Le Paris-Brest", "L'opéra"],
+["Quel aliment quasiment immortel a été retrouvé encore comestible dans des tombes égyptiennes ?", "Le miel", "Le fromage blanc", "La baguette de pain", "Le yaourt nature"],
+["Au XIXe siècle, sous quel prétexte étonnant a-t-on vendu du ketchup avant qu'il n'accompagne les frites ?", "Comme médicament contre les maux de ventre", "Comme peinture pour bateaux", "Comme shampoing", "Comme colle à papier"],
+["Pourquoi pleure-t-on quand on coupe un oignon ?", "Il libère un gaz irritant qui réagit avec l'eau de nos yeux", "Parce qu'il nous rend nostalgique", "À cause de sa couleur claire", "Parce qu'il pique les doigts"],
+["Quel légume très courant était autrefois souvent violet avant d'être surtout cultivé en orange ?", "La carotte", "La courgette", "Le poireau", "Le brocoli"],
+["Quel fruit porte ses petites graines à l'extérieur plutôt qu'à l'intérieur ?", "La fraise", "La pomme", "Le kiwi", "La pastèque"]
 ],
 "Jeux vidéo": [
 ["Quel plombier moustachu est la mascotte de Nintendo ?", "Mario", "Luigi", "Wario", "Sonic"],
@@ -2827,7 +2899,12 @@ var BANK = {
 ["Quel jeu indépendant met en scène un petit chevalier insecte dans le royaume d'Hallownest ?", "Hollow Knight", "Celeste", "Hades", "Stardew Valley"],
 ["Dans « Among Us », que fait-on quand on appuie sur le bouton rouge de la cafétéria ?", "On convoque une réunion d'urgence", "On gagne immédiatement", "On éteint les lumières", "On lance une fusée"],
 ["Quel studio japonais a créé Mario, Zelda et Pokémon ?", "Nintendo", "Capcom", "Square Enix", "Konami"],
-["Dans « Minecraft », comment appelle-t-on la dimension infernale pleine de lave ?", "Le Nether", "L'End", "L'Overworld", "L'Aether"]
+["Dans « Minecraft », comment appelle-t-on la dimension infernale pleine de lave ?", "Le Nether", "L'End", "L'Overworld", "L'Aether"],
+["Dans « Mario Kart », quel personnage sur un nuage vient repêcher ton kart avec une canne à pêche quand tu tombes ?", "Lakitu", "Bowser", "Goomba", "Wario"],
+["Dans « Minecraft », que se passe-t-il si tu essaies de dormir dans un lit dans le Nether ?", "Le lit explose violemment", "Ton personnage fait un beau rêve", "Tu gagnes des diamants", "Il pleut des moutons"],
+["Dans « Les Sims », quelle blague classique les joueurs faisaient-ils avec la piscine ?", "Retirer l'échelle pour empêcher le Sim de sortir", "La remplir de jus d'orange", "La poser sur le toit", "Inviter un requin"],
+["Dans « GTA », quel message mythique apparaît en gros quand ton personnage est mis KO ?", "« Wasted » (Éliminé)", "« Bravo champion ! »", "« Pause café »", "« Niveau bonus »"],
+["Dans « Pokémon », quel gros Pokémon paresseux passe son temps à dormir en bloquant les routes ?", "Ronflex", "Pikachu", "Dracaufeu", "Miaouss"]
 ],
 "Littérature": [
 ["Qui a écrit « Le Petit Prince » ?", "Antoine de Saint-Exupéry", "Victor Hugo", "Jules Verne", "Alexandre Dumas"],
@@ -2860,7 +2937,12 @@ var BANK = {
 ["Dans « Lucky Luke », comment s'appelle le cheval qui parle et réfléchit ?", "Jolly Jumper", "Rantanplan", "Tornado", "Pégase"],
 ["Quel auteur américain est surnommé le « maître de l'horreur » (Ça, Shining, Misery) ?", "Stephen King", "Edgar Allan Poe", "H. P. Lovecraft", "Dan Brown"],
 ["Dans « Pinocchio », que se passe-t-il quand le pantin ment ?", "Son nez s'allonge", "Ses oreilles grandissent", "Il devient bleu", "Il rétrécit"],
-["Dans « Cendrillon », que perd-elle en s'enfuyant du bal à minuit ?", "Une pantoufle de verre", "Un gant blanc", "Un collier", "Un diadème"]
+["Dans « Cendrillon », que perd-elle en s'enfuyant du bal à minuit ?", "Une pantoufle de verre", "Un gant blanc", "Un collier", "Un diadème"],
+["Dans « Astérix », quel villageois gaulois finit toujours ligoté au banquet final pour l'empêcher de chanter ?", "Assurancetourix le barde", "Obélix", "Abraracourcix", "Panoramix"],
+["Dans « Tintin », quel juron culte et fleuri pousse sans cesse le capitaine Haddock ?", "« Mille milliards de mille sabords ! »", "« Sapristi de nouille ! »", "« Tonnerre de chaussettes ! »", "« Par la barbe du chat ! »"],
+["Dans « Gaston Lagaffe », quels animaux de compagnie très agités mettent le bazar au bureau avec Gaston ?", "Un chat fou et une mouette rieuse", "Un lion et un crocodile", "Un éléphant rose", "Un requin en bocal"],
+["Dans « Lucky Luke », quel chien est officiellement présenté comme « plus bête que son ombre » ?", "Rantanplan", "Milou", "Idéfix", "Snoopy"],
+["Dans « Astérix », quel plat Obélix réclame-t-il tout le temps alors qu'il n'a pas droit à la potion magique ?", "Du sanglier rôti", "Des brocolis vapeur", "Des sushis", "Des carottes râpées"]
 ],
 "Nature": [
 ["Comment appelle-t-on le phénomène par lequel les plantes fabriquent leur nourriture grâce à la lumière ?", "La photosynthèse", "La respiration", "La germination", "La pollinisation"],
@@ -2893,7 +2975,12 @@ var BANK = {
 ["En quelle saison les jours sont-ils les plus longs dans l'hémisphère nord ?", "En été", "En hiver", "Au printemps", "En automne"],
 ["Quel nuage géant en forme d'enclume est typique des gros orages ?", "Le cumulonimbus", "Le cirrus", "Le stratus", "Le brouillard"],
 ["Quel arbre donne les glands ?", "Le chêne", "Le hêtre", "Le peuplier", "Le platane"],
-["Comment appelle-t-on un grand bloc de glace d'eau douce détaché d'un glacier qui flotte sur la mer ?", "Un iceberg", "Un stalactite", "Un récif", "Un atoll"]
+["Comment appelle-t-on un grand bloc de glace d'eau douce détaché d'un glacier qui flotte sur la mer ?", "Un iceberg", "Un stalactite", "Un récif", "Un atoll"],
+["Quelle plante carnivore referme ses « mâchoires » en une fraction de seconde sur les mouches imprudentes ?", "La dionée attrape-mouche", "Le pissenlit", "La marguerite", "Le trèfle"],
+["Quel légume-fruit géant détient des records du monde dépassant la tonne ?", "Le potiron (ou citrouille)", "La cerise", "La fraise", "La noisette"],
+["Quelle plante sauvage bien connue fait immédiatement regretter de l'avoir touchée sans gants ?", "L'ortie", "La menthe", "Le basilic", "La lavande"],
+["Quel nuage au look de gros chou-fleur blanc fait le bonheur de ceux qui y cherchent des formes d'animaux ?", "Le cumulus", "Le brouillard", "La grêle", "Le givre"],
+["Quel fruit très populaire pousse en réalité sur une herbe géante et non sur un vrai arbre ?", "La banane", "La noix de coco", "La pomme", "La cerise"]
 ]
 };
 
@@ -3330,6 +3417,16 @@ function drawQuestions(cats, total) {
     buckets[cat] = shuffle(fresh.length >= 2 ? fresh : POOL[cat].slice());
   });
   var order = shuffle(cats), picked = [], pickedItems = [], used = {};
+  /* Question privée familiale mise en avant une première fois dès qu'Absurde ou Cuisine est activé */
+  var familyJokeQ = "🤪 Qui a dit : « La place de la femme, c'est la cuisine » ?";
+  if ((cats.indexOf("Absurde") !== -1 || cats.indexOf("Cuisine") !== -1) && !seenQuestions[familyJokeQ]) {
+    var fjItem = (POOL["Absurde"] || []).filter(function (it) { return it[0] === familyJokeQ; })[0];
+    if (fjItem && picked.length < total) {
+      used[fjItem[0]] = 1;
+      pickedItems.push(fjItem);
+      picked.push(makeQuestion("Absurde", fjItem));
+    }
+  }
   function takeFrom(cat, level) {
     var bucket = buckets[cat];
     for (var i = 0; i < bucket.length; i++) {
