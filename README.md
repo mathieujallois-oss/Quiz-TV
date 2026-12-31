@@ -457,3 +457,32 @@ nouvel APK requis : pousser l'archive sur GitHub Pages suffit.
 Mode Fun (Uno & jokers) v31 et bande-son studio v26 (`audio/*.wav`)
 conservés à l'identique. Aucun nouvel APK requis : pousser l'archive
 sur GitHub Pages suffit.
+
+## v33 : stabilité absolue des 4 boutons de réponse en multijoueur
+
+Suppression de tous les décalages d'affichage pouvant faire bouger les
+4 boutons de réponse entre la lecture vocale de la question et le moment
+de cliquer (ou pendant que plusieurs joueurs répondent) :
+
+- **Mise à jour sur place sans reconstruire le DOM (`updateQuestionInPlace`)** :
+  tant que la même question est affichée, la fin de la lecture vocale,
+  le clic sur une réponse, le pari `🎰`, le `✂️ 50/50`, le bris du
+  glaçon `🧊` ou la réponse des autres joueurs ne détruisent plus
+  `#screen-game` ; seuls les états (`disabled`, classes, texte de statut)
+  sont mis à jour en place.
+- **Bandeau de statut fixe (`#questionStatus`)** : toujours présent sur
+  une seule ligne à hauteur verrouillée (au lieu d'apparaître pendant la
+  lecture vocale puis disparaître au moment de cliquer).
+- **En-tête `.game-head` et barre des répondants `.answered-bar`
+  verrouillés sur 1 ligne fixe** : fini les retours à la ligne qui
+  faisaient sauter les boutons quand `✂️ 50/50` apparaissait ou quand un
+  joueur passait de `…` à `✓` (icône à largeur fixe `.ans-ico`, bouton
+  `50/50` présent dès le début de la question mais désactivé pendant la
+  lecture).
+- **Ordre des réponses figé par question** et plateau `.board-card`
+  confiné (`overflow: hidden`) pour que 8 pions empilés ne changent
+  jamais la hauteur de l'écran.
+
+Contenu v32 (724 questions rédigées + générateurs), mode Fun v31 et
+bande-son studio v26 (`audio/*.wav`) conservés à l'identique. Aucun
+nouvel APK requis : pousser l'archive sur GitHub Pages suffit.

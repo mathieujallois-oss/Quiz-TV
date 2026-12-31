@@ -2031,6 +2031,125 @@
     line-height: 1.2;
   }
   .award-pill b { color: #6d28d9; }
+
+  /* ===== v33 : stabilité absolue des 4 boutons de réponse en multijoueur =====
+     Empêche tout décalage vertical des réponses entre la lecture vocale et
+     le moment de cliquer (ou quand d'autres joueurs répondent) :
+     1) .game-head verrouillé sur 1 seule ligne (hauteur fixe, défilement
+        horizontal discret si besoin, "Question " abrégé sur petit écran).
+     2) .answered-bar verrouillé sur 1 seule ligne (hauteur fixe) + icône
+        ✓ / … à largeur fixe : impossible de passer de 1 à 2-3 lignes.
+     3) #questionStatus toujours présent sur 1 seule ligne à hauteur fixe
+        (sur smartphone comme sur TV) : jamais d'apparition/disparition.
+     4) .board-card et .cell en overflow:hidden : 8 pions empilés ne
+        modifient jamais la hauteur du plateau. */
+  #screen-game.phase-question .game-head {
+    flex: 0 0 auto;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    height: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    align-items: center;
+    gap: 6px;
+  }
+  #screen-game.phase-question .game-head::-webkit-scrollbar,
+  #screen-game.phase-question .answered-bar::-webkit-scrollbar { display: none; }
+  #screen-game.phase-question .game-head .chip,
+  #screen-game.phase-question .game-head .head-action-btn,
+  #screen-game.phase-question .game-head .pause-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  @media (max-width: 560px) {
+    #screen-game.phase-question .game-head { height: 34px; min-height: 34px; max-height: 34px; }
+    #screen-game.phase-question .game-head .q-word { display: none; }
+    #screen-game.phase-question .game-head .chip { padding: 3px 9px; font-size: 13px; }
+    #screen-game.phase-question .game-head .head-action-btn { padding: 3px 10px; font-size: 12.5px; }
+  }
+  html[data-quiz-tv="1"] #screen-game.phase-question .game-head {
+    height: clamp(34px, 5.2vh, 52px);
+    height: clamp(34px, 5.2dvh, 52px);
+    min-height: clamp(34px, 5.2vh, 52px);
+    min-height: clamp(34px, 5.2dvh, 52px);
+    max-height: clamp(34px, 5.2vh, 52px);
+    max-height: clamp(34px, 5.2dvh, 52px);
+  }
+
+  #screen-game.phase-question .answered-bar {
+    flex: 0 0 auto;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    height: 34px;
+    min-height: 34px;
+    max-height: 34px;
+    align-items: center;
+    gap: 6px;
+  }
+  #screen-game.phase-question .answered-name {
+    flex: 0 0 auto;
+    height: 30px;
+    padding: 0 11px;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .ans-ico {
+    display: inline-block;
+    width: 1.15em;
+    text-align: center;
+    flex: none;
+  }
+  html[data-quiz-tv="1"] #screen-game.phase-question .answered-bar {
+    height: clamp(34px, 5.2vh, 50px);
+    height: clamp(34px, 5.2dvh, 50px);
+    min-height: clamp(34px, 5.2vh, 50px);
+    min-height: clamp(34px, 5.2dvh, 50px);
+    max-height: clamp(34px, 5.2vh, 50px);
+    max-height: clamp(34px, 5.2dvh, 50px);
+  }
+  html[data-quiz-tv="1"] #screen-game.phase-question .answered-name {
+    height: clamp(28px, 4.4vh, 42px);
+    height: clamp(28px, 4.4dvh, 42px);
+    padding: 0 clamp(10px, 1.2vw, 20px);
+    font-size: clamp(14px, 2.4dvh, 25px);
+  }
+
+  #screen-game.phase-question .question-status {
+    flex: 0 0 auto;
+    height: 24px;
+    min-height: 24px;
+    max-height: 24px;
+    line-height: 24px;
+    margin: 0;
+    padding: 0 4px;
+    font-size: 14px;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html[data-quiz-tv="1"] #screen-game.phase-question .question-status {
+    height: clamp(24px, 3.6vh, 38px);
+    height: clamp(24px, 3.6dvh, 38px);
+    min-height: clamp(24px, 3.6vh, 38px);
+    min-height: clamp(24px, 3.6dvh, 38px);
+    max-height: clamp(24px, 3.6vh, 38px);
+    max-height: clamp(24px, 3.6dvh, 38px);
+    line-height: clamp(24px, 3.6vh, 38px);
+    line-height: clamp(24px, 3.6dvh, 38px);
+    font-size: clamp(14px, 2.2dvh, 24px);
+  }
+  @media (max-height: 620px) {
+    #screen-game.phase-question .question-status { display: none; }
+  }
+
+  #screen-game.phase-question .board-card,
+  #screen-game.phase-question .cell { overflow: hidden; }
 </style>
 </head>
 <body>
@@ -2039,7 +2158,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v32</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v33</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -2156,7 +2275,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v32 · questions drôles & insolites dans toutes les rubriques, mode Fun (Uno & jokers) et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v33 · affichage figé sans décalage des réponses en multijoueur, mode Fun (Uno & jokers) et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -2187,7 +2306,7 @@
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v32 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v33 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -4607,6 +4726,90 @@ function jokerBarHtml(state, myId) {
     '</small></button>' +
   '</div>';
 }
+function questionStatusText(state, isSpectator, iceLeftNow) {
+  var connected = state.players.filter(function (pl) { return pl.connected; });
+  var allAnswered = connected.length > 0 && connected.every(function (pl) { return pl.answered; });
+  if (state.paused) return "⏸️ Jeu en pause";
+  if (state.waitingVoice) {
+    return state.voiceAnswers
+      ? "🎙️ Écoute la question et les réponses…"
+      : "🎙️ Écoute la question… le chrono démarre !";
+  }
+  if (role === "host") {
+    var hm = findPlayer(state, "host-local");
+    if (allAnswered) return "✅ Tout le monde a répondu — fin du chrono…";
+    if (hm && hm.answered) return "✅ Réponse de l'animateur envoyée !";
+    return "👆 Chaque joueur répond sur son téléphone";
+  }
+  if (isSpectator) return "👀 Mode spectateur — partie en direct";
+  if (iceLeftNow > 0) return "🧊 Tape vite 5 fois pour briser la glace !";
+  if (P.myChoice != null) {
+    return allAnswered
+      ? "✅ Tout le monde a répondu — fin du chrono…"
+      : "✅ Réponse envoyée ! Attente de la fin du chrono…";
+  }
+  return "👆 À toi de répondre !";
+}
+function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) {
+  updateTimerDom(state.remaining, state.temps);
+  var ac = $("answeredBar");
+  if (ac) ac.innerHTML = answeredNamesHtml(state);
+
+  var elimList = (meObj && meObj.fiftyElim) ? meObj.fiftyElim : [];
+  var hostMe = role === "host" ? findPlayer(state, "host-local") : null;
+  var myCanAct = (role === "player" && !isSpectator && P.myChoice == null && !state.paused);
+
+  var grid = $("answersGrid");
+  if (grid) {
+    var btns = grid.querySelectorAll("[data-choice]");
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      var origIdx = parseInt(btn.getAttribute("data-choice"), 10);
+      var isPicked = (role === "player" && P.myChoice === origIdx) || !!(hostMe && hostMe.choice === origIdx);
+      var isElim = elimList.indexOf(origIdx) !== -1;
+      btn.classList.toggle("picked", isPicked);
+      btn.classList.toggle("eliminated", isElim);
+      if (btn.tagName === "BUTTON") {
+        btn.disabled = isElim || state.paused || state.waitingVoice || iceLeftNow > 0 ||
+          (role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered));
+      }
+    }
+  }
+
+  var betBtn = $("betBtn");
+  if (betBtn) {
+    betBtn.classList.toggle("armed", !!myBetNow);
+    betBtn.disabled = !!myBetNow || !myCanAct;
+    betBtn.textContent = myBetNow ? "🎰 Pari ✓" : "🎰 Parier";
+  }
+
+  var fiftyBtn = $("liveFiftyBtn");
+  if (fiftyBtn) {
+    var hasFiftyNow = !!(meObj && meObj.jokers && meObj.jokers.fifty > 0 && !elimList.length);
+    fiftyBtn.disabled = !hasFiftyNow || !myCanAct || !!state.waitingVoice;
+    fiftyBtn.textContent = elimList.length ? "✂️ 50/50 ✓" : "✂️ 50/50";
+  }
+
+  var iceEl = $("iceOverlay");
+  if (iceEl) {
+    if (iceLeftNow <= 0) {
+      iceEl.remove();
+    } else {
+      var iceSub = iceEl.querySelector(".ice-sub");
+      if (iceSub) {
+        iceSub.textContent = state.waitingVoice
+          ? "Prépare tes doigts, la glace va pouvoir se briser…"
+          : "Tape vite pour briser la glace !";
+      }
+    }
+  }
+
+  var statusEl = $("questionStatus");
+  if (statusEl) statusEl.textContent = questionStatusText(state, isSpectator, iceLeftNow);
+
+  var pauseBtn = $("pauseBtn");
+  if (pauseBtn) pauseBtn.textContent = state.paused ? "▶️ Reprendre" : "⏸️ Pause";
+}
 function renderGame(state) {
   var myId = role === "player" ? P.id : null;
   var isSpectator = role === "player" && P.spectator;
@@ -4616,7 +4819,13 @@ function renderGame(state) {
     if (P.iceQi !== state.qi) { P.iceQi = state.qi; P.iceLeft = 5; }
   } else if (state.phase !== "question") {
     P.iceLeft = 0; P.iceQi = -1;
+    P.orderQi = -1; P.orderCache = null;
+    P.fiftyQi = -1; P.showFiftyOnQ = false;
     closeTargetModal();
+  }
+  if (state.phase === "question" && role === "player" && !isSpectator && P.fiftyQi !== state.qi) {
+    P.fiftyQi = state.qi;
+    P.showFiftyOnQ = !!(state.funMode && meObj && meObj.jokers && meObj.jokers.fifty > 0 && !(meObj.fiftyElim && meObj.fiftyElim.length));
   }
   var iceLeftNow = (role === "player" && !isSpectator && meObj && meObj.frozenBy) ? (P.iceLeft || 0) : 0;
   var myBetNow = !!(meObj && meObj.betActive);
@@ -4628,18 +4837,18 @@ function renderGame(state) {
   var key = state.phase + ":" + state.qi + ":" + (role === "player" ? P.myChoice : "") + ":" + isSpectator +
     ":" + (state.paused ? "pause" : "") + ":" + (state.waitingVoice ? "voice" : "") + ":" + (state.special || "") +
     ":" + iceLeftNow + ":" + (myBetNow ? "B" : "") + ":" + myFiftyKey + ":" + myJokerKey;
-  if (state.phase === "question" && key === lastRenderKey && $("timerFill")) {
-    updateTimerDom(state.remaining, state.temps);
-    var ac = $("answeredBar");
-    if (ac) ac.innerHTML = answeredNamesHtml(state);
-    var connectedNow = state.players.filter(function (pl) { return pl.connected; });
-    if (connectedNow.length && connectedNow.every(function (pl) { return pl.answered; }) && !state.paused) {
-      var note = document.querySelector("#screen-game .sent-note");
-      var wanted = role === "host"
-        ? "✅ Tout le monde a répondu — on attend la fin du chrono…"
-        : "✅ Réponse envoyée !Tout le monde a répondu, on attend la fin du chrono…";
-      if (!note || note.textContent !== wanted) { lastRenderKey = ""; renderGame(state); }
-    }
+
+  var screenEl = $("screen-game");
+  var qStructKey = state.phase === "question"
+    ? ("q:" + state.qi + ":" + (state.special || "") + ":" + isSpectator + ":" + (role === "player" && P.reconnecting ? 1 : 0) + ":" + (state.paused ? 1 : 0) + ":" + (state.funMode ? 1 : 0))
+    : "";
+  /* Mise à jour 100 % sur place pendant toute la durée d'une question :
+     entre la lecture vocale et le clic (ou quand d'autres joueurs répondent,
+     ou quand on utilise 50/50 / Pari / Glaçon), les 4 boutons de réponse
+     restent exactement aux mêmes coordonnées (0 px de décalage). */
+  if (state.phase === "question" && screenEl && screenEl.dataset.qStructKey === qStructKey && $("answersGrid")) {
+    lastRenderKey = key;
+    updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow);
     return;
   }
   if (state.phase === "reveal" && key === lastRenderKey && $("autoNextNote")) {
@@ -4661,7 +4870,7 @@ function renderGame(state) {
     html += '<div class="banner warn">Connexion perdue, reconnexion en cours… reste sur cette page.</div>';
   }
   if (state.paused && (state.phase === "question" || state.phase === "reveal")) {
-    html += '<div class="paused-banner">⏸️ Pause — le jeu reprendra quand l\'hôte appuiera sur Reprendre</div>';
+    html += '<div class="paused-banner">⏸️ Pause — le jeu reprendra quand l'hôte appuiera sur Reprendre</div>';
   }
 
   if (state.phase === "lobby") {
@@ -4689,20 +4898,23 @@ function renderGame(state) {
   } else if (state.phase === "question") {
     var fam = FAMILIES[state.family || 0];
     var myCanAct = (role === "player" && !isSpectator && P.myChoice == null && !state.paused);
+    var elimList = (meObj && meObj.fiftyElim) ? meObj.fiftyElim : [];
     var headExtra = "";
     if (role === "player" && !isSpectator && state.funMode) {
       if (state.special === "bet") {
         headExtra += '<button type="button" class="head-action-btn' + (myBetNow ? " armed" : "") + '" id="betBtn"' +
           (myBetNow || !myCanAct ? " disabled" : "") + '>' +
-          (myBetNow ? "🎰 Pari actif !" : "🎰 Parier") + "</button>";
+          (myBetNow ? "🎰 Pari ✓" : "🎰 Parier") + "</button>";
       }
-      var hasFiftyNow = meObj && meObj.jokers && meObj.jokers.fifty > 0 && !(meObj.fiftyElim && meObj.fiftyElim.length);
-      if (hasFiftyNow && myCanAct && !state.waitingVoice) {
-        headExtra += '<button type="button" class="head-action-btn fifty-btn" id="liveFiftyBtn">✂️ 50/50</button>';
+      if (P.showFiftyOnQ) {
+        var hasFiftyNow = !!(meObj && meObj.jokers && meObj.jokers.fifty > 0 && !elimList.length);
+        headExtra += '<button type="button" class="head-action-btn fifty-btn" id="liveFiftyBtn"' +
+          (!hasFiftyNow || !myCanAct || state.waitingVoice ? " disabled" : "") + '>' +
+          (elimList.length ? "✂️ 50/50 ✓" : "✂️ 50/50") + "</button>";
       }
     }
     html += '<div class="game-head">' +
-      '<span class="chip">Question ' + (state.qi + 1) + " / " + state.total + "</span>" +
+      '<span class="chip"><span class="q-word">Question </span>' + (state.qi + 1) + " / " + state.total + "</span>" +
       '<span class="chip"><span class="cat-dot" style="background:' + fam.color + '"></span>' + esc(state.cat) + "</span>" +
       (state.special ? '<span class="chip special-' + state.special + '" title="' + esc(specialLabel(state.special)) + '">' + specialChipLabel(state.special) + "</span>" : "") +
       headExtra +
@@ -4714,10 +4926,14 @@ function renderGame(state) {
     html += '<section class="card question-card' + (state.visual ? " has-visual" : "") + '">' +
       (state.visual ? questionVisualHtml(state.visual) : "") +
       '<p class="question-text">' + esc(state.q) + "</p></section>";
-    var dispOrder = (role === "player" && !isSpectator && state.special === "fog")
-      ? playerFogOrder(P.id, state.qi)
-      : [0, 1, 2, 3];
-    var elimList = (meObj && meObj.fiftyElim) ? meObj.fiftyElim : [];
+    var dispOrder = [0, 1, 2, 3];
+    if (role === "player" && !isSpectator && state.special === "fog") {
+      if (P.orderQi !== state.qi || !P.orderCache) {
+        P.orderQi = state.qi;
+        P.orderCache = playerFogOrder(P.id, state.qi);
+      }
+      dispOrder = P.orderCache;
+    }
     var hostMe = role === "host" ? findPlayer(state, "host-local") : null;
     var iceHtml = "";
     if (iceLeftNow > 0) {
@@ -4731,7 +4947,7 @@ function renderGame(state) {
         '<span class="ice-dots" id="iceDots">' + dots + '</span>' +
       '</button>';
     }
-    html += '<div class="answers-wrap"><div class="answers">' + dispOrder.map(function (origIdx, slot) {
+    html += '<div class="answers-wrap"><div class="answers" id="answersGrid">' + dispOrder.map(function (origIdx, slot) {
       var choice = state.a[origIdx];
       var cls = "answer c" + slot;
       if (role === "player" && P.myChoice === origIdx) cls += " picked";
@@ -4747,29 +4963,15 @@ function renderGame(state) {
       }
       return '<div class="' + cls + '">' + inner + "</div>";
     }).join("") + "</div>" + iceHtml + "</div>";
-
-    var allAnswered = state.players.filter(function (pl) { return pl.connected; }).length > 0 &&
-      state.players.filter(function (pl) { return pl.connected; }).every(function (pl) { return pl.answered; });
-    if (role === "host") {
-      var hm = state.players.filter(function (pl) { return pl.id === "host-local"; })[0];
-      html += '<div class="sent-note">' + (state.waitingVoice ? (state.voiceAnswers ? "🎙️ Écoute la question et les réponses… le chrono part ensuite." : "🎙️ La voix démarre… le chrono part avec la question.") : (state.paused ? "⏸️ Jeu en pause" :
-        (allAnswered ? "✅ Tout le monde a répondu — on attend la fin du chrono…" :
-        (hm && hm.answered ? "✅ Réponse de l'animateur envoyée !" : "👆 Chaque joueur répond sur son téléphone — ou clique une réponse ici pour jouer aussi comme animateur.")))) + "</div>";
-    }
-    if (role === "player" && !isSpectator && state.waitingVoice) {
-      html += '<div class="sent-note">' + (state.voiceAnswers ? "🎙️ Écoute la question et les réponses… le chrono part ensuite." : "🎙️ Écoute la question… le chrono part avec la voix.") + '</div>';
-    }
-    if (role === "player" && !isSpectator && P.myChoice != null) {
-      html += '<div class="sent-note">✅ Réponse envoyée !<small>' +
-        (allAnswered ? "Tout le monde a répondu, on attend la fin du chrono…" : "La question va jusqu'au bout du chrono…") + "</small></div>";
-    }
+    html += '<div class="sent-note question-status" id="questionStatus">' + esc(questionStatusText(state, isSpectator, iceLeftNow)) + "</div>";
     html += boardHtml(state.players);
   } else if (state.phase === "podium") {
     html += podiumHtml(state, myId, isSpectator);
   }
 
-  $("screen-game").innerHTML = html;
-  $("screen-game").className = "phase-" + state.phase;
+  screenEl.innerHTML = html;
+  screenEl.className = "phase-" + state.phase;
+  screenEl.dataset.qStructKey = qStructKey;
   showScreen("game");
   flipRank();
   if (state.phase === "question") updateTimerDom(state.remaining, state.temps);
@@ -4802,7 +5004,6 @@ function renderGame(state) {
       if (navigator.vibrate) navigator.vibrate(25);
       if (P.iceLeft <= 0) {
         sounds.validate();
-        lastRenderKey = "";
         renderGame(P.state);
       } else {
         var ic = $("iceCount");
@@ -4831,7 +5032,8 @@ function answeredNamesHtml(state) {
   if (!connected.length) return '<span class="answered-label">Réponses :</span><span class="answered-name pending">en attente de joueurs…</span>';
   return '<span class="answered-label">Réponses :</span>' + connected.map(function (p) {
     return '<span class="answered-name ' + (p.answered ? "done" : "pending") + '">' +
-      (p.answered ? "✓ " : "… ") + playerLabelHtml(p, true) + "</span>";
+      '<span class="ans-ico" aria-hidden="true">' + (p.answered ? "✓" : "…") + "</span>" +
+      playerLabelHtml(p, true) + "</span>";
   }).join("");
 }
 function formatAnswerTime(ms) {
@@ -6095,7 +6297,7 @@ var P = {
   deadline: 0, gotState: false, reconnecting: false, reconnectTries: 0,
   lastPhaseKey: "", lastTickSec: -1, joinTimeout: null,
   transport: null, generation: 0, mqttClient: null, pingTimer: null, peerWatchdog: null,
-  iceLeft: 0, iceQi: -1
+  iceLeft: 0, iceQi: -1, orderQi: -1, orderCache: null, fiftyQi: -1, showFiftyOnQ: false
 };
 function playerJoin(code, name, emoji) {
   ensureAudio();
@@ -6103,7 +6305,7 @@ function playerJoin(code, name, emoji) {
   showInfo("");
   role = "player";
   P.code = code; P.name = name; P.emoji = cleanEmoji(emoji); P.gotState = false; P.spectator = false;
-  P.reconnectTries = 0; P.transport = null; P.myChoice = null; P.state = null;
+  P.reconnectTries = 0; P.transport = null; P.myChoice = null; P.state = null; P.orderQi = -1; P.orderCache = null; P.fiftyQi = -1; P.showFiftyOnQ = false;
   var gen = ++P.generation;
   $("joinBtn").disabled = true;
   $("joinBtn").textContent = "Connexion à la partie…";
