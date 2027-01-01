@@ -495,3 +495,35 @@ prochaine série de questions puis définitivement retirée une fois posée
 `POOL` pour ne jamais être recyclée dans les parties suivantes).
 Base v33 (stabilité multijoueur, mode Fun, 724 questions rédigées et
 bande-son studio `audio/*.wav`) conservée à l'identique.
+
+## v35 : 4 niveaux de difficulté (Facile, Normal, Expert, Surdoué) et +170 questions pointues
+
+Ajout d'un sélecteur **Niveau des questions** sur l'accueil (mémorisé
+dans `localStorage`, affiché dans le salon, pendant les questions et
+enregistré dans le palmarès) :
+
+- **🟢 Facile** (*détente*) : questions accessibles en famille,
+  capitales les plus connues, calculs simples, conversions de base et
+  chiffres romains de 2 à 24.
+- **🔵 Normal** (*équilibré*, par défaut) : mélange grand public et
+  intermédiaire.
+- **🟠 Expert** (*corsé*) : questions pointues dans les 17 catégories,
+  capitales moins évidentes, dates historiques, calculs et suites
+  avancés, chiffres romains jusqu'à 599.
+- **🧠 Surdoué** (*très dur*) : défi érudit sur les 17 catégories
+  (sciences, histoire, géographie extrême, cinéma d'auteur, littérature,
+  musique, K-pop, jeux vidéo, gastronomie, nature, sport, absurde),
+  calculs mentaux complexes (2 chiffres × 2 chiffres, carrés), suites de
+  type Fibonacci, conversions avancées (heures → secondes, m² → cm²) et
+  chiffres romains jusqu'à 3 499.
+- **+170 nouvelles questions rédigées Expert & Surdoué** (5 Expert +
+  5 Surdoué dans chacune des 17 catégories), portant la banque rédigée
+  à **894 questions** en plus des générateurs gradués par niveau. Le
+  compteur sur chaque catégorie s'adapte dynamiquement au niveau choisi,
+  et si une seule catégorie courte est sélectionnée, le tirage complète
+  automatiquement avec le niveau voisin pour garantir le nombre de
+  questions demandé.
+
+Mise en page TV réorganisée sur 2 rangées de réglages propres (4
+colonnes), base v34 (stabilité multijoueur, mode Fun, question unique
+et bande-son studio `audio/*.wav`) conservée à l'identique.
