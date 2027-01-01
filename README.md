@@ -689,3 +689,29 @@ Base v40 (braquage aléatoire jusqu'à 3 000 pts, bonus d'enchaînement,
 malus niveau Surdoué, bouclier Switch Uno, 4 niveaux, 894 questions
 rédigées + générateurs et bande-son studio `audio/*.wav`) conservée à
 l'identique.
+
+## v42 : avancée des joueurs non rognée sur mobile et bouclier Switch limité à 5 s pour répondre
+
+- **Correctif d'affichage sur l'écran entre deux questions (capture v41)** :
+  - Lorsqu'un bandeau événement (*🎁 Ravitaillement*, *🔄 Switch Uno*,
+    *🥷 Hold-up*) s'affichait au-dessus de *Avancée des joueurs* sur
+    smartphone, les lignes de joueurs étaient écrasées et leurs barres
+    de progression / médailles étaient rognées. Sur mobile et tablette,
+    *Avancée des joueurs* défile désormais proprement avec une hauteur
+    minimale confortable par ligne, les bandeaux sont plus compacts et
+    les prénoms disposent de plus de largeur.
+  - Les boutons de joker armés (ex. *🧊 Bloquer · Cible : …*) gardent
+    leur fond jaune doré bien contrasté au lieu d'être grisés.
+- **Défi 5 secondes après protection du score (`🛡️` sur Switch Uno)** :
+  - Le bouclier ne peut plus être déclenché *après* avoir déjà répondu.
+  - Dès qu'un joueur termine ses 8 clics pour protéger son score du
+    Switch Uno, son chrono personnel pour répondre tombe immédiatement
+    à **5 secondes maximum** (`🛡️ 5 s` en rouge pulsant + tic-tac) —
+    validé côté hôte comme sur téléphone (pause comprise). Passé ces
+    5 secondes, ses boutons se verrouillent : son score reste protégé
+    du Switch, mais il ne peut plus marquer de points sur la question.
+
+Base v41 (fenêtre des bonus au début de la question, braquage aléatoire
+≤ 3 000 pts, bonus d'enchaînement, malus niveau Surdoué, 4 niveaux,
+894 questions rédigées + générateurs et bande-son studio `audio/*.wav`)
+conservée à l'identique.
