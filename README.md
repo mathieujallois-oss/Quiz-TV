@@ -659,3 +659,33 @@ pendant la lecture, pénalité trop rapide sur *Bonus au plus lent*,
 Base v39 (bouclier Switch Uno à cliquer, recharge de bonus, fenêtre des
 bonus pendant la lecture, 4 niveaux, 894 questions rédigées +
 générateurs et bande-son studio `audio/*.wav`) conservée à l'identique.
+
+## v41 : bonus « Bloquer » et « Braquage » toujours visibles au début de chaque question
+
+Correctif de visibilité et de timing de la fenêtre des bonus au
+lancement de chaque question :
+
+- **Ouverture garantie dans tous les modes vocaux** : en mode
+  *Question* (comme en *Tout lire*), la fenêtre des bonus reste ouverte
+  pendant toute la lecture jusqu'à la fin de l'énoncé (et non plus
+  quelques millisecondes au démarrage) ; si la voix est désactivée ou
+  coupée en mode Fun (ou sur une manche spéciale), une phase de
+  préparation de 3,5 s ouvre automatiquement la fenêtre des bonus avant
+  le départ du chrono.
+- **Boutons `🧊 Bloquer`, `🥷 Braquage` et `✂️ 50/50` placés en haut de
+  la fenêtre des bonus** (alignement `flex-start` + mise en page
+  compacte), pour ne jamais être poussés hors cadre sous l'encart d'une
+  manche spéciale sur smartphone.
+- **Puce `🃏 Bonus (N)` placée en premier à gauche dans l'en-tête**
+  sur téléphone (devant le numéro, la catégorie et le niveau), afin
+  qu'elle ne soit plus repoussée hors écran sur les petits écrans.
+- **Cliquetis/fermeture corrigés** : initialisation immédiate du cache
+  DOM de `#bonusOverlay` (plus de reconstruction pendant le tap) et
+  maintien de la fenêtre de choix de cible (`#targetModal`) ouverte si
+  la lecture se termine pendant que tu sélectionnes qui bloquer ou
+  braquer.
+
+Base v40 (braquage aléatoire jusqu'à 3 000 pts, bonus d'enchaînement,
+malus niveau Surdoué, bouclier Switch Uno, 4 niveaux, 894 questions
+rédigées + générateurs et bande-son studio `audio/*.wav`) conservée à
+l'identique.

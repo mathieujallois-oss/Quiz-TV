@@ -2509,6 +2509,35 @@
   }
   .target-btn.steal-target .target-score { color: #9333ea; }
   .target-btn.steal-target:active { background: #f3e8ff; }
+
+  /* ===== v41 : fenêtre des bonus toujours visible au début de la question ===== */
+  .bonus-overlay {
+    justify-content: flex-start;
+    gap: clamp(6px, 1.1vh, 12px);
+    gap: clamp(6px, 1.1dvh, 12px);
+    padding: clamp(8px, 1.4vh, 16px) clamp(10px, 2vw, 22px);
+    padding: clamp(8px, 1.4dvh, 16px) clamp(10px, 2vw, 22px);
+  }
+  .bonus-ov-jokers {
+    flex: 0 0 auto;
+  }
+  .bonus-special-box {
+    flex: 0 0 auto;
+    padding: clamp(7px, 1.2vh, 14px) clamp(10px, 1.8vw, 20px);
+    padding: clamp(7px, 1.2dvh, 14px) clamp(10px, 1.8vw, 20px);
+  }
+  .bonus-sp-head {
+    font-size: clamp(16px, 2.6vh, 32px);
+    font-size: clamp(16px, 2.6dvh, 32px);
+  }
+  .bonus-sp-desc {
+    font-size: clamp(12.5px, 1.9vh, 20px);
+    font-size: clamp(12.5px, 1.9dvh, 20px);
+  }
+  .bonus-ov-foot {
+    margin-top: auto;
+    flex: 0 0 auto;
+  }
 </style>
 </head>
 <body>
@@ -2517,7 +2546,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v40</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v41</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -2641,7 +2670,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v40 · braquage aléatoire jusqu'à 3 000 pts, bonus de séries, malus niveau Surdoué et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v41 · bonus Bloquer/Braquer toujours visibles au début de la question, braquage ≤ 3 000 pts et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -2672,7 +2701,7 @@
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v40 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v41 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -5606,12 +5635,40 @@ function shouldShowBonusOverlay(state, isSpectator) {
 function bonusOverlayInnerHtml(state, isSpectator, meObj, myBetNow) {
   var sp = specialDetailInfo(state.special);
   var isPlayer = (role === "player" && !isSpectator);
-  var headTitle = sp ? "✨ Manche spéciale & Bonus" : "🃏 Fenêtre des bonus";
+  var headTitle = sp ? "✨ Bonus & Manche spéciale" : "🃏 Fenêtre des bonus";
   var closeBtn = isPlayer
     ? '<button type="button" class="bonus-ov-close" id="closeBonusOvBtn">' +
         (state.waitingVoice ? "👁️ Voir les réponses" : "✕ Fermer") + "</button>"
     : "";
   var html = '<div class="bonus-ov-head"><span class="bonus-ov-title">' + headTitle + "</span>" + closeBtn + "</div>";
+  /* Jokers en tout premier pour que Bloquer / Braquage / 50-50 soient toujours sous le pouce */
+  if (isPlayer && state.funMode && meObj && meObj.jokers) {
+    var others = state.players.filter(function (p) { return p.id !== P.id && p.connected; });
+    var freezeCnt = meObj.jokers.freeze || 0;
+    var stealCnt = meObj.jokers.steal || 0;
+    var fiftyCnt = meObj.jokers.fifty || 0;
+    var freezeArmed = !!meObj.freezeTargetName;
+    var stealArmed = !!meObj.stealArmed;
+    var fiftyDone = !!(meObj.fiftyElim && meObj.fiftyElim.length);
+    html += '<div class="bonus-ov-jokers">' +
+      '<button type="button" class="joker-btn' + (freezeArmed ? " armed" : "") + '" id="ovFreezeBtn"' +
+        (freezeArmed || freezeCnt <= 0 || !others.length ? " disabled" : "") + '>🧊 Bloquer<small>' +
+        (freezeArmed ? ("Cible : " + esc(meObj.freezeTargetName)) : (freezeCnt > 0 ? (others.length ? (freezeCnt + "× glaçon") : "Aucun rival") : "✓ Utilisé")) +
+      '</small></button>' +
+      '<button type="button" class="joker-btn' + (stealArmed ? " armed" : "") + '" id="ovStealBtn"' +
+        (stealArmed || stealCnt <= 0 ? " disabled" : "") + '>🥷 Braquage<small>' +
+        (stealArmed ? (meObj.stealTargetName ? ("Cible : " + esc(meObj.stealTargetName)) : "Armé (≤3 000)") : (stealCnt > 0 ? (stealCnt + "× ≤3 000") : "✓ Utilisé")) +
+      '</small></button>' +
+      '<button type="button" class="joker-btn' + (fiftyDone ? " armed" : "") + '" id="ovFiftyBtn"' +
+        (fiftyDone || fiftyCnt <= 0 ? " disabled" : "") + '>✂️ 50/50<small>' +
+        (fiftyDone ? "−2 fausses ✓" : (fiftyCnt > 0 ? (fiftyCnt + "× −2 fausses") : "✓ Utilisé")) +
+      '</small></button>' +
+    "</div>";
+  }
+  if (isPlayer && meObj && meObj.frozenBy) {
+    html += '<div class="bonus-ov-ice-warn">🧊 Attention : ' + esc(meObj.frozenBy) +
+      " t'a gelé sur cette question ! Prépare tes doigts pour casser la glace !</div>";
+  }
   if (sp) {
     var betCta = "";
     if (isPlayer && state.special === "bet") {
@@ -5638,35 +5695,8 @@ function bonusOverlayInnerHtml(state, isSpectator, meObj, myBetNow) {
       '<div class="bonus-sp-desc">' + esc(sp.desc) + "</div>" +
       betCta + "</div>";
   }
-  if (isPlayer && meObj && meObj.frozenBy) {
-    html += '<div class="bonus-ov-ice-warn">🧊 Attention : ' + esc(meObj.frozenBy) +
-      " t'a gelé sur cette question ! Prépare tes doigts pour casser la glace !</div>";
-  }
-  if (isPlayer && state.funMode && meObj && meObj.jokers) {
-    var others = state.players.filter(function (p) { return p.id !== P.id && p.connected; });
-    var freezeCnt = meObj.jokers.freeze || 0;
-    var stealCnt = meObj.jokers.steal || 0;
-    var fiftyCnt = meObj.jokers.fifty || 0;
-    var freezeArmed = !!meObj.freezeTargetName;
-    var stealArmed = !!meObj.stealArmed;
-    var fiftyDone = !!(meObj.fiftyElim && meObj.fiftyElim.length);
-    html += '<div class="bonus-ov-jokers">' +
-      '<button type="button" class="joker-btn' + (freezeArmed ? " armed" : "") + '" id="ovFreezeBtn"' +
-        (freezeArmed || freezeCnt <= 0 || !others.length ? " disabled" : "") + '>🧊 Bloquer<small>' +
-        (freezeArmed ? ("Cible : " + esc(meObj.freezeTargetName)) : (freezeCnt > 0 ? (others.length ? (freezeCnt + "× glaçon") : "Aucun rival") : "✓ Utilisé")) +
-      '</small></button>' +
-      '<button type="button" class="joker-btn' + (stealArmed ? " armed" : "") + '" id="ovStealBtn"' +
-        (stealArmed || stealCnt <= 0 ? " disabled" : "") + '>🥷 Braquage<small>' +
-        (stealArmed ? (meObj.stealTargetName ? ("Cible : " + esc(meObj.stealTargetName)) : "Armé (≤3 000)") : (stealCnt > 0 ? (stealCnt + "× ≤3 000") : "✓ Utilisé")) +
-      '</small></button>' +
-      '<button type="button" class="joker-btn' + (fiftyDone ? " armed" : "") + '" id="ovFiftyBtn"' +
-        (fiftyDone || fiftyCnt <= 0 ? " disabled" : "") + '>✂️ 50/50<small>' +
-        (fiftyDone ? "−2 fausses ✓" : (fiftyCnt > 0 ? (fiftyCnt + "× −2 fausses") : "✓ Utilisé")) +
-      '</small></button>' +
-    "</div>";
-  }
   html += '<div class="bonus-ov-foot">' + (state.waitingVoice
-    ? "🎙️ Lecture de la question en cours… les 4 réponses s'ouvrent automatiquement dès la fin !"
+    ? "⚡ Prépare tes bonus… les 4 réponses s'ouvrent dans un instant !"
     : "👆 Ferme cette fenêtre pour cliquer sur ta réponse !") + "</div>";
   return html;
 }
@@ -5821,10 +5851,6 @@ function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) 
     !state.paused && !showBonus && iceLeftNow <= 0 && !myProtected && shRemNow > 0 &&
     P.shieldOpen && P.shieldQi === state.qi && (P.shieldLeft || 0) > 0);
 
-  /* Si la lecture vient de se terminer, on ferme aussi la modale cible glaçon si elle était ouverte */
-  if (!state.waitingVoice && P.wasWaitingVoice) {
-    closeTargetModal();
-  }
   P.wasWaitingVoice = !!state.waitingVoice;
 
   var grid = $("answersGrid");
@@ -5912,6 +5938,8 @@ function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) 
     var bHtml = bonusOverlayInnerHtml(state, isSpectator, meObj, myBetNow);
     if (!bonusEl && wrap) {
       wrap.insertAdjacentHTML("beforeend", '<div class="bonus-overlay" id="bonusOverlay">' + bHtml + "</div>");
+      var createdBonus = $("bonusOverlay");
+      if (createdBonus) createdBonus.dataset.bHash = bHtml;
       wireBonusOverlay(state);
     } else if (bonusEl && bonusEl.dataset.bHash !== bHtml) {
       bonusEl.innerHTML = bHtml;
@@ -6048,11 +6076,11 @@ function renderGame(state) {
       }
     }
     html += '<div class="game-head">' +
+      headExtra +
       '<span class="chip"><span class="q-word">Question </span>' + (state.qi + 1) + " / " + state.total + "</span>" +
       '<span class="chip"><span class="cat-dot" style="background:' + fam.color + '"></span>' + esc(state.cat) + "</span>" +
       '<span class="chip level-' + (state.qDiff || state.level || 2) + '">' + levelInfo(state.qDiff || state.level).icon + " " + levelInfo(state.qDiff || state.level).name + "</span>" +
       (state.special ? '<span class="chip special-' + state.special + '" title="' + esc(specialLabel(state.special)) + '">' + specialChipLabel(state.special) + "</span>" : "") +
-      headExtra +
       (role === "host" ? '<button class="pause-btn" id="pauseBtn" type="button">' + (state.paused ? "▶️ Reprendre" : "⏸️ Pause") + "</button>" : "") +
       "</div>";
     html += '<div class="timer-row"><div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>' +
@@ -6129,6 +6157,8 @@ function renderGame(state) {
   if (liveFiftyBtn) liveFiftyBtn.addEventListener("click", function () { sounds.validate(); triggerJoker("fifty"); });
   wireIceOverlay();
   wireShieldOverlay();
+  var initBonusEl = $("bonusOverlay");
+  if (initBonusEl) initBonusEl.dataset.bHash = initBonusEl.innerHTML;
   wireBonusOverlay(state);
   var shieldBtnEl = $("shieldBtn");
   if (shieldBtnEl) shieldBtnEl.addEventListener("click", function () {
@@ -6811,13 +6841,24 @@ function hostStartGame() {
    tout le monde ait entendu les 4 réponses avant de pouvoir répondre. */
 function hostSpeakQuestionThenClock(q) {
   var begin = function () { hostBeginQuestionClock(); };
-  var started = H.voiceAnswers ? speakQuestion(q, null, begin) : speakQuestion(q, begin, null);
-  if (!started) { hostBeginQuestionClock(); return; }
   clearTimeout(H.voiceWaitTimer);
-  var waitMs = H.voiceAnswers
-    ? Math.max(6000, questionSpeechText(q).length * 115 + 4000)
-    : (H.qi === 0 ? 3500 : 2000);
-  H.voiceWaitTimer = setTimeout(begin, waitMs);
+  if (H.voiceGoogle && !muted && canWaitVoiceEnd()) {
+    /* On attend la FIN de la lecture (question seule OU question + réponses) pour
+       laisser la fenêtre des bonus ouverte pendant toute la lecture. */
+    var started = speakQuestion(q, null, begin);
+    if (started) {
+      var waitMs = Math.max(4500, questionSpeechText(q).length * 115 + 3500);
+      H.voiceWaitTimer = setTimeout(begin, waitMs);
+      return;
+    }
+  }
+  /* Sans voix (ou son coupé) en mode Fun / manche spéciale : courte phase bonus
+     de 3,5 s au début de chaque question pour bloquer / braquer avant le chrono. */
+  if (H.funMode || (q && q.special)) {
+    H.voiceWaitTimer = setTimeout(begin, 3500);
+    return;
+  }
+  begin();
 }
 function hostStartQuestion() {
   var q = H.questions[H.qi];
@@ -6853,11 +6894,11 @@ function hostStartQuestion() {
       p.fiftyElim = [];
     }
   });
-  /* Synchro voix : si la voix Google est active, la question s'affiche,
-     la lecture se lance, et le chrono (et les réponses) ne partent qu'au
-     vrai démarrage de la voix. Filet de sécurité si le signal ne revient
-     pas : on démarre quand même, sans bloquer la partie. */
-  if (H.voiceGoogle && !muted && (H.voiceAnswers ? canWaitVoiceEnd() : canSyncVoiceStart())) {
+  /* Phase d'ouverture / lecture : fenêtre des bonus ouverte pendant la lecture
+     vocale (modes Question et Tout lire) ou 3,5 s en mode Fun / manche spéciale
+     même sans voix, puis le chrono et les 4 réponses s'ouvrent automatiquement. */
+  var usePrepWindow = (H.voiceGoogle && !muted && canWaitVoiceEnd()) || H.funMode || !!q.special;
+  if (usePrepWindow) {
     H.waitingVoice = true;
     lastRenderKey = "";
     renderGame(broadcast());
