@@ -2402,6 +2402,98 @@
   html[data-quiz-tv="1"] .bonus-sp-desc {
     font-size: clamp(18px, 3dvh, 32px);
   }
+
+  /* ===== v38 : recharge de bonus en cours de partie (ravitaillement, coffre & séries) ===== */
+  .chip.special-gift {
+    background: linear-gradient(135deg, #f59e0b, #d946ef);
+    color: #fff;
+    border-color: #fef08a;
+    box-shadow: 0 0 18px rgba(217, 70, 239, .7);
+  }
+  .bonus-special-box.special-gift {
+    background: linear-gradient(135deg, rgba(245,158,11,.40), rgba(217,70,239,.42));
+    border-color: #fef08a;
+  }
+  .fun-event-banner.refill-ev {
+    background: linear-gradient(135deg, #6d28d9, #db2777, #f59e0b);
+    color: #fff;
+    border: 2.5px solid #fef08a;
+    box-shadow: 0 8px 22px rgba(109, 40, 217, .42);
+  }
+
+  /* ===== v39 : bouclier Switch Uno à cliquer (comme le glaçon) ===== */
+  .head-action-btn.shield-btn {
+    background: linear-gradient(135deg, #facc15, #f97316);
+    color: #431407;
+    border-color: #fef08a;
+  }
+  .head-action-btn.shield-btn.armed {
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    color: #fff;
+    border-color: #bbf7d0;
+  }
+  .shield-tag { display: inline-block; margin-left: 3px; }
+
+  .shield-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    border-radius: 20px;
+    border: 4px solid #fef08a;
+    background:
+      radial-gradient(circle at 22% 22%, rgba(255,255,255,.45), transparent 40%),
+      radial-gradient(circle at 78% 76%, rgba(254,240,138,.40), transparent 45%),
+      linear-gradient(145deg, rgba(217,119,6,.95), rgba(180,83,9,.96), rgba(124,45,18,.97));
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 14px 16px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: inset 0 0 36px rgba(254,240,138,.36), 0 12px 30px rgba(124,45,18,.52);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .shield-overlay:active { transform: scale(.985); }
+  .shield-cancel {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 2px solid rgba(255,255,255,.5);
+    background: rgba(0,0,0,.28);
+    color: #fff;
+    font-weight: 900;
+    font-size: 13px;
+    touch-action: manipulation;
+  }
+  .shield-count {
+    margin-top: 2px;
+    padding: 6px 20px;
+    border-radius: 999px;
+    background: #fff;
+    color: #9a3412;
+    font-family: "Baloo 2", sans-serif;
+    font-size: clamp(20px, 3.4vh, 30px);
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0,0,0,.25);
+  }
+  .shield-dots { display: flex; gap: 7px; margin-top: 2px; flex-wrap: wrap; justify-content: center; }
+  .shield-dot {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: rgba(255,255,255,.32); border: 2px solid rgba(255,255,255,.85);
+    transition: transform .12s, background .12s;
+  }
+  .shield-dot.locked {
+    background: #fde047; border-color: #fff; transform: scale(1.18);
+  }
 </style>
 </head>
 <body>
@@ -2410,7 +2502,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v37</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v39</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -2534,7 +2626,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v37 · fenêtre des bonus pendant la lecture, pénalité trop rapide (bonus au plus lent), 4 niveaux et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v39 · bouclier Switch Uno à cliquer (comme le glaçon), recharge de bonus, 4 niveaux et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -2565,7 +2657,7 @@
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v37 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v39 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -4178,10 +4270,10 @@ function drawQuestions(cats, total, level) {
       if (sw5 !== -1) picked[sw5].special = "switch";
     }
     var specialsList = n >= 20
-      ? ["slow", "slow", "slow", "bomb", "bomb", "fog", "fog", "bet", "bet", "bonus", "bonus", "malus", "malus"]
+      ? ["slow", "slow", "slow", "gift", "gift", "bomb", "bomb", "fog", "fog", "bet", "bet", "bonus", "bonus", "malus", "malus"]
       : (n >= 10
-        ? ["slow", "slow", "bomb", "fog", "bet", "bonus", "malus"]
-        : ["slow", "bonus", pick(["malus", "bomb", "fog", "bet"])]);
+        ? ["slow", "slow", "gift", "bomb", "fog", "bet", "bonus", "malus"]
+        : ["slow", "bonus", pick(["gift", "malus", "bomb", "fog", "bet"])]);
     var allSpots = [];
     for (var idx = 1; idx < n; idx++) allSpots.push(idx);
     shuffle(specialsList).forEach(function (sp) {
@@ -4195,10 +4287,11 @@ function specialLabel(special) {
   if (special === "bonus") return "⭐ BONUS ×2 · points doublés si tu trouves !";
   if (special === "malus") return "💥 MALUS · −400 points si tu te trompes !";
   if (special === "slow") return "🐢 BONUS AU PLUS LENT · trop rapide = perte de points ! Attends avant de répondre !";
-  if (special === "switch") return "🔄 SWITCH UNO · les scores basculent à la fin de cette question !";
+  if (special === "switch") return "🔄 SWITCH UNO · tape vite sur 🛡️ Garder (8 clics) pour protéger ton score !";
   if (special === "bomb") return "💣 BOMBE LEADER · si le 1er se trompe, les autres se partagent son butin !";
   if (special === "fog") return "🌀 BROUILLARD · réponses et couleurs mélangées sur chaque téléphone !";
   if (special === "bet") return "🎰 QUITTE OU DOUBLE · parie avant de répondre (+500 ou −300) !";
+  if (special === "gift") return "🎁 COFFRE BONUS · bonne réponse = +1 joker offert en cours de partie !";
   return "";
 }
 function specialChipLabel(special) {
@@ -4209,6 +4302,7 @@ function specialChipLabel(special) {
   if (special === "bomb") return "💣 BOMBE LEADER";
   if (special === "fog") return "🌀 BROUILLARD";
   if (special === "bet") return "🎰 QUITTE OU DOUBLE";
+  if (special === "gift") return "🎁 COFFRE BONUS";
   return "";
 }
 function specialDetailInfo(special) {
@@ -4226,7 +4320,7 @@ function specialDetailInfo(special) {
   };
   if (special === "switch") return {
     head: "🔄 SWITCH UNO !",
-    desc: "À la fin de cette question, les scores vont basculer entre les participants !"
+    desc: "À la fin de cette question, les scores basculent ! Clique sur 🛡️ Garder mon score et tape vite 8 fois (comme le glaçon) pour verrouiller ton score — boucliers limités !"
   };
   if (special === "bomb") return {
     head: "💣 BOMBE SUR LE LEADER !",
@@ -4240,16 +4334,21 @@ function specialDetailInfo(special) {
     head: "🎰 QUITTE OU DOUBLE !",
     desc: "Parie avant de répondre : +500 pts si tu trouves, −300 pts si tu te trompes ou ne réponds pas !"
   };
+  if (special === "gift") return {
+    head: "🎁 COFFRE BONUS !",
+    desc: "Toute bonne réponse sur cette question t'offre automatiquement +1 bonus (🧊 Bloquer, 🥷 Braquage ou ✂️ 50/50) en plus de tes points !"
+  };
   return null;
 }
 function specialSpeechIntro(special) {
   if (special === "slow") return "Attention, bonus au plus lent ! Si vous répondez trop vite, vous perdez des points. ";
   if (special === "bonus") return "Manche bonus, points doublés ! ";
   if (special === "malus") return "Attention, manche malus ! ";
-  if (special === "switch") return "Attention, manche Switch Uno ! ";
+  if (special === "switch") return "Attention, manche Switch Uno ! Tapez vite sur le bouclier au top départ pour garder votre score ! ";
   if (special === "bomb") return "Attention, bombe sur le leader ! ";
   if (special === "fog") return "Manche brouillard ! ";
   if (special === "bet") return "Manche quitte ou double ! ";
+  if (special === "gift") return "Manche coffre bonus, bonne réponse égale un joker offert ! ";
   return "";
 }
 /* Permutation déterministe 0..3 par joueur + question pour la manche Brouillard */
@@ -4857,6 +4956,7 @@ function playerLabelHtml(p, showStatusTags) {
   if (showStatusTags && p) {
     if ((p.streak || 0) >= 3) tags += '<span class="streak-tag" title="Série en feu">🔥×' + p.streak + "</span>";
     if (p.frozenBy) tags += '<span class="ice-tag" title="Gelé par ' + esc(p.frozenBy) + '">🧊</span>';
+    if (p.switchProtected) tags += '<span class="shield-tag" title="Score protégé contre le Switch Uno">🛡️</span>';
   }
   return (p && p.emoji ? '<span class="p-emoji" aria-hidden="true">' + esc(p.emoji) + "</span> " : "") +
     esc((p && p.name) || "Joueur") + tags;
@@ -5295,6 +5395,7 @@ function triggerJoker(kind, targetId) {
     hostOnJoker("host-local", kind, targetId);
   }
 }
+var SWITCH_SHIELD_TAPS = 8;
 function triggerBet() {
   if (role === "player") {
     if (P.spectator || P.myChoice != null || !P.state || P.state.phase !== "question" || P.state.special !== "bet") return;
@@ -5309,30 +5410,87 @@ function triggerBet() {
     hostOnBet("host-local");
   }
 }
+function triggerSwitchShield() {
+  if (role === "player") {
+    if (P.spectator || !P.state || P.state.phase !== "question" || P.state.special !== "switch" || P.state.paused || P.state.waitingVoice) return;
+    P.shieldSentQi = P.state.qi;
+    if (P.conn && P.conn.open) {
+      try { P.conn.send({ type: "switch-shield" }); } catch (e) {}
+    }
+  } else if (role === "host") {
+    if (H.phase !== "question") return;
+    if (!H.players["host-local"]) {
+      H.players["host-local"] = makePlayerRecord("host-local", "Animateur", "🎙️", false);
+    }
+    hostOnSwitchShield("host-local");
+  }
+}
+function switchShieldsLeft(state) {
+  if (!state || state.special !== "switch") return 0;
+  var maxS = state.switchShieldMax || 1;
+  var usedS = state.switchShieldCount || 0;
+  return Math.max(0, maxS - usedS);
+}
+var JOKER_META = {
+  freeze: { icon: "🧊", name: "Bloquer" },
+  steal:  { icon: "🥷", name: "Braquage" },
+  fifty:  { icon: "✂️", name: "50/50" }
+};
+function totalJokersCount(p) {
+  if (!p || !p.jokers) return 0;
+  return (p.jokers.freeze || 0) + (p.jokers.steal || 0) + (p.jokers.fifty || 0);
+}
+function bonusChipText(meObj) {
+  var cnt = totalJokersCount(meObj);
+  return cnt > 0 ? ("🃏 Bonus (" + cnt + ")") : "🃏 Bonus";
+}
+function grantRandomJokers(p, count) {
+  if (!p || !p.jokers || !count) return [];
+  var maxPerType = 2;
+  var gained = [];
+  for (var n = 0; n < count; n++) {
+    /* Priorité aux bonus déjà dépensés (stock 0), puis ceux à 1 (plafond 2 par type) */
+    var empty = ["freeze", "steal", "fifty"].filter(function (k) { return (p.jokers[k] || 0) === 0; });
+    var room = ["freeze", "steal", "fifty"].filter(function (k) { return (p.jokers[k] || 0) < maxPerType; });
+    var pool = empty.length ? empty : room;
+    if (!pool.length) break;
+    var chosen = pick(pool);
+    p.jokers[chosen] = (p.jokers[chosen] || 0) + 1;
+    gained.push(JOKER_META[chosen].icon + " " + JOKER_META[chosen].name);
+  }
+  return gained;
+}
+function isRefillRound(qi, total) {
+  if (qi + 1 >= total) return false;
+  if (total >= 20) return qi === 5 || qi === 11 || qi === 15;
+  if (total >= 10) return qi === 4;
+  if (total >= 5) return qi === 2;
+  return false;
+}
 function jokerBarHtml(state, myId) {
   if (!state.funMode || state.qi + 1 >= state.total) return "";
   var me = findPlayer(state, myId);
   if (!me || !me.jokers) return "";
   var others = state.players.filter(function (p) { return p.id !== myId && p.connected; });
-  var freezeLeft = me.jokers.freeze > 0;
-  var stealLeft = me.jokers.steal > 0;
-  var fiftyLeft = me.jokers.fifty > 0;
+  var freezeCnt = me.jokers.freeze || 0;
+  var stealCnt = me.jokers.steal || 0;
+  var fiftyCnt = me.jokers.fifty || 0;
   var freezeArmed = !!me.freezeTargetName;
   var stealArmed = !!me.stealArmed;
   var fiftyArmed = !!me.fiftyArmed;
   return '<div class="joker-bar" id="jokerBar">' +
-    '<span class="joker-bar-label">🃏 Jokers</span>' +
+    '<span class="joker-bar-label">🃏 Bonus</span>' +
     '<button type="button" class="joker-btn' + (freezeArmed ? " armed" : "") + '" id="jkFreezeBtn"' +
-      (!freezeLeft || !others.length ? " disabled" : "") + '>🧊 Bloquer<small>' +
-      (freezeArmed ? "Cible : " + esc(me.freezeTargetName) : (freezeLeft ? (others.length ? "1× glaçon" : "Aucun rival") : "✓ Utilisé")) +
+      (freezeArmed || freezeCnt <= 0 || !others.length ? " disabled" : "") + '>🧊 Bloquer<small>' +
+      (freezeArmed ? ("Cible : " + esc(me.freezeTargetName)) : (freezeCnt > 0 ? (others.length ? (freezeCnt + "× glaçon") : "Aucun rival") : "✓ Utilisé")) +
     '</small></button>' +
     '<button type="button" class="joker-btn' + (stealArmed ? " armed" : "") + '" id="jkStealBtn"' +
-      (!stealLeft ? " disabled" : "") + '>🥷 Braquage<small>' +
-      (stealArmed ? "Armé (−250)" : (stealLeft ? "Vol 250 pts" : "✓ Utilisé")) +
+      (stealArmed || stealCnt <= 0 ? " disabled" : "") + '>🥷 Braquage<small>' +
+      (stealArmed ? "Armé (−250)" : (stealCnt > 0 ? (stealCnt + "× vol 250") : "✓ Utilisé")) +
     '</small></button>' +
     '<button type="button" class="joker-btn' + (fiftyArmed ? " armed" : "") + '" id="jkFiftyBtn"' +
-      (!fiftyLeft ? " disabled" : "") + '>✂️ 50/50<small>' +
-      (fiftyArmed ? "Armé !" : (fiftyLeft ? "−2 fausses" : "✓ Utilisé")) +
+      (fiftyArmed || fiftyCnt <= 0 ? " disabled" : "") + '>✂️ 50/50<small>' +
+      (fiftyArmed ? "Armé !" : (fiftyCnt > 0 ? (fiftyCnt + "× −2 fausses") : "✓ Utilisé")) +
     '</small></button>' +
   '</div>';
 }
@@ -5355,6 +5513,12 @@ function questionStatusText(state, isSpectator, iceLeftNow) {
   }
   if (isSpectator) return "👀 Mode spectateur — partie en direct";
   if (iceLeftNow > 0) return "🧊 Tape vite 5 fois pour briser la glace !";
+  if (state.special === "switch") {
+    var meSt = findPlayer(state, P.id);
+    if (meSt && meSt.switchProtected) return "🛡️ Score verrouillé ! Tu échappes au Switch Uno !";
+    if (P.shieldOpen && P.shieldQi === state.qi && P.shieldLeft > 0) return "🛡️ Tape vite " + P.shieldLeft + " fois pour garder ton score !";
+    if (switchShieldsLeft(state) <= 0) return "💨 Tous les boucliers sont pris — le Switch va frapper !";
+  }
   if (P.myChoice != null) {
     return allAnswered
       ? "✅ Tout le monde a répondu — fin du chrono…"
@@ -5392,6 +5556,20 @@ function bonusOverlayInnerHtml(state, isSpectator, meObj, myBetNow) {
       betCta = '<button type="button" class="bonus-bet-cta' + (myBetNow ? " armed" : "") + '" id="ovBetBtn"' +
         (myBetNow ? " disabled" : "") + ">" +
         (myBetNow ? "🎰 Pari enregistré (+500 / −300) ✓" : "🎰 Parier sur cette question (+500 / −300)") + "</button>";
+    } else if (isPlayer && state.special === "switch") {
+      var myProt = !!(meObj && meObj.switchProtected);
+      var shLeft = switchShieldsLeft(state);
+      var shArmed = (P.shieldOpen && P.shieldQi === state.qi && P.shieldLeft > 0);
+      var shDisabled = myProt || shLeft <= 0 || (state.waitingVoice && shArmed);
+      var shTxt = myProt
+        ? "🛡️ Score protégé ! ✓"
+        : (shLeft <= 0
+          ? "💨 Tous les boucliers sont pris"
+          : (shArmed
+            ? "🛡️ Bouclier prêt au top départ ! (8 clics)"
+            : ("🛡️ Garder mon score (" + SWITCH_SHIELD_TAPS + " clics · " + shLeft + " place" + (shLeft > 1 ? "s" : "") + ")")));
+      betCta = '<button type="button" class="bonus-bet-cta' + (myProt || shArmed ? " armed" : "") + '" id="ovShieldBtn"' +
+        (shDisabled ? " disabled" : "") + ">" + shTxt + "</button>";
     }
     html += '<div class="bonus-special-box special-' + esc(state.special) + '">' +
       '<div class="bonus-sp-head">' + esc(sp.head) + "</div>" +
@@ -5404,24 +5582,24 @@ function bonusOverlayInnerHtml(state, isSpectator, meObj, myBetNow) {
   }
   if (isPlayer && state.funMode && meObj && meObj.jokers) {
     var others = state.players.filter(function (p) { return p.id !== P.id && p.connected; });
-    var freezeLeft = meObj.jokers.freeze > 0;
-    var stealLeft = meObj.jokers.steal > 0;
-    var fiftyLeft = meObj.jokers.fifty > 0;
+    var freezeCnt = meObj.jokers.freeze || 0;
+    var stealCnt = meObj.jokers.steal || 0;
+    var fiftyCnt = meObj.jokers.fifty || 0;
     var freezeArmed = !!meObj.freezeTargetName;
     var stealArmed = !!meObj.stealArmed;
     var fiftyDone = !!(meObj.fiftyElim && meObj.fiftyElim.length);
     html += '<div class="bonus-ov-jokers">' +
       '<button type="button" class="joker-btn' + (freezeArmed ? " armed" : "") + '" id="ovFreezeBtn"' +
-        (!freezeLeft || !others.length ? " disabled" : "") + '>🧊 Bloquer<small>' +
-        (freezeArmed ? "Cible : " + esc(meObj.freezeTargetName) : (freezeLeft ? (others.length ? "Glaçon maintenant" : "Aucun rival") : "✓ Utilisé")) +
+        (freezeArmed || freezeCnt <= 0 || !others.length ? " disabled" : "") + '>🧊 Bloquer<small>' +
+        (freezeArmed ? ("Cible : " + esc(meObj.freezeTargetName)) : (freezeCnt > 0 ? (others.length ? (freezeCnt + "× glaçon") : "Aucun rival") : "✓ Utilisé")) +
       '</small></button>' +
       '<button type="button" class="joker-btn' + (stealArmed ? " armed" : "") + '" id="ovStealBtn"' +
-        (!stealLeft ? " disabled" : "") + '>🥷 Braquage<small>' +
-        (stealArmed ? "Armé (−250)" : (stealLeft ? "Vol 250 pts" : "✓ Utilisé")) +
+        (stealArmed || stealCnt <= 0 ? " disabled" : "") + '>🥷 Braquage<small>' +
+        (stealArmed ? "Armé (−250)" : (stealCnt > 0 ? (stealCnt + "× vol 250") : "✓ Utilisé")) +
       '</small></button>' +
       '<button type="button" class="joker-btn' + (fiftyDone ? " armed" : "") + '" id="ovFiftyBtn"' +
-        (!fiftyLeft || fiftyDone ? " disabled" : "") + '>✂️ 50/50<small>' +
-        (fiftyDone ? "−2 fausses ✓" : (fiftyLeft ? "−2 fausses" : "✓ Utilisé")) +
+        (fiftyDone || fiftyCnt <= 0 ? " disabled" : "") + '>✂️ 50/50<small>' +
+        (fiftyDone ? "−2 fausses ✓" : (fiftyCnt > 0 ? (fiftyCnt + "× −2 fausses") : "✓ Utilisé")) +
       '</small></button>' +
     "</div>";
   }
@@ -5440,6 +5618,20 @@ function wireBonusOverlay(state) {
   });
   var ovBet = $("ovBetBtn");
   if (ovBet) ovBet.addEventListener("click", function () { sounds.validate(); triggerBet(); });
+  var ovShield = $("ovShieldBtn");
+  if (ovShield) ovShield.addEventListener("click", function () {
+    var st = P.state || state;
+    if (!st || st.phase !== "question" || st.special !== "switch") return;
+    sounds.validate();
+    P.shieldQi = st.qi;
+    P.shieldLeft = SWITCH_SHIELD_TAPS;
+    P.shieldOpen = true;
+    if (!st.waitingVoice) {
+      P.bonusManualQi = -1;
+      P.bonusDismissedQi = st.qi;
+    }
+    renderGame(st);
+  });
   var ovFreeze = $("ovFreezeBtn");
   if (ovFreeze) ovFreeze.addEventListener("click", function () { sounds.click(); openTargetModal(P.state || state); });
   var ovSteal = $("ovStealBtn");
@@ -5482,6 +5674,73 @@ function wireIceOverlay() {
     }
   });
 }
+function makeShieldHtml(state, shieldLeftNow) {
+  if (!state || state.special !== "switch" || shieldLeftNow <= 0) return "";
+  var shRem = switchShieldsLeft(state);
+  if (shRem <= 0) return "";
+  var doneCount = SWITCH_SHIELD_TAPS - shieldLeftNow;
+  var dots = "";
+  for (var sdot = 0; sdot < SWITCH_SHIELD_TAPS; sdot++) {
+    dots += '<span class="shield-dot' + (sdot < doneCount ? " locked" : "") + '"></span>';
+  }
+  return '<div class="shield-overlay" id="shieldOverlay" role="button" tabindex="0">' +
+    '<button type="button" class="shield-cancel" id="shieldCancelBtn">✕ Annuler</button>' +
+    '<span class="ice-icon" aria-hidden="true">🛡️</span>' +
+    '<span class="ice-title">Protège ton score du Switch !</span>' +
+    '<span class="ice-sub">' + (state.waitingVoice
+      ? "Prépare tes doigts, tape dès le top départ !"
+      : ("Tape vite ! (" + shRem + " bouclier" + (shRem > 1 ? "s" : "") + " restant" + (shRem > 1 ? "s" : "") + ")")) + '</span>' +
+    '<span class="shield-count" id="shieldCount">' + shieldLeftNow + ' coup' + (shieldLeftNow > 1 ? "s" : "") + '</span>' +
+    '<span class="shield-dots" id="shieldDots">' + dots + '</span>' +
+  '</div>';
+}
+function wireShieldOverlay() {
+  var shEl = $("shieldOverlay");
+  if (!shEl || shEl.dataset.wired === "1") return;
+  shEl.dataset.wired = "1";
+  var cancelBtn = $("shieldCancelBtn");
+  if (cancelBtn) {
+    cancelBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      sounds.click();
+      P.shieldOpen = false;
+      if (P.state) renderGame(P.state);
+    });
+  }
+  shEl.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#shieldCancelBtn")) return;
+    if (!P.state || P.state.paused || P.state.waitingVoice || P.state.special !== "switch") return;
+    if (switchShieldsLeft(P.state) <= 0) {
+      P.shieldOpen = false;
+      renderGame(P.state);
+      return;
+    }
+    P.shieldLeft = Math.max(0, (P.shieldLeft || 0) - 1);
+    sounds.click();
+    if (navigator.vibrate) navigator.vibrate(25);
+    if (P.shieldLeft <= 0) {
+      P.shieldOpen = false;
+      sounds.validate();
+      triggerSwitchShield();
+      renderGame(P.state);
+    } else {
+      var sc = $("shieldCount");
+      if (sc) sc.textContent = P.shieldLeft + " coup" + (P.shieldLeft > 1 ? "s" : "");
+      var dotsEl = $("shieldDots");
+      if (dotsEl) {
+        var doneCount = SWITCH_SHIELD_TAPS - P.shieldLeft;
+        var ds = dotsEl.querySelectorAll(".shield-dot");
+        for (var d = 0; d < ds.length; d++) ds[d].classList.toggle("locked", d < doneCount);
+      }
+    }
+  });
+}
+function shieldHeadBtnText(state, meObj) {
+  if (meObj && meObj.switchProtected) return "🛡️ Protégé ✓";
+  var rem = switchShieldsLeft(state);
+  if (rem <= 0) return "🛡️ Complet";
+  return "🛡️ Garder (" + rem + ")";
+}
 function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) {
   updateTimerDom(state.remaining, state.temps);
   var ac = $("answeredBar");
@@ -5491,6 +5750,14 @@ function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) 
   var hostMe = role === "host" ? findPlayer(state, "host-local") : null;
   var myCanAct = (role === "player" && !isSpectator && P.myChoice == null && !state.paused);
   var showBonus = shouldShowBonusOverlay(state, isSpectator);
+  var myProtected = !!(meObj && meObj.switchProtected);
+  var shRemNow = switchShieldsLeft(state);
+  if (myProtected || shRemNow <= 0 || state.special !== "switch") {
+    P.shieldOpen = false;
+  }
+  var showShield = (role === "player" && !isSpectator && state.special === "switch" &&
+    !state.paused && !showBonus && iceLeftNow <= 0 && !myProtected && shRemNow > 0 &&
+    P.shieldOpen && P.shieldQi === state.qi && (P.shieldLeft || 0) > 0);
 
   /* Si la lecture vient de se terminer, on ferme aussi la modale cible glaçon si elle était ouverte */
   if (!state.waitingVoice && P.wasWaitingVoice) {
@@ -5509,7 +5776,7 @@ function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) 
       btn.classList.toggle("picked", isPicked);
       btn.classList.toggle("eliminated", isElim);
       if (btn.tagName === "BUTTON") {
-        btn.disabled = isElim || state.paused || state.waitingVoice || iceLeftNow > 0 || showBonus ||
+        btn.disabled = isElim || state.paused || state.waitingVoice || iceLeftNow > 0 || showBonus || showShield ||
           (role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered));
       }
     }
@@ -5520,6 +5787,13 @@ function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) 
     betBtn.classList.toggle("armed", !!myBetNow);
     betBtn.disabled = !!myBetNow || !myCanAct;
     betBtn.textContent = myBetNow ? "🎰 Pari ✓" : "🎰 Parier";
+  }
+
+  var shieldBtn = $("shieldBtn");
+  if (shieldBtn) {
+    shieldBtn.classList.toggle("armed", myProtected || showShield);
+    shieldBtn.disabled = state.paused || iceLeftNow > 0 || myProtected || shRemNow <= 0;
+    shieldBtn.textContent = shieldHeadBtnText(state, meObj);
   }
 
   var fiftyBtn = $("liveFiftyBtn");
@@ -5533,6 +5807,7 @@ function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) 
   if (bonusBtn) {
     bonusBtn.disabled = !myCanAct || iceLeftNow > 0;
     bonusBtn.classList.toggle("armed", showBonus);
+    bonusBtn.textContent = bonusChipText(meObj);
   }
 
   var wrap = $("answersWrap");
@@ -5551,6 +5826,23 @@ function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) 
     }
   } else if (iceEl) {
     iceEl.remove();
+  }
+
+  var shEl = $("shieldOverlay");
+  if (showShield) {
+    if (!shEl && wrap) {
+      wrap.insertAdjacentHTML("beforeend", makeShieldHtml(state, P.shieldLeft));
+      wireShieldOverlay();
+    } else if (shEl) {
+      var shSub = shEl.querySelector(".ice-sub");
+      if (shSub) {
+        shSub.textContent = state.waitingVoice
+          ? "Prépare tes doigts, tape dès le top départ !"
+          : ("Tape vite ! (" + shRemNow + " bouclier" + (shRemNow > 1 ? "s" : "") + " restant" + (shRemNow > 1 ? "s" : "") + ")");
+      }
+    }
+  } else if (shEl) {
+    shEl.remove();
   }
 
   var bonusEl = $("bonusOverlay");
@@ -5589,6 +5881,7 @@ function renderGame(state) {
     P.orderQi = -1; P.orderCache = null;
     P.fiftyQi = -1; P.showFiftyOnQ = false;
     P.bonusDismissedQi = -1; P.bonusManualQi = -1; P.wasWaitingVoice = false;
+    P.shieldQi = -1; P.shieldLeft = 0; P.shieldOpen = false; P.shieldSentQi = -1;
     closeTargetModal();
   }
   if (state.phase === "question" && role === "player" && !isSpectator && P.fiftyQi !== state.qi) {
@@ -5672,11 +5965,18 @@ function renderGame(state) {
     P.wasWaitingVoice = !!state.waitingVoice;
     if (role === "player" && !isSpectator && state.funMode) {
       headExtra += '<button type="button" class="head-action-btn bonus-open-btn' + (showBonusNow ? " armed" : "") + '" id="bonusOpenBtn"' +
-        (!myCanAct || iceLeftNow > 0 ? " disabled" : "") + '>🃏 Bonus</button>';
+        (!myCanAct || iceLeftNow > 0 ? " disabled" : "") + '>' + bonusChipText(meObj) + "</button>";
       if (state.special === "bet") {
         headExtra += '<button type="button" class="head-action-btn' + (myBetNow ? " armed" : "") + '" id="betBtn"' +
           (myBetNow || !myCanAct ? " disabled" : "") + '>' +
           (myBetNow ? "🎰 Pari ✓" : "🎰 Parier") + "</button>";
+      }
+      if (state.special === "switch") {
+        var myProtInit = !!(meObj && meObj.switchProtected);
+        var shRemInit = switchShieldsLeft(state);
+        headExtra += '<button type="button" class="head-action-btn shield-btn' + (myProtInit ? " armed" : "") + '" id="shieldBtn"' +
+          (state.paused || iceLeftNow > 0 || myProtInit || shRemInit <= 0 ? " disabled" : "") + '>' +
+          shieldHeadBtnText(state, meObj) + "</button>";
       }
       if (P.showFiftyOnQ) {
         var hasFiftyNow = !!(meObj && meObj.jokers && meObj.jokers.fifty > 0 && !elimList.length);
@@ -5708,7 +6008,11 @@ function renderGame(state) {
       dispOrder = P.orderCache;
     }
     var hostMe = role === "host" ? findPlayer(state, "host-local") : null;
+    var showShieldNow = (role === "player" && !isSpectator && state.special === "switch" &&
+      !state.paused && !showBonusNow && iceLeftNow <= 0 && !(meObj && meObj.switchProtected) &&
+      switchShieldsLeft(state) > 0 && P.shieldOpen && P.shieldQi === state.qi && (P.shieldLeft || 0) > 0);
     var iceHtml = makeIceHtml(meObj, iceLeftNow, state.waitingVoice);
+    var shieldHtml = showShieldNow ? makeShieldHtml(state, P.shieldLeft) : "";
     var bonusHtml = showBonusNow
       ? '<div class="bonus-overlay" id="bonusOverlay">' + bonusOverlayInnerHtml(state, isSpectator, meObj, myBetNow) + "</div>"
       : "";
@@ -5721,13 +6025,13 @@ function renderGame(state) {
       if (isElim) cls += " eliminated";
       var inner = "<span>" + esc(choice) + "</span>";
       if ((role === "player" && !isSpectator) || role === "host") {
-        var already = isElim || state.paused || state.waitingVoice || iceLeftNow > 0 || showBonusNow ||
+        var already = isElim || state.paused || state.waitingVoice || iceLeftNow > 0 || showBonusNow || showShieldNow ||
           (role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered));
         return '<button type="button" class="' + cls + '" data-choice="' + origIdx + '"' +
           (already ? " disabled" : "") + ">" + inner + "</button>";
       }
       return '<div class="' + cls + '">' + inner + "</div>";
-    }).join("") + "</div>" + iceHtml + bonusHtml + "</div>";
+    }).join("") + "</div>" + iceHtml + shieldHtml + bonusHtml + "</div>";
     var slowWarnCls = (state.special === "slow" && !state.paused && (role === "host" || P.myChoice == null)) ? " warn-slow" : "";
     html += '<div class="sent-note question-status' + slowWarnCls + '" id="questionStatus">' + esc(questionStatusText(state, isSpectator, iceLeftNow)) + "</div>";
     html += boardHtml(state.players);
@@ -5762,7 +6066,24 @@ function renderGame(state) {
   var liveFiftyBtn = $("liveFiftyBtn");
   if (liveFiftyBtn) liveFiftyBtn.addEventListener("click", function () { sounds.validate(); triggerJoker("fifty"); });
   wireIceOverlay();
+  wireShieldOverlay();
   wireBonusOverlay(state);
+  var shieldBtnEl = $("shieldBtn");
+  if (shieldBtnEl) shieldBtnEl.addEventListener("click", function () {
+    if (!P.state || P.state.phase !== "question" || P.state.special !== "switch" || P.state.paused) return;
+    if (switchShieldsLeft(P.state) <= 0) return;
+    var meCur = findPlayer(P.state, P.id);
+    if (meCur && meCur.switchProtected) return;
+    sounds.click();
+    P.bonusManualQi = -1;
+    P.bonusDismissedQi = P.state.qi;
+    if (P.shieldQi !== P.state.qi || (P.shieldLeft || 0) <= 0) {
+      P.shieldQi = P.state.qi;
+      P.shieldLeft = SWITCH_SHIELD_TAPS;
+    }
+    P.shieldOpen = !P.shieldOpen;
+    renderGame(P.state);
+  });
   var bonusOpenBtn = $("bonusOpenBtn");
   if (bonusOpenBtn) bonusOpenBtn.addEventListener("click", function () {
     if (!P.state || P.state.phase !== "question" || P.myChoice != null) return;
@@ -5827,6 +6148,10 @@ function revealHtml(state, myId) {
   if (state.switchEvent) {
     eventsHtml += '<div class="fun-event-banner switch-ev">🔄 ' + esc(state.switchEvent.title) +
       (state.switchEvent.detail ? "<small>" + esc(state.switchEvent.detail) + "</small>" : "") + "</div>";
+  }
+  if (state.refillEvent) {
+    eventsHtml += '<div class="fun-event-banner refill-ev">🎁 ' + esc(state.refillEvent.title) +
+      (state.refillEvent.detail ? "<small>" + esc(state.refillEvent.detail) + "</small>" : "") + "</div>";
   }
   if (state.slowRoundEvent) {
     eventsHtml += '<div class="fun-event-banner slow-ev">🐢 ' + esc(state.slowRoundEvent) + "</div>";
@@ -6030,7 +6355,7 @@ var H = {
   transport: null, lobbyReady: false, mqttClient: null, mqttConns: {},
   mqttStarting: false, mqttRetries: 0, peerWatchdog: null, heartbeatTimer: null,
   gameId: "", gameRecorded: false, funMode: true, level: 2,
-  switchEvent: null, nulEvent: "", slowRoundEvent: "", awards: []
+  switchEvent: null, nulEvent: "", slowRoundEvent: "", refillEvent: null, awards: []
 };
 function hostPlayersArray() {
   return Object.keys(H.players).map(function (id) { return H.players[id]; });
@@ -6044,7 +6369,8 @@ function makePlayerRecord(id, name, emoji, isBot) {
     streak: 0, maxStreak: 0, wrongCount: 0, loneWrongCount: 0, nulBonusGiven: false,
     jokers: { freeze: 1, steal: 1, fifty: 1 }, jokersUsed: 0,
     pendingFreezeBy: "", frozenBy: "", freezeTargetName: "",
-    stealArmed: false, fiftyArmed: false, fiftyElim: [], betActive: false
+    stealArmed: false, fiftyArmed: false, fiftyElim: [], betActive: false,
+    switchProtected: false
   };
 }
 function resetPlayerForGame(p) {
@@ -6054,7 +6380,7 @@ function resetPlayerForGame(p) {
   p.streak = 0; p.maxStreak = 0; p.wrongCount = 0; p.loneWrongCount = 0; p.nulBonusGiven = false;
   p.jokers = { freeze: 1, steal: 1, fifty: 1 }; p.jokersUsed = 0;
   p.pendingFreezeBy = ""; p.frozenBy = ""; p.freezeTargetName = "";
-  p.stealArmed = false; p.fiftyArmed = false; p.fiftyElim = []; p.betActive = false;
+  p.stealArmed = false; p.fiftyArmed = false; p.fiftyElim = []; p.betActive = false; p.switchProtected = false;
 }
 function publicPlayers(includeChoices) {
   var revealChoices = includeChoices || H.phase === "reveal" || H.phase === "podium";
@@ -6070,7 +6396,7 @@ function publicPlayers(includeChoices) {
       streak: p.streak || 0, frozenBy: p.frozenBy || "",
       freezeTargetName: p.freezeTargetName || "",
       stealArmed: !!p.stealArmed, fiftyArmed: !!p.fiftyArmed,
-      fiftyElim: p.fiftyElim || [], betActive: !!p.betActive,
+      fiftyElim: p.fiftyElim || [], betActive: !!p.betActive, switchProtected: !!p.switchProtected,
       jokers: p.jokers || { freeze: 0, steal: 0, fifty: 0 },
       note: p.note || ""
     };
@@ -6093,6 +6419,9 @@ function hostState(includeChoices) {
     switchEvent: H.phase === "reveal" ? (H.switchEvent || null) : null,
     nulEvent: H.phase === "reveal" ? (H.nulEvent || "") : "",
     slowRoundEvent: H.phase === "reveal" ? (H.slowRoundEvent || "") : "",
+    refillEvent: H.phase === "reveal" ? (H.refillEvent || null) : null,
+    switchShieldMax: (H.funMode && q && q.special === "switch") ? hostMaxSwitchShields() : 0,
+    switchShieldCount: (H.funMode && q && q.special === "switch") ? hostPlayersArray().filter(function (p) { return p.switchProtected; }).length : 0,
     awards: H.phase === "podium" ? (H.awards || []) : []
   };
   if (H.phase === "reveal" && q) {
@@ -6328,6 +6657,7 @@ function hostOnConnection(conn) {
     else if (data.type === "answer" && conn.playerId) hostOnAnswer(conn.playerId, data.choice);
     else if (data.type === "joker" && conn.playerId) hostOnJoker(conn.playerId, data.kind, data.targetId);
     else if (data.type === "bet" && conn.playerId) hostOnBet(conn.playerId);
+    else if (data.type === "switch-shield" && conn.playerId) hostOnSwitchShield(conn.playerId);
   });
   conn.on("close", function () { hostOnDisconnect(conn); });
   conn.on("error", function () { hostOnDisconnect(conn); });
@@ -6398,7 +6728,7 @@ function hostStartGame() {
   H.paused = false;
   clearInterval(H.autoTimer);
   H.slowBonus = null; H.slowBonusApplied = false;
-  H.switchEvent = null; H.nulEvent = ""; H.slowRoundEvent = ""; H.awards = [];
+  H.switchEvent = null; H.nulEvent = ""; H.slowRoundEvent = ""; H.refillEvent = null; H.awards = [];
   H.gameId = (H.code || "TV") + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
   H.gameRecorded = false;
   hostPlayersArray().forEach(resetPlayerForGame);
@@ -6439,10 +6769,11 @@ function hostStartQuestion() {
   H.switchEvent = null;
   H.nulEvent = "";
   H.slowRoundEvent = "";
+  H.refillEvent = null;
   var wrongIdxs = [0, 1, 2, 3].filter(function (idx) { return idx !== q.ok; });
   hostPlayersArray().forEach(function (p) {
     p.answered = false; p.choice = null; p.gain = 0; p.lastOk = null; p.note = "";
-    p.remainingAtAnswer = 0; p.answerMs = null; p.betActive = false;
+    p.remainingAtAnswer = 0; p.answerMs = null; p.betActive = false; p.switchProtected = false;
     p.frozenBy = p.pendingFreezeBy || "";
     p.pendingFreezeBy = "";
     p.freezeTargetName = "";
@@ -6500,6 +6831,9 @@ function hostScheduleBot(entry) {
   clearTimeout(entry.timer);
   entry.timer = setTimeout(function () {
     if (H.phase !== "question" || H.paused || entry.bot.answered) return;
+    if (H.funMode && entry.q.special === "switch" && !entry.bot.switchProtected && (entry.bot.score || 0) > 0 && Math.random() < 0.35) {
+      hostOnSwitchShield(entry.bot.id);
+    }
     var choice = Math.random() < levelInfo(H.level).botAcc ? entry.q.ok : pick([0, 1, 2, 3].filter(function (i) { return i !== entry.q.ok; }));
     hostOnAnswer(entry.bot.id, choice);
   }, Math.max(0, entry.remaining));
@@ -6604,6 +6938,23 @@ function hostOnAnswer(playerId, choice) {
 function hostMaybeEndQuestion() {
   /* v6 : volontairement vide — la question va toujours jusqu'au bout du timing */
 }
+function hostMaxSwitchShields() {
+  var connected = hostPlayersArray().filter(function (p) { return p.connected; }).length;
+  var n = Math.max(1, connected || hostPlayersArray().length);
+  return Math.max(1, Math.floor(n / 2));
+}
+function hostOnSwitchShield(playerId) {
+  if (!H.funMode || H.phase !== "question" || H.paused || H.waitingVoice) return;
+  var q = H.questions[H.qi];
+  if (!q || q.special !== "switch") return;
+  var p = H.players[playerId];
+  if (!p || p.switchProtected) return;
+  var used = hostPlayersArray().filter(function (pl) { return pl.switchProtected; }).length;
+  if (used >= hostMaxSwitchShields()) return;
+  p.switchProtected = true;
+  sounds.validate();
+  renderGame(broadcast());
+}
 function hostOnBet(playerId) {
   if (!H.funMode || H.phase !== "question" || H.paused) return;
   var q = H.questions[H.qi];
@@ -6618,49 +6969,49 @@ function hostOnJoker(playerId, kind, targetId) {
   var p = H.players[playerId];
   if (!p || !p.jokers) return;
   if (kind === "freeze") {
-    if (p.jokers.freeze <= 0) return;
+    if ((p.jokers.freeze || 0) <= 0 || p.freezeTargetName) return;
     var target = H.players[targetId];
     if (!target || target.id === p.id || !target.connected) return;
     if (H.phase === "question") {
       if (!target.answered && !target.frozenBy) {
-        p.jokers.freeze = 0;
+        p.jokers.freeze = Math.max(0, (p.jokers.freeze || 0) - 1);
         p.jokersUsed = (p.jokersUsed || 0) + 1;
         p.freezeTargetName = target.name;
         target.frozenBy = p.name;
         renderGame(broadcast());
       } else if (H.qi + 1 < H.total) {
-        p.jokers.freeze = 0;
+        p.jokers.freeze = Math.max(0, (p.jokers.freeze || 0) - 1);
         p.jokersUsed = (p.jokersUsed || 0) + 1;
         p.freezeTargetName = target.name;
         target.pendingFreezeBy = p.name;
         renderGame(broadcast());
       }
     } else if (H.phase === "reveal" && H.qi + 1 < H.total) {
-      p.jokers.freeze = 0;
+      p.jokers.freeze = Math.max(0, (p.jokers.freeze || 0) - 1);
       p.jokersUsed = (p.jokersUsed || 0) + 1;
       p.freezeTargetName = target.name;
       target.pendingFreezeBy = p.name;
       renderGame(broadcast());
     }
   } else if (kind === "steal") {
-    if (p.jokers.steal <= 0 || p.stealArmed) return;
+    if ((p.jokers.steal || 0) <= 0 || p.stealArmed) return;
     if ((H.phase === "question" && !p.answered) || (H.phase === "reveal" && H.qi + 1 < H.total)) {
-      p.jokers.steal = 0;
+      p.jokers.steal = Math.max(0, (p.jokers.steal || 0) - 1);
       p.jokersUsed = (p.jokersUsed || 0) + 1;
       p.stealArmed = true;
       renderGame(broadcast());
     }
   } else if (kind === "fifty") {
-    if (p.jokers.fifty <= 0) return;
-    if (H.phase === "reveal" && H.qi + 1 < H.total) {
-      p.jokers.fifty = 0;
+    if ((p.jokers.fifty || 0) <= 0) return;
+    if (H.phase === "reveal" && H.qi + 1 < H.total && !p.fiftyArmed) {
+      p.jokers.fifty = Math.max(0, (p.jokers.fifty || 0) - 1);
       p.jokersUsed = (p.jokersUsed || 0) + 1;
       p.fiftyArmed = true;
       renderGame(broadcast());
     } else if (H.phase === "question" && !p.answered && !(p.fiftyElim && p.fiftyElim.length)) {
       var q = H.questions[H.qi];
       if (!q) return;
-      p.jokers.fifty = 0;
+      p.jokers.fifty = Math.max(0, (p.jokers.fifty || 0) - 1);
       p.jokersUsed = (p.jokersUsed || 0) + 1;
       var wrongs = [0, 1, 2, 3].filter(function (idx) { return idx !== q.ok; });
       p.fiftyElim = shuffle(wrongs).slice(0, 2);
@@ -6768,6 +7119,14 @@ function hostReveal() {
       if (p.streak >= 3) {
         p.gain += 150;
         addNote(p, "🔥 Série ×" + p.streak + " : +150 pts");
+        if (p.streak % 3 === 0 && H.qi + 1 < H.total) {
+          var stGained = grantRandomJokers(p, 1);
+          if (stGained.length) addNote(p, "🎁 Bonus série : +" + stGained[0]);
+        }
+      }
+      if (q.special === "gift" && H.qi + 1 < H.total) {
+        var giftGained = grantRandomJokers(p, 1);
+        if (giftGained.length) addNote(p, "🎁 Coffre bonus : +" + giftGained[0] + " !");
       }
       if (p.betActive) {
         p.gain += 500;
@@ -6876,24 +7235,40 @@ function hostReveal() {
     }
   }
 
-  /* 5. 🔄 SWITCH UNO : bascule des scores entre participants ! */
+  /* 5. 🔄 SWITCH UNO : bascule des scores entre participants non protégés par 🛡️ ! */
   H.switchEvent = null;
   if (H.funMode && q.special === "switch") {
     var active = players.filter(function (p) { return p.connected; });
     if (active.length < 2) active = players.slice();
-    if (active.length === 2) {
-      var a = active[0], b = active[1];
+    var protectedList = active.filter(function (p) { return p.switchProtected; });
+    var pool = active.filter(function (p) { return !p.switchProtected; });
+    protectedList.forEach(function (p) {
+      addNote(p, "🛡️ Bouclier Switch : score conservé !");
+    });
+    var protSuffix = protectedList.length
+      ? (" · 🛡️ Protégé" + (protectedList.length > 1 ? "s" : "") + " : " + protectedList.map(function (p) { return p.name; }).join(", "))
+      : "";
+    if (pool.length < 2) {
+      if (protectedList.length) {
+        H.switchEvent = {
+          title: "SWITCH UNO BLOQUÉ ! 🛡️",
+          detail: protectedList.map(function (p) { return p.name; }).join(", ") +
+            (protectedList.length > 1 ? " ont gardé leur score" : " a gardé son score") + " — aucun échange !"
+        };
+      }
+    } else if (pool.length === 2) {
+      var a = pool[0], b = pool[1];
       var tmp = a.score; a.score = b.score; b.score = tmp;
       H.switchEvent = {
         title: "SWITCH UNO ! Échange des scores !",
-        detail: a.name + " (" + fmt(a.score) + " pts) ↔ " + b.name + " (" + fmt(b.score) + " pts)"
+        detail: a.name + " (" + fmt(a.score) + " pts) ↔ " + b.name + " (" + fmt(b.score) + " pts)" + protSuffix
       };
       addNote(a, "🔄 Score échangé avec " + b.name + " !");
       addNote(b, "🔄 Score échangé avec " + a.name + " !");
-    } else if (active.length >= 3) {
+    } else {
       if (Math.random() < 0.5) {
-        /* Rotation générale façon Uno (chaque joueur prend le score du suivant) */
-        var ring = shuffle(active);
+        /* Rotation générale façon Uno parmi les joueurs sans bouclier */
+        var ring = shuffle(pool);
         var savedScores = ring.map(function (p) { return p.score; });
         var pairsTxt = [];
         for (var ri = 0; ri < ring.length; ri++) {
@@ -6903,20 +7278,20 @@ function hostReveal() {
           pairsTxt.push(ring[ri].name + " → " + fmt(ring[ri].score));
         }
         H.switchEvent = {
-          title: "SWITCH UNO ! Rotation générale des scores !",
-          detail: pairsTxt.slice(0, 4).join(" · ") + (pairsTxt.length > 4 ? "…" : "")
+          title: "SWITCH UNO ! Rotation des scores !",
+          detail: pairsTxt.slice(0, 4).join(" · ") + (pairsTxt.length > 4 ? "…" : "") + protSuffix
         };
       } else {
-        /* Échange choc du leader avec un challenger tiré au sort */
-        var rk = sortedPlayers(active);
+        /* Échange choc du mieux classé non protégé avec un autre non protégé */
+        var rk = sortedPlayers(pool);
         var leader = rk[0];
         var lucky = pick(rk.slice(1));
         var oldL = leader.score;
         leader.score = lucky.score;
         lucky.score = oldL;
         H.switchEvent = {
-          title: "SWITCH UNO ! Le leader échange son score !",
-          detail: leader.name + " ↔ " + lucky.name + " (" + fmt(lucky.score) + " pts pour " + lucky.name + " !)"
+          title: "SWITCH UNO ! Échange choc !",
+          detail: leader.name + " ↔ " + lucky.name + " (" + fmt(lucky.score) + " pts pour " + lucky.name + " !)" + protSuffix
         };
         addNote(leader, "🔄 Score échangé avec " + lucky.name + " !");
         addNote(lucky, "🔄 Score échangé avec " + leader.name + " !");
@@ -6924,15 +7299,41 @@ function hostReveal() {
     }
   }
 
+  /* 6. 🎁 Ravitaillement automatique de bonus en cours de partie (mi-partie / tous les 5-6 tours) */
+  H.refillEvent = null;
+  if (H.funMode && isRefillRound(H.qi, H.total)) {
+    var activeRefill = players.filter(function (p) { return p.connected; });
+    if (!activeRefill.length) activeRefill = players.slice();
+    var postRanked = sortedPlayers(activeRefill);
+    var lastId = (postRanked.length >= 2 && (postRanked[postRanked.length - 1].score || 0) < (postRanked[0].score || 0))
+      ? postRanked[postRanked.length - 1].id
+      : null;
+    var refillSummary = [];
+    activeRefill.forEach(function (p) {
+      var qty = (p.id === lastId) ? 2 : 1;
+      var gained = grantRandomJokers(p, qty);
+      if (gained.length) {
+        addNote(p, "🎁 Ravitaillement : +" + gained.join(" + "));
+        refillSummary.push(p.name + " : +" + gained.join(" + "));
+      }
+    });
+    if (refillSummary.length) {
+      H.refillEvent = {
+        title: "RAVITAILLEMENT BONUS ! Nouveaux jokers en jeu !",
+        detail: refillSummary.slice(0, 4).join(" · ") + (refillSummary.length > 4 ? "…" : "")
+      };
+    }
+  }
+
   /* Robots démo : en mode Fun, un robot peut parfois lancer un glaçon rigolo */
   if (H.funMode && H.qi + 1 < H.total) {
     players.forEach(function (bot) {
-      if (!bot.isBot || !bot.connected || !bot.jokers || bot.jokers.freeze <= 0) return;
+      if (!bot.isBot || !bot.connected || !bot.jokers || (bot.jokers.freeze || 0) <= 0) return;
       if (Math.random() < 0.16) {
         var humans = players.filter(function (t) { return t.id !== bot.id && t.connected && !t.pendingFreezeBy; });
         if (humans.length) {
           var pickT = pick(humans);
-          bot.jokers.freeze = 0;
+          bot.jokers.freeze = Math.max(0, (bot.jokers.freeze || 0) - 1);
           bot.jokersUsed = (bot.jokersUsed || 0) + 1;
           pickT.pendingFreezeBy = bot.name;
         }
@@ -6943,7 +7344,7 @@ function hostReveal() {
   H.waitingVoice = false;
   clearTimeout(H.voiceWaitTimer);
   H.phase = "reveal";
-  H.revealRemaining = H.switchEvent ? 8500 : (H.funMode ? 7000 : 6000);
+  H.revealRemaining = (H.switchEvent || H.refillEvent) ? 8500 : (H.funMode ? 7000 : 6000);
   H.revealDeadline = Date.now() + H.revealRemaining;
   stopSpeech();
   music.stop();
@@ -7052,7 +7453,7 @@ function hostBackToLobby() {
   H.paused = false;
   H.phase = "lobby";
   H.slowBonus = null; H.slowBonusApplied = false;
-  H.switchEvent = null; H.nulEvent = ""; H.slowRoundEvent = ""; H.awards = [];
+  H.switchEvent = null; H.nulEvent = ""; H.slowRoundEvent = ""; H.refillEvent = null; H.awards = [];
   hostPlayersArray().forEach(resetPlayerForGame);
   hostUpdateLobby();
   showScreen("lobby");
@@ -7121,7 +7522,8 @@ var P = {
   lastPhaseKey: "", lastTickSec: -1, joinTimeout: null,
   transport: null, generation: 0, mqttClient: null, pingTimer: null, peerWatchdog: null,
   iceLeft: 0, iceQi: -1, orderQi: -1, orderCache: null, fiftyQi: -1, showFiftyOnQ: false,
-  bonusDismissedQi: -1, bonusManualQi: -1, wasWaitingVoice: false
+  bonusDismissedQi: -1, bonusManualQi: -1, wasWaitingVoice: false,
+  shieldQi: -1, shieldLeft: 0, shieldOpen: false, shieldSentQi: -1
 };
 function playerJoin(code, name, emoji) {
   ensureAudio();
@@ -7129,7 +7531,7 @@ function playerJoin(code, name, emoji) {
   showInfo("");
   role = "player";
   P.code = code; P.name = name; P.emoji = cleanEmoji(emoji); P.gotState = false; P.spectator = false;
-  P.reconnectTries = 0; P.transport = null; P.myChoice = null; P.state = null; P.orderQi = -1; P.orderCache = null; P.fiftyQi = -1; P.showFiftyOnQ = false;
+  P.reconnectTries = 0; P.transport = null; P.myChoice = null; P.state = null; P.orderQi = -1; P.orderCache = null; P.fiftyQi = -1; P.showFiftyOnQ = false; P.shieldQi = -1; P.shieldLeft = 0; P.shieldOpen = false; P.shieldSentQi = -1;
   var gen = ++P.generation;
   $("joinBtn").disabled = true;
   $("joinBtn").textContent = "Connexion à la partie…";
@@ -7367,11 +7769,14 @@ function playerOnState(state) {
   }
   P.state = state;
   P.deadline = Date.now() + state.remaining * 1000;
-  /* Si ma réponse n'est pas arrivée à l'hôte, je la renvoie */
-  if (state.phase === "question" && P.myChoice != null && P.conn && P.conn.open) {
+  /* Si ma réponse ou mon bouclier Switch n'est pas arrivé à l'hôte, je le renvoie */
+  if (state.phase === "question" && P.conn && P.conn.open) {
     var meNow = state.players.filter(function (pl) { return pl.id === P.id; })[0];
-    if (meNow && !meNow.answered) {
+    if (P.myChoice != null && meNow && !meNow.answered) {
       try { P.conn.send({ type: "answer", choice: P.myChoice }); } catch (e) {}
+    }
+    if (P.shieldSentQi === state.qi && state.special === "switch" && meNow && !meNow.switchProtected && switchShieldsLeft(state) > 0) {
+      try { P.conn.send({ type: "switch-shield" }); } catch (e) {}
     }
   }
   renderGame(state);
@@ -7396,7 +7801,7 @@ document.addEventListener("click", function (e) {
   else if (role === "player") playerAnswer(choice);
 });
 function playerAnswer(choice) {
-  if (P.spectator || P.myChoice != null || (P.iceLeft || 0) > 0 || !P.state || P.state.phase !== "question" || P.state.paused || P.state.waitingVoice) return;
+  if (P.spectator || P.myChoice != null || (P.iceLeft || 0) > 0 || (P.shieldOpen && (P.shieldLeft || 0) > 0) || !P.state || P.state.phase !== "question" || P.state.paused || P.state.waitingVoice) return;
   P.myChoice = choice;
   sounds.validate();
   if (navigator.vibrate) navigator.vibrate(30);

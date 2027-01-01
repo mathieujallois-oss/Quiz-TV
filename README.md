@@ -574,3 +574,59 @@ et la bande-son studio v26 (`audio/*.wav`) sont conservés à l'identique.
 Base v36 (4 niveaux, 894 questions rédigées + générateurs, stabilité
 multijoueur, palmarès, emojis joueurs et bande-son studio `audio/*.wav`)
 conservée à l'identique.
+
+## v38 : recharge de bonus (jokers) en cours de partie
+
+En mode **🎉 Fun**, les bonus (`🧊 Bloquer`, `🥷 Braquage`, `✂️ 50/50`)
+ne sont plus limités à un seul usage sur toute la partie — ils se
+rechargent automatiquement en cours de jeu (jusqu'à **2 exemplaires**
+en stock par type, en redonnant en priorité les bonus déjà dépensés) :
+
+- **🎁 Ravitaillement automatique** : distribué après la question 3 en
+  partie rapide (5 Q), après la question 5 en partie classique (10 Q),
+  et après les questions 6, 12 et 16 en partie longue (20 Q). Chaque
+  joueur reçoit **+1 bonus**, et le dernier au classement (s'il est en
+  retard) reçoit **+2 bonus** pour relancer la remontada, avec un
+  bandeau dédié **🎁 RAVITAILLEMENT BONUS !** entre deux questions.
+- **🎁 Manche spéciale « Coffre Bonus »** : toute bonne réponse sur
+  cette question offre immédiatement **+1 bonus** supplémentaire.
+- **🔥 Recharge sur série en feu** : toutes les 3 bonnes réponses
+  d'affilée (`×3`, `×6`, `×9`…), le joueur regagne **+1 bonus** en plus
+  des +150 pts.
+- **Compteur de stock en direct** : la puce **🃏 Bonus (N)** dans
+  l'en-tête du téléphone, la fenêtre des bonus pendant la lecture et la
+  barre entre deux questions affichent le nombre exact de charges
+  disponibles (`1×`, `2×`).
+
+Base v37 (fenêtre des bonus pendant la lecture, pénalité trop rapide
+sur *Bonus au plus lent*, 4 niveaux, 894 questions rédigées + générateurs
+et bande-son studio `audio/*.wav`) conservée à l'identique.
+
+## v39 : bouclier Switch Uno à cliquer (façon glaçon)
+
+Lors d'une manche **🔄 SWITCH UNO**, les joueurs peuvent désormais
+protéger leur score en relevant un mini-défi de rapidité tactile
+identique au glaçon — sans jamais déplacer ni rétrécir les 4 boutons
+de réponse :
+
+- **Bouton « 🛡️ Garder »** : accessible dès la fenêtre des bonus
+  pendant la lecture vocale (pour armer le bouclier dès le top départ)
+  et via une puce dorée dans l'en-tête pendant le chrono.
+- **Calque bouclier à 8 clics** : superposé sur la zone des réponses
+  (avec bouton *✕ Annuler* en cas d'erreur), il faut **tapoter vite
+  8 fois** pour verrouiller son score avant les autres.
+- **Course aux boucliers (places limitées)** : au maximum la moitié
+  des joueurs connectés (`Math.max(1, Math.floor(N / 2))`, soit 1 place
+  à 2–3 joueurs, 2 places à 4–5 joueurs, 3 places à 6–7 joueurs, 4 à 8)
+  peuvent obtenir le bouclier. Le badge **🛡️** apparaît en direct sur
+  la télé et les téléphones à côté du prénom de ceux qui ont sauvé leur
+  score.
+- **Résolution du Switch** : les joueurs protégés gardent leur score ;
+  l'échange ou la rotation s'effectue uniquement entre les joueurs non
+  protégés (et si moins de 2 joueurs restent vulnérables, le Switch Uno
+  est bloqué avec un bandeau dédié).
+
+Base v38 (recharge de bonus en cours de partie, fenêtre des bonus
+pendant la lecture, pénalité trop rapide sur *Bonus au plus lent*,
+4 niveaux, 894 questions rédigées + générateurs et bande-son studio
+`audio/*.wav`) conservée à l'identique.
