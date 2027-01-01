@@ -527,3 +527,19 @@ enregistré dans le palmarès) :
 Mise en page TV réorganisée sur 2 rangées de réglages propres (4
 colonnes), base v34 (stabilité multijoueur, mode Fun, question unique
 et bande-son studio `audio/*.wav`) conservée à l'identique.
+
+## v36 : correctif d'affichage vide des catégories (erreur de syntaxe JS)
+
+- **Correction critique** : une apostrophe non échappée (`l'hôte`) dans
+  une chaîne JavaScript de `renderGame` (introduite lors de la refonte
+  v33) provoquait une `SyntaxError` au chargement du script, empêchant
+  `init()` et `buildCategoryGrid()` de s'exécuter et laissant la grille
+  des catégories vide sur l'écran d'accueil. L'apostrophe est corrigée
+  et l'ensemble des blocs `<script>` est vérifié sans aucune erreur.
+- **Ajustement visuel TV** : légère réduction de la police dans le bloc
+  *Durée de la partie* en mode TV pour que « Classique » reste toujours
+  entier sans rognage sur la droite.
+
+Les 4 niveaux (Facile, Normal, Expert, Surdoué), les 894 questions
+rédigées + générateurs, la question unique, le mode Fun (Uno & jokers)
+et la bande-son studio v26 (`audio/*.wav`) sont conservés à l'identique.

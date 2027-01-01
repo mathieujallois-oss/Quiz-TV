@@ -2217,6 +2217,18 @@
   .chip.level-2 { background: rgba(56,189,248,.24); border-color: #7dd3fc; }
   .chip.level-3 { background: rgba(249,115,22,.32); border-color: #fdba74; }
   .chip.level-4 { background: linear-gradient(135deg, rgba(168,85,247,.55), rgba(236,72,153,.55)); border-color: #f0abfc; }
+
+  /* ===== v36 : correctif JS catégories + ajustement libellés Durée sur TV ===== */
+  html[data-quiz-tv="1"] #segQuestions button {
+    font-size: clamp(12px, 2.2vh, 22px);
+    font-size: clamp(12px, 2.2dvh, 22px);
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+  html[data-quiz-tv="1"] #segQuestions button small {
+    font-size: clamp(9.5px, 1.5vh, 15px);
+    font-size: clamp(9.5px, 1.5dvh, 15px);
+  }
 </style>
 </head>
 <body>
@@ -2225,7 +2237,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v35</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v36</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -2349,7 +2361,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v35 · 4 niveaux (Facile, Normal, Expert, Surdoué), mode Fun (Uno & jokers), stabilité multijoueur et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v36 · correctif chargement catégories, 4 niveaux (Facile, Normal, Expert, Surdoué), mode Fun (Uno & jokers) et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -2380,7 +2392,7 @@
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v35 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v36 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -5250,7 +5262,7 @@ function renderGame(state) {
     html += '<div class="banner warn">Connexion perdue, reconnexion en cours… reste sur cette page.</div>';
   }
   if (state.paused && (state.phase === "question" || state.phase === "reveal")) {
-    html += '<div class="paused-banner">⏸️ Pause — le jeu reprendra quand l'hôte appuiera sur Reprendre</div>';
+    html += '<div class="paused-banner">⏸️ Pause — le jeu reprendra quand l\'hôte appuiera sur Reprendre</div>';
   }
 
   if (state.phase === "lobby") {
