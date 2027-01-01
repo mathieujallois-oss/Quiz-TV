@@ -630,3 +630,32 @@ Base v38 (recharge de bonus en cours de partie, fenêtre des bonus
 pendant la lecture, pénalité trop rapide sur *Bonus au plus lent*,
 4 niveaux, 894 questions rédigées + générateurs et bande-son studio
 `audio/*.wav`) conservée à l'identique.
+
+## v40 : braquage aléatoire jusqu'à 3 000 pts, bonus de séries renforcés et malus niveau Surdoué
+
+- **🥷 Braquage à suspense (jusqu'à 3 000 points)** : lorsque tu
+  actives **🥷 Braquage** (pendant la lecture ou entre deux questions),
+  tu choisis désormais la **cible à braquer** dans la liste des joueurs.
+  Si tu réponds juste, le montant volé est **tiré au sort entre 300 et
+  3 000 points** (par paliers de 50 pts, plafonné au score de la
+  victime), avec un bandeau **🥷 HOLD-UP !** et un jingle spécial sur
+  l'écran de révélation (mention `💰 JACKPOT !` dès 2 000 pts volés).
+- **🔥 Bonus d'enchaînement dès 2 bonnes réponses** (actif dans tous
+  les modes) :
+  - **2 d'affilée (`🔥×2`)** : **+100 pts** + badge flamme en direct.
+  - **3 d'affilée (`🔥×3`)** : **+200 pts** + **🎁 +1 bonus (joker)**
+    en mode Fun.
+  - **4 d'affilée (`🔥×4`)** : **+300 pts**.
+  - **5+ d'affilée (`🔥×5+`)** : **+400 pts** + **🎁 +1 bonus (joker)**
+    à 5, 7, 9… bonnes réponses d'affilée en mode Fun.
+- **💥 Questions Malus très difficiles même en mode Facile** : chaque
+  manche **💥 MALUS** est automatiquement remplacée au tirage par une
+  question de niveau **🧠 Surdoué** (ou **🟠 Expert** en secours), y
+  compris quand la partie est lancée en **🟢 Facile** ou **🔵 Normal**.
+  La pastille de difficulté de l'en-tête passe alors en **🧠 Surdoué**
+  sur cette question et la voix prévient *« manche malus très difficile,
+  niveau surdoué »*.
+
+Base v39 (bouclier Switch Uno à cliquer, recharge de bonus, fenêtre des
+bonus pendant la lecture, 4 niveaux, 894 questions rédigées +
+générateurs et bande-son studio `audio/*.wav`) conservée à l'identique.

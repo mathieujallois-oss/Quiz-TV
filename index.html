@@ -2494,6 +2494,21 @@
   .shield-dot.locked {
     background: #fde047; border-color: #fff; transform: scale(1.18);
   }
+
+  /* ===== v40 : braquage aléatoire jusqu'à 3 000 pts, séries renforcées & malus très difficiles ===== */
+  .fun-event-banner.steal-ev {
+    background: linear-gradient(135deg, #1e1b4b, #9333ea, #db2777);
+    color: #fff;
+    border: 2.5px solid #fde047;
+    box-shadow: 0 8px 24px rgba(147, 51, 234, .48);
+  }
+  .target-btn.steal-target {
+    border-color: #f0abfc;
+    background: #faf5ff;
+    color: #581c87;
+  }
+  .target-btn.steal-target .target-score { color: #9333ea; }
+  .target-btn.steal-target:active { background: #f3e8ff; }
 </style>
 </head>
 <body>
@@ -2502,7 +2517,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v39</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v40</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -2626,7 +2641,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v39 · bouclier Switch Uno à cliquer (comme le glaçon), recharge de bonus, 4 niveaux et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v40 · braquage aléatoire jusqu'à 3 000 pts, bonus de séries, malus niveau Surdoué et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -2650,14 +2665,14 @@
       <h2 id="targetTitle">🧊 Qui veux-tu bloquer ?</h2>
       <button class="modal-close-btn" id="closeTargetBtn" type="button">✕</button>
     </div>
-    <p class="sub" style="margin:0">Sa zone de réponses sera gelée (sur cette question pendant la lecture, sinon à la suivante) : 5 taps rapides pour briser la glace !</p>
+    <p class="sub" id="targetSub" style="margin:0">Sa zone de réponses sera gelée (sur cette question pendant la lecture, sinon à la suivante) : 5 taps rapides pour briser la glace !</p>
     <div class="target-list" id="targetList"></div>
   </div>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v39 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v40 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -4231,9 +4246,43 @@ function drawQuestions(cats, total, level) {
     }
   }
   picked = shuffle(picked);
+  /* Remplace chaque question Malus par une vraie question très difficile (Surdoué 4, sinon Expert 3), même en mode Facile */
+  function upgradeMalusQuestions() {
+    var catOrder = shuffle(cats);
+    for (var mi = 0; mi < picked.length; mi++) {
+      if (picked[mi].special !== "malus" || picked[mi].oneShotId) continue;
+      if ((picked[mi].diff || 2) >= 4) continue;
+      var replacement = null;
+      var prefCats = [picked[mi].cat].concat(catOrder.filter(function (c) { return c !== picked[mi].cat; }));
+      for (var dWant = 4; dWant >= 3 && !replacement; dWant--) {
+        for (var ci = 0; ci < prefCats.length && !replacement; ci++) {
+          var cName = prefCats[ci];
+          var hardItems = (POOL[cName] || []).filter(function (it) {
+            return itemDiff(it) === dWant && !used[it[0]];
+          });
+          var freshHard = hardItems.filter(function (it) { return !seenQuestions[it[0]]; });
+          var candList = shuffle(freshHard.length ? freshHard : hardItems);
+          for (var hi = 0; hi < candList.length; hi++) {
+            var cand = candList[hi];
+            var conflict = pickedItems.some(function (other) {
+              return questionConflict(cand, other, 1);
+            });
+            if (!conflict) {
+              used[cand[0]] = 1;
+              pickedItems.push(cand);
+              replacement = makeQuestion(cName, cand);
+              replacement.special = "malus";
+              break;
+            }
+          }
+        }
+      }
+      if (replacement) picked[mi] = replacement;
+    }
+  }
   var fun = typeof H !== "undefined" ? H.funMode !== false : true;
   if (!fun) {
-    /* Mode classique : bonus, malus et bonus au plus lent (jamais la première) */
+    /* Mode classique : bonus, malus très difficile et bonus au plus lent (jamais la première) */
     var pairs = picked.length >= 20 ? 3 : (picked.length >= 10 ? 2 : 1);
     var spots = shuffle(picked.map(function (_, i) { return i; }).filter(function (i) { return i > 0; }));
     var slowClassic = picked.length >= 20 ? 2 : 1;
@@ -4244,6 +4293,7 @@ function drawQuestions(cats, total, level) {
       picked[spots.shift()].special = "bonus";
       picked[spots.shift()].special = "malus";
     }
+    upgradeMalusQuestions();
     return picked;
   }
   /* Mode Fun (Uno) : manches pimentées variées, switch jamais en 1re ni en dernière question */
@@ -4273,7 +4323,7 @@ function drawQuestions(cats, total, level) {
       ? ["slow", "slow", "slow", "gift", "gift", "bomb", "bomb", "fog", "fog", "bet", "bet", "bonus", "bonus", "malus", "malus"]
       : (n >= 10
         ? ["slow", "slow", "gift", "bomb", "fog", "bet", "bonus", "malus"]
-        : ["slow", "bonus", pick(["gift", "malus", "bomb", "fog", "bet"])]);
+        : ["slow", "malus", pick(["bonus", "gift", "bomb", "fog", "bet"])]);
     var allSpots = [];
     for (var idx = 1; idx < n; idx++) allSpots.push(idx);
     shuffle(specialsList).forEach(function (sp) {
@@ -4281,11 +4331,12 @@ function drawQuestions(cats, total, level) {
       if (pos !== -1) picked[pos].special = sp;
     });
   }
+  upgradeMalusQuestions();
   return picked;
 }
 function specialLabel(special) {
   if (special === "bonus") return "⭐ BONUS ×2 · points doublés si tu trouves !";
-  if (special === "malus") return "💥 MALUS · −400 points si tu te trompes !";
+  if (special === "malus") return "💥 MALUS EXTRÊME (niveau Surdoué) · −400 points si tu te trompes !";
   if (special === "slow") return "🐢 BONUS AU PLUS LENT · trop rapide = perte de points ! Attends avant de répondre !";
   if (special === "switch") return "🔄 SWITCH UNO · tape vite sur 🛡️ Garder (8 clics) pour protéger ton score !";
   if (special === "bomb") return "💣 BOMBE LEADER · si le 1er se trompe, les autres se partagent son butin !";
@@ -4315,8 +4366,8 @@ function specialDetailInfo(special) {
     desc: "Points doublés et +2 cases sur le plateau pour toute bonne réponse !"
   };
   if (special === "malus") return {
-    head: "💥 MANCHE MALUS !",
-    desc: "Gare à l'erreur : −400 pts et recul d'une case si tu te trompes (−150 pts sans réponse)."
+    head: "💥 MALUS EXTRÊME (NIVEAU SURDOUÉ) !",
+    desc: "Question très difficile, même en mode Facile ! Gare à l'erreur : −400 pts et recul d'une case si tu te trompes (−150 pts sans réponse)."
   };
   if (special === "switch") return {
     head: "🔄 SWITCH UNO !",
@@ -4343,7 +4394,7 @@ function specialDetailInfo(special) {
 function specialSpeechIntro(special) {
   if (special === "slow") return "Attention, bonus au plus lent ! Si vous répondez trop vite, vous perdez des points. ";
   if (special === "bonus") return "Manche bonus, points doublés ! ";
-  if (special === "malus") return "Attention, manche malus ! ";
+  if (special === "malus") return "Attention, manche malus très difficile, niveau surdoué ! ";
   if (special === "switch") return "Attention, manche Switch Uno ! Tapez vite sur le bouclier au top départ pour garder votre score ! ";
   if (special === "bomb") return "Attention, bombe sur le leader ! ";
   if (special === "fog") return "Manche brouillard ! ";
@@ -4954,7 +5005,7 @@ function playerAvatarText(p) {
 function playerLabelHtml(p, showStatusTags) {
   var tags = "";
   if (showStatusTags && p) {
-    if ((p.streak || 0) >= 3) tags += '<span class="streak-tag" title="Série en feu">🔥×' + p.streak + "</span>";
+    if ((p.streak || 0) >= 2) tags += '<span class="streak-tag" title="Série en feu">🔥×' + p.streak + "</span>";
     if (p.frozenBy) tags += '<span class="ice-tag" title="Gelé par ' + esc(p.frozenBy) + '">🧊</span>';
     if (p.switchProtected) tags += '<span class="shield-tag" title="Score protégé contre le Switch Uno">🛡️</span>';
   }
@@ -5354,16 +5405,27 @@ function findPlayer(state, id) {
   }
   return null;
 }
-function openTargetModal(state) {
+function openTargetModal(state, kind) {
+  var mode = kind === "steal" ? "steal" : "freeze";
   var modal = $("targetModal"), list = $("targetList");
   if (!modal || !list) return;
   var myId = role === "player" ? P.id : "host-local";
   var targets = sortedPlayers((state && state.players) || []).filter(function (p) {
     return p.id !== myId && p.connected;
   });
-  if (!targets.length) return;
+  if (!targets.length) {
+    if (mode === "steal") triggerJoker("steal", "");
+    return;
+  }
+  var titleEl = $("targetTitle"), subEl = $("targetSub");
+  if (titleEl) titleEl.textContent = mode === "steal" ? "🥷 Qui veux-tu braquer ?" : "🧊 Qui veux-tu bloquer ?";
+  if (subEl) {
+    subEl.textContent = mode === "steal"
+      ? "Si tu réponds juste, tu lui voles un montant aléatoire jusqu'à 3 000 pts (limité à son score) !"
+      : "Sa zone de réponses sera gelée (sur cette question pendant la lecture, sinon à la suivante) : 5 taps rapides pour briser la glace !";
+  }
   list.innerHTML = targets.map(function (p) {
-    return '<button type="button" class="target-btn" data-target="' + esc(p.id) + '">' +
+    return '<button type="button" class="target-btn' + (mode === "steal" ? " steal-target" : "") + '" data-target="' + esc(p.id) + '">' +
       '<span>' + playerLabelHtml(p, true) + '</span>' +
       '<span class="target-score">' + fmt(p.score || 0) + ' pts</span></button>';
   }).join("");
@@ -5372,7 +5434,7 @@ function openTargetModal(state) {
       var tid = btn.getAttribute("data-target");
       sounds.validate();
       closeTargetModal();
-      triggerJoker("freeze", tid);
+      triggerJoker(mode, tid);
     });
   });
   modal.classList.remove("hidden");
@@ -5486,7 +5548,7 @@ function jokerBarHtml(state, myId) {
     '</small></button>' +
     '<button type="button" class="joker-btn' + (stealArmed ? " armed" : "") + '" id="jkStealBtn"' +
       (stealArmed || stealCnt <= 0 ? " disabled" : "") + '>🥷 Braquage<small>' +
-      (stealArmed ? "Armé (−250)" : (stealCnt > 0 ? (stealCnt + "× vol 250") : "✓ Utilisé")) +
+      (stealArmed ? (me.stealTargetName ? ("Cible : " + esc(me.stealTargetName)) : "Armé (≤3 000)") : (stealCnt > 0 ? (stealCnt + "× ≤3 000") : "✓ Utilisé")) +
     '</small></button>' +
     '<button type="button" class="joker-btn' + (fiftyArmed ? " armed" : "") + '" id="jkFiftyBtn"' +
       (fiftyArmed || fiftyCnt <= 0 ? " disabled" : "") + '>✂️ 50/50<small>' +
@@ -5595,7 +5657,7 @@ function bonusOverlayInnerHtml(state, isSpectator, meObj, myBetNow) {
       '</small></button>' +
       '<button type="button" class="joker-btn' + (stealArmed ? " armed" : "") + '" id="ovStealBtn"' +
         (stealArmed || stealCnt <= 0 ? " disabled" : "") + '>🥷 Braquage<small>' +
-        (stealArmed ? "Armé (−250)" : (stealCnt > 0 ? (stealCnt + "× vol 250") : "✓ Utilisé")) +
+        (stealArmed ? (meObj.stealTargetName ? ("Cible : " + esc(meObj.stealTargetName)) : "Armé (≤3 000)") : (stealCnt > 0 ? (stealCnt + "× ≤3 000") : "✓ Utilisé")) +
       '</small></button>' +
       '<button type="button" class="joker-btn' + (fiftyDone ? " armed" : "") + '" id="ovFiftyBtn"' +
         (fiftyDone || fiftyCnt <= 0 ? " disabled" : "") + '>✂️ 50/50<small>' +
@@ -5633,9 +5695,9 @@ function wireBonusOverlay(state) {
     renderGame(st);
   });
   var ovFreeze = $("ovFreezeBtn");
-  if (ovFreeze) ovFreeze.addEventListener("click", function () { sounds.click(); openTargetModal(P.state || state); });
+  if (ovFreeze) ovFreeze.addEventListener("click", function () { sounds.click(); openTargetModal(P.state || state, "freeze"); });
   var ovSteal = $("ovStealBtn");
-  if (ovSteal) ovSteal.addEventListener("click", function () { sounds.validate(); triggerJoker("steal"); });
+  if (ovSteal) ovSteal.addEventListener("click", function () { sounds.click(); openTargetModal(P.state || state, "steal"); });
   var ovFifty = $("ovFiftyBtn");
   if (ovFifty) ovFifty.addEventListener("click", function () { sounds.validate(); triggerJoker("fifty"); });
 }
@@ -5893,7 +5955,7 @@ function renderGame(state) {
   var myFiftyKey = (meObj && meObj.fiftyElim) ? meObj.fiftyElim.join(",") : "";
   var myJokerKey = (meObj && meObj.jokers)
     ? (meObj.jokers.freeze + "" + meObj.jokers.steal + "" + meObj.jokers.fifty + ":" +
-       (meObj.freezeTargetName || "") + ":" + (meObj.stealArmed ? 1 : 0) + ":" + (meObj.fiftyArmed ? 1 : 0))
+       (meObj.freezeTargetName || "") + ":" + (meObj.stealArmed ? 1 : 0) + ":" + (meObj.stealTargetName || "") + ":" + (meObj.fiftyArmed ? 1 : 0))
     : "";
   var key = state.phase + ":" + state.qi + ":" + (role === "player" ? P.myChoice : "") + ":" + isSpectator +
     ":" + (state.paused ? "pause" : "") + ":" + (state.waitingVoice ? "voice" : "") + ":" + (state.special || "") +
@@ -5988,7 +6050,7 @@ function renderGame(state) {
     html += '<div class="game-head">' +
       '<span class="chip"><span class="q-word">Question </span>' + (state.qi + 1) + " / " + state.total + "</span>" +
       '<span class="chip"><span class="cat-dot" style="background:' + fam.color + '"></span>' + esc(state.cat) + "</span>" +
-      '<span class="chip level-' + (state.level || 2) + '">' + levelInfo(state.level).icon + " " + levelInfo(state.level).name + "</span>" +
+      '<span class="chip level-' + (state.qDiff || state.level || 2) + '">' + levelInfo(state.qDiff || state.level).icon + " " + levelInfo(state.qDiff || state.level).name + "</span>" +
       (state.special ? '<span class="chip special-' + state.special + '" title="' + esc(specialLabel(state.special)) + '">' + specialChipLabel(state.special) + "</span>" : "") +
       headExtra +
       (role === "host" ? '<button class="pause-btn" id="pauseBtn" type="button">' + (state.paused ? "▶️ Reprendre" : "⏸️ Pause") + "</button>" : "") +
@@ -6098,9 +6160,9 @@ function renderGame(state) {
     renderGame(P.state);
   });
   var jkFreeze = $("jkFreezeBtn");
-  if (jkFreeze) jkFreeze.addEventListener("click", function () { sounds.click(); openTargetModal(state); });
+  if (jkFreeze) jkFreeze.addEventListener("click", function () { sounds.click(); openTargetModal(state, "freeze"); });
   var jkSteal = $("jkStealBtn");
-  if (jkSteal) jkSteal.addEventListener("click", function () { sounds.validate(); triggerJoker("steal"); });
+  if (jkSteal) jkSteal.addEventListener("click", function () { sounds.click(); openTargetModal(state, "steal"); });
   var jkFifty = $("jkFiftyBtn");
   if (jkFifty) jkFifty.addEventListener("click", function () { sounds.validate(); triggerJoker("fifty"); });
 }
@@ -6148,6 +6210,10 @@ function revealHtml(state, myId) {
   if (state.switchEvent) {
     eventsHtml += '<div class="fun-event-banner switch-ev">🔄 ' + esc(state.switchEvent.title) +
       (state.switchEvent.detail ? "<small>" + esc(state.switchEvent.detail) + "</small>" : "") + "</div>";
+  }
+  if (state.stealEvent) {
+    eventsHtml += '<div class="fun-event-banner steal-ev">🥷 ' + esc(state.stealEvent.title) +
+      (state.stealEvent.detail ? "<small>" + esc(state.stealEvent.detail) + "</small>" : "") + "</div>";
   }
   if (state.refillEvent) {
     eventsHtml += '<div class="fun-event-banner refill-ev">🎁 ' + esc(state.refillEvent.title) +
@@ -6355,7 +6421,7 @@ var H = {
   transport: null, lobbyReady: false, mqttClient: null, mqttConns: {},
   mqttStarting: false, mqttRetries: 0, peerWatchdog: null, heartbeatTimer: null,
   gameId: "", gameRecorded: false, funMode: true, level: 2,
-  switchEvent: null, nulEvent: "", slowRoundEvent: "", refillEvent: null, awards: []
+  switchEvent: null, nulEvent: "", slowRoundEvent: "", refillEvent: null, stealEvent: null, awards: []
 };
 function hostPlayersArray() {
   return Object.keys(H.players).map(function (id) { return H.players[id]; });
@@ -6369,7 +6435,7 @@ function makePlayerRecord(id, name, emoji, isBot) {
     streak: 0, maxStreak: 0, wrongCount: 0, loneWrongCount: 0, nulBonusGiven: false,
     jokers: { freeze: 1, steal: 1, fifty: 1 }, jokersUsed: 0,
     pendingFreezeBy: "", frozenBy: "", freezeTargetName: "",
-    stealArmed: false, fiftyArmed: false, fiftyElim: [], betActive: false,
+    stealArmed: false, stealTargetId: "", stealTargetName: "", fiftyArmed: false, fiftyElim: [], betActive: false,
     switchProtected: false
   };
 }
@@ -6380,7 +6446,7 @@ function resetPlayerForGame(p) {
   p.streak = 0; p.maxStreak = 0; p.wrongCount = 0; p.loneWrongCount = 0; p.nulBonusGiven = false;
   p.jokers = { freeze: 1, steal: 1, fifty: 1 }; p.jokersUsed = 0;
   p.pendingFreezeBy = ""; p.frozenBy = ""; p.freezeTargetName = "";
-  p.stealArmed = false; p.fiftyArmed = false; p.fiftyElim = []; p.betActive = false; p.switchProtected = false;
+  p.stealArmed = false; p.stealTargetId = ""; p.stealTargetName = ""; p.fiftyArmed = false; p.fiftyElim = []; p.betActive = false; p.switchProtected = false;
 }
 function publicPlayers(includeChoices) {
   var revealChoices = includeChoices || H.phase === "reveal" || H.phase === "podium";
@@ -6395,7 +6461,7 @@ function publicPlayers(includeChoices) {
       correctCount: p.correctCount || 0, slowBonusPts: p.slowBonusPts || 0,
       streak: p.streak || 0, frozenBy: p.frozenBy || "",
       freezeTargetName: p.freezeTargetName || "",
-      stealArmed: !!p.stealArmed, fiftyArmed: !!p.fiftyArmed,
+      stealArmed: !!p.stealArmed, stealTargetName: p.stealTargetName || "", fiftyArmed: !!p.fiftyArmed,
       fiftyElim: p.fiftyElim || [], betActive: !!p.betActive, switchProtected: !!p.switchProtected,
       jokers: p.jokers || { freeze: 0, steal: 0, fifty: 0 },
       note: p.note || ""
@@ -6416,10 +6482,12 @@ function hostState(includeChoices) {
     gameId: H.gameId || "",
     funMode: H.funMode !== false,
     level: H.level || 2,
+    qDiff: (q && H.phase !== "lobby") ? (q.diff || H.level || 2) : (H.level || 2),
     switchEvent: H.phase === "reveal" ? (H.switchEvent || null) : null,
     nulEvent: H.phase === "reveal" ? (H.nulEvent || "") : "",
     slowRoundEvent: H.phase === "reveal" ? (H.slowRoundEvent || "") : "",
     refillEvent: H.phase === "reveal" ? (H.refillEvent || null) : null,
+    stealEvent: H.phase === "reveal" ? (H.stealEvent || null) : null,
     switchShieldMax: (H.funMode && q && q.special === "switch") ? hostMaxSwitchShields() : 0,
     switchShieldCount: (H.funMode && q && q.special === "switch") ? hostPlayersArray().filter(function (p) { return p.switchProtected; }).length : 0,
     awards: H.phase === "podium" ? (H.awards || []) : []
@@ -6728,7 +6796,7 @@ function hostStartGame() {
   H.paused = false;
   clearInterval(H.autoTimer);
   H.slowBonus = null; H.slowBonusApplied = false;
-  H.switchEvent = null; H.nulEvent = ""; H.slowRoundEvent = ""; H.refillEvent = null; H.awards = [];
+  H.switchEvent = null; H.nulEvent = ""; H.slowRoundEvent = ""; H.refillEvent = null; H.stealEvent = null; H.awards = [];
   H.gameId = (H.code || "TV") + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
   H.gameRecorded = false;
   hostPlayersArray().forEach(resetPlayerForGame);
@@ -6770,6 +6838,7 @@ function hostStartQuestion() {
   H.nulEvent = "";
   H.slowRoundEvent = "";
   H.refillEvent = null;
+  H.stealEvent = null;
   var wrongIdxs = [0, 1, 2, 3].filter(function (idx) { return idx !== q.ok; });
   hostPlayersArray().forEach(function (p) {
     p.answered = false; p.choice = null; p.gain = 0; p.lastOk = null; p.note = "";
@@ -6996,9 +7065,14 @@ function hostOnJoker(playerId, kind, targetId) {
   } else if (kind === "steal") {
     if ((p.jokers.steal || 0) <= 0 || p.stealArmed) return;
     if ((H.phase === "question" && !p.answered) || (H.phase === "reveal" && H.qi + 1 < H.total)) {
+      var stTarget = (targetId && H.players[targetId] && targetId !== p.id && H.players[targetId].connected)
+        ? H.players[targetId]
+        : null;
       p.jokers.steal = Math.max(0, (p.jokers.steal || 0) - 1);
       p.jokersUsed = (p.jokersUsed || 0) + 1;
       p.stealArmed = true;
+      p.stealTargetId = stTarget ? stTarget.id : "";
+      p.stealTargetName = stTarget ? stTarget.name : "";
       renderGame(broadcast());
     }
   } else if (kind === "fifty") {
@@ -7044,8 +7118,12 @@ function hostReveal() {
     p.note = "";
     p.doubleNext = false;
     var hadSteal = !!p.stealArmed;
+    var savedStealTargetId = p.stealTargetId || "";
     p.stealArmed = false;
+    p.stealTargetId = "";
+    p.stealTargetName = "";
     p._stealTrigger = false;
+    p._stealTargetId = "";
 
     if (p.choice == null) {
       p.lastOk = null; p.answerMs = null; p.streak = 0;
@@ -7113,17 +7191,19 @@ function hostReveal() {
       p.pos = (p.pos || 0) + 1;
     }
 
-    if (H.funMode) {
-      p.streak = (p.streak || 0) + 1;
-      if (p.streak > (p.maxStreak || 0)) p.maxStreak = p.streak;
-      if (p.streak >= 3) {
-        p.gain += 150;
-        addNote(p, "🔥 Série ×" + p.streak + " : +150 pts");
-        if (p.streak % 3 === 0 && H.qi + 1 < H.total) {
-          var stGained = grantRandomJokers(p, 1);
-          if (stGained.length) addNote(p, "🎁 Bonus série : +" + stGained[0]);
-        }
+    /* Enchaînement de bonnes réponses : bonus progressif dès 2 d'affilée (tous modes) + joker en mode Fun */
+    p.streak = (p.streak || 0) + 1;
+    if (p.streak > (p.maxStreak || 0)) p.maxStreak = p.streak;
+    if (p.streak >= 2) {
+      var streakBonus = p.streak === 2 ? 100 : (p.streak === 3 ? 200 : (p.streak === 4 ? 300 : 400));
+      p.gain += streakBonus;
+      addNote(p, "🔥 Série ×" + p.streak + " : +" + streakBonus + " pts");
+      if (H.funMode && p.streak >= 3 && p.streak % 2 === 1 && H.qi + 1 < H.total) {
+        var stGained = grantRandomJokers(p, 1);
+        if (stGained.length) addNote(p, "🎁 Bonus série : +" + stGained[0]);
       }
+    }
+    if (H.funMode) {
       if (q.special === "gift" && H.qi + 1 < H.total) {
         var giftGained = grantRandomJokers(p, 1);
         if (giftGained.length) addNote(p, "🎁 Coffre bonus : +" + giftGained[0] + " !");
@@ -7132,7 +7212,10 @@ function hostReveal() {
         p.gain += 500;
         addNote(p, "🎰 Pari gagné : +500 pts !");
       }
-      if (hadSteal) p._stealTrigger = true;
+      if (hadSteal) {
+        p._stealTrigger = true;
+        p._stealTargetId = savedStealTargetId;
+      }
     }
 
     p.score = (p.score || 0) + p.gain;
@@ -7183,27 +7266,45 @@ function hostReveal() {
     }
   }
 
-  /* 3. Jokers Braquage 🥷 */
+  /* 3. Jokers Braquage 🥷 : montant aléatoire jusqu'à 3 000 pts sur la victime choisie */
+  H.stealEvent = null;
   if (H.funMode) {
+    var stealLogs = [];
     players.forEach(function (p) {
       if (!p._stealTrigger) return;
       p._stealTrigger = false;
+      var chosenVictim = (p._stealTargetId && H.players[p._stealTargetId] && p._stealTargetId !== p.id && (H.players[p._stealTargetId].score || 0) > 0)
+        ? H.players[p._stealTargetId]
+        : null;
       var curRank = sortedPlayers(players);
-      var victim = curRank.filter(function (v) { return v.id !== p.id && (v.score || 0) > 0; })[0] || null;
+      var victim = chosenVictim || curRank.filter(function (v) { return v.id !== p.id && (v.score || 0) > 0; })[0] || null;
+      /* Tirage aléatoire par paliers de 50 pts entre 300 et 3 000 pts pour le suspense */
+      var roll = Math.round((300 + Math.random() * 2700) / 50) * 50;
       if (victim) {
-        var stolen = Math.min(250, victim.score || 0);
+        var stolen = Math.min(roll, victim.score || 0);
         victim.score -= stolen;
         victim.gain -= stolen;
         p.score += stolen;
         p.gain += stolen;
-        addNote(p, "🥷 Braquage sur " + victim.name + " : +" + stolen + " pts !");
-        addNote(victim, "🥷 Braqué par " + p.name + " : −" + stolen + " pts !");
+        var jackpot = stolen >= 2000 ? " 💰 JACKPOT !" : "";
+        addNote(p, "🥷 Braquage sur " + victim.name + " : +" + fmt(stolen) + " pts !" + jackpot);
+        addNote(victim, "🥷 Braqué par " + p.name + " : −" + fmt(stolen) + " pts !");
+        stealLogs.push(p.name + " vole " + fmt(stolen) + " pts à " + victim.name + (stolen >= 2000 ? " 💰" : ""));
       } else {
-        p.score += 250;
-        p.gain += 250;
-        addNote(p, "🥷 Braquage bonus : +250 pts !");
+        var soloRoll = Math.round((300 + Math.random() * 700) / 50) * 50;
+        p.score += soloRoll;
+        p.gain += soloRoll;
+        addNote(p, "🥷 Braquage surprise : +" + fmt(soloRoll) + " pts !");
+        stealLogs.push(p.name + " rafle " + fmt(soloRoll) + " pts");
       }
+      p._stealTargetId = "";
     });
+    if (stealLogs.length) {
+      H.stealEvent = {
+        title: "HOLD-UP ! Braquage réussi !",
+        detail: stealLogs.join(" · ")
+      };
+    }
   }
 
   /* 4. Bonus « Réponse la plus nulle » 🤡 (seul contre tous sur une mauvaise réponse) */
@@ -7344,13 +7445,13 @@ function hostReveal() {
   H.waitingVoice = false;
   clearTimeout(H.voiceWaitTimer);
   H.phase = "reveal";
-  H.revealRemaining = (H.switchEvent || H.refillEvent) ? 8500 : (H.funMode ? 7000 : 6000);
+  H.revealRemaining = (H.switchEvent || H.refillEvent || H.stealEvent) ? 8500 : (H.funMode ? 7000 : 6000);
   H.revealDeadline = Date.now() + H.revealRemaining;
   stopSpeech();
   music.stop();
   sounds.drumroll();
   setTimeout(function () {
-    if (H.switchEvent) sounds.opening();
+    if (H.switchEvent || H.stealEvent) sounds.opening();
     else sounds.correct();
   }, 1050);
   clearTimeout(H.revealSpeechTimer);
@@ -7453,7 +7554,7 @@ function hostBackToLobby() {
   H.paused = false;
   H.phase = "lobby";
   H.slowBonus = null; H.slowBonusApplied = false;
-  H.switchEvent = null; H.nulEvent = ""; H.slowRoundEvent = ""; H.refillEvent = null; H.awards = [];
+  H.switchEvent = null; H.nulEvent = ""; H.slowRoundEvent = ""; H.refillEvent = null; H.stealEvent = null; H.awards = [];
   hostPlayersArray().forEach(resetPlayerForGame);
   hostUpdateLobby();
   showScreen("lobby");
@@ -7755,7 +7856,7 @@ function playerOnState(state) {
       if (!state.paused) sounds.drumroll();
       var me = state.players.filter(function (p) { return p.id === P.id; })[0];
       setTimeout(function () {
-        if (state.switchEvent) sounds.opening();
+        if (state.switchEvent || state.stealEvent) sounds.opening();
         else if (P.spectator || !me) sounds.correct();
         else if (me.lastOk === true) sounds.correct();
         else sounds.wrong();
