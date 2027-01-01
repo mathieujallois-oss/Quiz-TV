@@ -2229,6 +2229,179 @@
     font-size: clamp(9.5px, 1.5vh, 15px);
     font-size: clamp(9.5px, 1.5dvh, 15px);
   }
+
+  /* ===== v37 : fenêtre des bonus pendant la lecture + piège trop rapide (bonus au plus lent) ===== */
+  .head-action-btn.bonus-open-btn {
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    color: #fff;
+    border-color: #f5d0fe;
+  }
+  #screen-game.phase-question .question-status.warn-slow {
+    color: #fef08a;
+    text-shadow: 0 1px 6px rgba(0,0,0,.45);
+  }
+  /* Fenêtre des bonus superposée sur .answers-wrap (zéro décalage des 4 boutons) */
+  .bonus-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 13;
+    border-radius: 20px;
+    border: 3px solid rgba(250, 204, 21, .78);
+    background: linear-gradient(150deg, rgba(30, 27, 75, .96), rgba(76, 29, 149, .96));
+    color: #fff;
+    padding: clamp(10px, 1.8vh, 20px) clamp(12px, 2vw, 24px);
+    padding: clamp(10px, 1.8dvh, 20px) clamp(12px, 2vw, 24px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(8px, 1.4vh, 14px);
+    gap: clamp(8px, 1.4dvh, 14px);
+    box-shadow: inset 0 0 30px rgba(250, 204, 21, .16), 0 14px 32px rgba(10, 6, 40, .55);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .bonus-ov-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  .bonus-ov-title {
+    font-family: "Baloo 2", sans-serif;
+    font-size: clamp(18px, 2.9vh, 30px);
+    font-size: clamp(18px, 2.9dvh, 30px);
+    font-weight: 800;
+    color: #fde68a;
+    line-height: 1.15;
+  }
+  .bonus-ov-close {
+    flex: none;
+    min-height: 34px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 2px solid rgba(255,255,255,.4);
+    background: rgba(255,255,255,.14);
+    color: #fff;
+    font-weight: 900;
+    font-size: 13px;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .bonus-special-box {
+    border-radius: 16px;
+    padding: clamp(9px, 1.6vh, 18px) clamp(12px, 2vw, 22px);
+    padding: clamp(9px, 1.6dvh, 18px) clamp(12px, 2vw, 22px);
+    text-align: center;
+    border: 2px solid rgba(255,255,255,.45);
+    background: rgba(255,255,255,.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .bonus-special-box.special-slow {
+    background: linear-gradient(135deg, rgba(16,185,129,.38), rgba(217,119,6,.38));
+    border-color: #fde047;
+  }
+  .bonus-special-box.special-bonus {
+    background: linear-gradient(135deg, rgba(250,204,21,.34), rgba(249,115,22,.34));
+    border-color: #fef08a;
+  }
+  .bonus-special-box.special-malus {
+    background: linear-gradient(135deg, rgba(124,58,237,.42), rgba(219,39,119,.42));
+    border-color: #fbcfe8;
+  }
+  .bonus-special-box.special-switch {
+    background: linear-gradient(135deg, rgba(245,158,11,.42), rgba(236,72,153,.42));
+    border-color: #fef08a;
+  }
+  .bonus-special-box.special-bomb {
+    background: linear-gradient(135deg, rgba(220,38,38,.42), rgba(249,115,22,.42));
+    border-color: #fed7aa;
+  }
+  .bonus-special-box.special-fog {
+    background: linear-gradient(135deg, rgba(14,165,233,.40), rgba(99,102,241,.40));
+    border-color: #bae6fd;
+  }
+  .bonus-special-box.special-bet {
+    background: linear-gradient(135deg, rgba(234,179,8,.38), rgba(202,138,4,.40));
+    border-color: #fef9c3;
+  }
+  .bonus-sp-head {
+    font-family: "Baloo 2", sans-serif;
+    font-size: clamp(19px, 3.2vh, 36px);
+    font-size: clamp(19px, 3.2dvh, 36px);
+    font-weight: 800;
+    line-height: 1.12;
+    color: #fff;
+  }
+  .bonus-sp-desc {
+    font-size: clamp(13.5px, 2.1vh, 22px);
+    font-size: clamp(13.5px, 2.1dvh, 22px);
+    font-weight: 800;
+    line-height: 1.3;
+    color: #f8fafc;
+    max-width: 780px;
+  }
+  .bonus-bet-cta {
+    margin-top: 6px;
+    min-height: 44px;
+    padding: 7px 20px;
+    border-radius: 999px;
+    border: 2.5px solid #fef9c3;
+    background: linear-gradient(135deg, #facc15, #f59e0b);
+    color: #431407;
+    font-family: "Baloo 2", sans-serif;
+    font-size: clamp(16px, 2.4vh, 22px);
+    font-weight: 800;
+    touch-action: manipulation;
+  }
+  .bonus-bet-cta.armed {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff;
+    border-color: #bbf7d0;
+  }
+  .bonus-ov-ice-warn {
+    border-radius: 12px;
+    padding: 6px 12px;
+    background: rgba(14, 165, 233, .35);
+    border: 2px solid #7dd3fc;
+    color: #e0f2fe;
+    font-weight: 900;
+    font-size: clamp(12.5px, 1.9vh, 17px);
+    text-align: center;
+  }
+  .bonus-ov-jokers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .bonus-ov-jokers .joker-btn {
+    min-height: clamp(50px, 8vh, 68px);
+    font-size: clamp(13px, 2vh, 16px);
+    padding: 6px 6px;
+  }
+  .bonus-ov-foot {
+    text-align: center;
+    font-size: clamp(12px, 1.8vh, 17px);
+    font-weight: 800;
+    color: #c7d2fe;
+  }
+  .fun-event-banner.slow-ev {
+    background: linear-gradient(135deg, #0f766e, #047857);
+    color: #fff;
+    border: 2px solid #6ee7b7;
+  }
+  html[data-quiz-tv="1"] .bonus-overlay {
+    padding: clamp(14px, 2.6dvh, 30px) clamp(20px, 3vw, 48px);
+  }
+  html[data-quiz-tv="1"] .bonus-sp-head {
+    font-size: clamp(26px, 4.8dvh, 52px);
+  }
+  html[data-quiz-tv="1"] .bonus-sp-desc {
+    font-size: clamp(18px, 3dvh, 32px);
+  }
 </style>
 </head>
 <body>
@@ -2237,7 +2410,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v36</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v37</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -2361,7 +2534,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v36 · correctif chargement catégories, 4 niveaux (Facile, Normal, Expert, Surdoué), mode Fun (Uno & jokers) et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v37 · fenêtre des bonus pendant la lecture, pénalité trop rapide (bonus au plus lent), 4 niveaux et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -2385,14 +2558,14 @@
       <h2 id="targetTitle">🧊 Qui veux-tu bloquer ?</h2>
       <button class="modal-close-btn" id="closeTargetBtn" type="button">✕</button>
     </div>
-    <p class="sub" style="margin:0">À la question suivante, sa zone de réponses sera gelée : il devra tapoter 5 fois vite pour briser la glace !</p>
+    <p class="sub" style="margin:0">Sa zone de réponses sera gelée (sur cette question pendant la lecture, sinon à la suivante) : 5 taps rapides pour briser la glace !</p>
     <div class="target-list" id="targetList"></div>
   </div>
 </div>
 <script>
 "use strict";
 /* ================================================================
-   Quiz TV v36 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
+   Quiz TV v37 — aucun serveur de jeu à installer. Chrono complet, enchaînement automatique, pause, bonus/malus.
    L'écran hôte fait autorité. Il écoute sur deux canaux à la fois :
    PeerJS/WebRTC "quiztv-CODE" (direct) et un relais MQTT public de
    secours (topics éphémères quiztv/v4/CODE/...), pour survivre aux
@@ -3968,9 +4141,13 @@ function drawQuestions(cats, total, level) {
   picked = shuffle(picked);
   var fun = typeof H !== "undefined" ? H.funMode !== false : true;
   if (!fun) {
-    /* Mode classique : uniquement bonus et malus (jamais la première) */
-    var pairs = picked.length >= 20 ? 4 : (picked.length >= 10 ? 2 : 1);
+    /* Mode classique : bonus, malus et bonus au plus lent (jamais la première) */
+    var pairs = picked.length >= 20 ? 3 : (picked.length >= 10 ? 2 : 1);
     var spots = shuffle(picked.map(function (_, i) { return i; }).filter(function (i) { return i > 0; }));
+    var slowClassic = picked.length >= 20 ? 2 : 1;
+    for (var sl = 0; sl < slowClassic && spots.length >= 1; sl++) {
+      picked[spots.shift()].special = "slow";
+    }
     for (var s2 = 0; s2 < pairs && spots.length >= 2; s2++) {
       picked[spots.shift()].special = "bonus";
       picked[spots.shift()].special = "malus";
@@ -4001,9 +4178,9 @@ function drawQuestions(cats, total, level) {
       if (sw5 !== -1) picked[sw5].special = "switch";
     }
     var specialsList = n >= 20
-      ? ["slow", "slow", "bomb", "bomb", "fog", "fog", "bet", "bet", "bonus", "bonus", "malus", "malus"]
+      ? ["slow", "slow", "slow", "bomb", "bomb", "fog", "fog", "bet", "bet", "bonus", "bonus", "malus", "malus"]
       : (n >= 10
-        ? ["slow", "bomb", "fog", "bet", "bonus", "malus"]
+        ? ["slow", "slow", "bomb", "fog", "bet", "bonus", "malus"]
         : ["slow", "bonus", pick(["malus", "bomb", "fog", "bet"])]);
     var allSpots = [];
     for (var idx = 1; idx < n; idx++) allSpots.push(idx);
@@ -4015,9 +4192,9 @@ function drawQuestions(cats, total, level) {
   return picked;
 }
 function specialLabel(special) {
-  if (special === "bonus") return "⭐ BONUS · points doublés si tu trouves !";
+  if (special === "bonus") return "⭐ BONUS ×2 · points doublés si tu trouves !";
   if (special === "malus") return "💥 MALUS · −400 points si tu te trompes !";
-  if (special === "slow") return "🐢 INVERSION · le plus lent qui répond juste gagne le max !";
+  if (special === "slow") return "🐢 BONUS AU PLUS LENT · trop rapide = perte de points ! Attends avant de répondre !";
   if (special === "switch") return "🔄 SWITCH UNO · les scores basculent à la fin de cette question !";
   if (special === "bomb") return "💣 BOMBE LEADER · si le 1er se trompe, les autres se partagent son butin !";
   if (special === "fog") return "🌀 BROUILLARD · réponses et couleurs mélangées sur chaque téléphone !";
@@ -4027,11 +4204,52 @@ function specialLabel(special) {
 function specialChipLabel(special) {
   if (special === "bonus") return "⭐ BONUS ×2";
   if (special === "malus") return "💥 MALUS −400";
-  if (special === "slow") return "🐢 PLUS LENT";
+  if (special === "slow") return "🐢 BONUS AU PLUS LENT";
   if (special === "switch") return "🔄 SWITCH UNO";
   if (special === "bomb") return "💣 BOMBE LEADER";
   if (special === "fog") return "🌀 BROUILLARD";
   if (special === "bet") return "🎰 QUITTE OU DOUBLE";
+  return "";
+}
+function specialDetailInfo(special) {
+  if (special === "slow") return {
+    head: "🐢 BONUS AU PLUS LENT !",
+    desc: "Ne te précipite pas ! Si tu réponds trop vite (premier tiers du chrono), tu PERDS jusqu'à 300 pts (même avec la bonne réponse). Attends pour gagner gros : +250 pts bonus au plus lent !"
+  };
+  if (special === "bonus") return {
+    head: "⭐ MANCHE BONUS ×2 !",
+    desc: "Points doublés et +2 cases sur le plateau pour toute bonne réponse !"
+  };
+  if (special === "malus") return {
+    head: "💥 MANCHE MALUS !",
+    desc: "Gare à l'erreur : −400 pts et recul d'une case si tu te trompes (−150 pts sans réponse)."
+  };
+  if (special === "switch") return {
+    head: "🔄 SWITCH UNO !",
+    desc: "À la fin de cette question, les scores vont basculer entre les participants !"
+  };
+  if (special === "bomb") return {
+    head: "💣 BOMBE SUR LE LEADER !",
+    desc: "Si le 1er se trompe, il perd 300 pts et les autres qui trouvent se partagent le butin (+200 pts s'il désamorce) !"
+  };
+  if (special === "fog") return {
+    head: "🌀 MANCHE BROUILLARD !",
+    desc: "L'ordre et les couleurs des 4 réponses sont mélangés différemment sur chaque téléphone !"
+  };
+  if (special === "bet") return {
+    head: "🎰 QUITTE OU DOUBLE !",
+    desc: "Parie avant de répondre : +500 pts si tu trouves, −300 pts si tu te trompes ou ne réponds pas !"
+  };
+  return null;
+}
+function specialSpeechIntro(special) {
+  if (special === "slow") return "Attention, bonus au plus lent ! Si vous répondez trop vite, vous perdez des points. ";
+  if (special === "bonus") return "Manche bonus, points doublés ! ";
+  if (special === "malus") return "Attention, manche malus ! ";
+  if (special === "switch") return "Attention, manche Switch Uno ! ";
+  if (special === "bomb") return "Attention, bombe sur le leader ! ";
+  if (special === "fog") return "Manche brouillard ! ";
+  if (special === "bet") return "Manche quitte ou double ! ";
   return "";
 }
 /* Permutation déterministe 0..3 par joueur + question pour la manche Brouillard */
@@ -4572,7 +4790,7 @@ function resumeSpeech() {
   if (window.speechSynthesis) { try { window.speechSynthesis.resume(); } catch (e) {} }
 }
 function questionSpeechText(q, includeAnswers) {
-  var text = "Question " + (H.qi + 1) + ". " + q.cat + ". " + q.q;
+  var text = "Question " + (H.qi + 1) + ". " + q.cat + ". " + specialSpeechIntro(q.special) + q.q;
   if ((includeAnswers == null ? H.voiceAnswers : includeAnswers) && q.a && q.a.length === 4) {
     text += " Les réponses. " + q.a.map(function (choice) {
       return choice + ".";
@@ -5123,6 +5341,7 @@ function questionStatusText(state, isSpectator, iceLeftNow) {
   var allAnswered = connected.length > 0 && connected.every(function (pl) { return pl.answered; });
   if (state.paused) return "⏸️ Jeu en pause";
   if (state.waitingVoice) {
+    if (state.special === "slow") return "🐢 BONUS AU PLUS LENT · Trop rapide = perte de points !";
     return state.voiceAnswers
       ? "🎙️ Écoute la question et les réponses…"
       : "🎙️ Écoute la question… le chrono démarre !";
@@ -5130,6 +5349,7 @@ function questionStatusText(state, isSpectator, iceLeftNow) {
   if (role === "host") {
     var hm = findPlayer(state, "host-local");
     if (allAnswered) return "✅ Tout le monde a répondu — fin du chrono…";
+    if (state.special === "slow") return "🐢 BONUS AU PLUS LENT · Trop rapide = perte de points ! Attends avant de répondre !";
     if (hm && hm.answered) return "✅ Réponse de l'animateur envoyée !";
     return "👆 Chaque joueur répond sur son téléphone";
   }
@@ -5140,7 +5360,127 @@ function questionStatusText(state, isSpectator, iceLeftNow) {
       ? "✅ Tout le monde a répondu — fin du chrono…"
       : "✅ Réponse envoyée ! Attente de la fin du chrono…";
   }
+  if (state.special === "slow") return "🐢 BONUS AU PLUS LENT · Trop rapide = perte de points ! Attends avant de répondre !";
+  if (state.special) return specialLabel(state.special);
   return "👆 À toi de répondre !";
+}
+function shouldShowBonusOverlay(state, isSpectator) {
+  if (!state || state.phase !== "question" || state.paused) return false;
+  if (role === "player" && !isSpectator) {
+    if (P.myChoice != null) return false;
+    if (P.bonusManualQi === state.qi) return true;
+    if (state.waitingVoice && P.bonusDismissedQi !== state.qi && (state.special || state.funMode)) return true;
+    return false;
+  }
+  if (role === "host") {
+    return !!(state.waitingVoice && state.special);
+  }
+  return false;
+}
+function bonusOverlayInnerHtml(state, isSpectator, meObj, myBetNow) {
+  var sp = specialDetailInfo(state.special);
+  var isPlayer = (role === "player" && !isSpectator);
+  var headTitle = sp ? "✨ Manche spéciale & Bonus" : "🃏 Fenêtre des bonus";
+  var closeBtn = isPlayer
+    ? '<button type="button" class="bonus-ov-close" id="closeBonusOvBtn">' +
+        (state.waitingVoice ? "👁️ Voir les réponses" : "✕ Fermer") + "</button>"
+    : "";
+  var html = '<div class="bonus-ov-head"><span class="bonus-ov-title">' + headTitle + "</span>" + closeBtn + "</div>";
+  if (sp) {
+    var betCta = "";
+    if (isPlayer && state.special === "bet") {
+      betCta = '<button type="button" class="bonus-bet-cta' + (myBetNow ? " armed" : "") + '" id="ovBetBtn"' +
+        (myBetNow ? " disabled" : "") + ">" +
+        (myBetNow ? "🎰 Pari enregistré (+500 / −300) ✓" : "🎰 Parier sur cette question (+500 / −300)") + "</button>";
+    }
+    html += '<div class="bonus-special-box special-' + esc(state.special) + '">' +
+      '<div class="bonus-sp-head">' + esc(sp.head) + "</div>" +
+      '<div class="bonus-sp-desc">' + esc(sp.desc) + "</div>" +
+      betCta + "</div>";
+  }
+  if (isPlayer && meObj && meObj.frozenBy) {
+    html += '<div class="bonus-ov-ice-warn">🧊 Attention : ' + esc(meObj.frozenBy) +
+      " t'a gelé sur cette question ! Prépare tes doigts pour casser la glace !</div>";
+  }
+  if (isPlayer && state.funMode && meObj && meObj.jokers) {
+    var others = state.players.filter(function (p) { return p.id !== P.id && p.connected; });
+    var freezeLeft = meObj.jokers.freeze > 0;
+    var stealLeft = meObj.jokers.steal > 0;
+    var fiftyLeft = meObj.jokers.fifty > 0;
+    var freezeArmed = !!meObj.freezeTargetName;
+    var stealArmed = !!meObj.stealArmed;
+    var fiftyDone = !!(meObj.fiftyElim && meObj.fiftyElim.length);
+    html += '<div class="bonus-ov-jokers">' +
+      '<button type="button" class="joker-btn' + (freezeArmed ? " armed" : "") + '" id="ovFreezeBtn"' +
+        (!freezeLeft || !others.length ? " disabled" : "") + '>🧊 Bloquer<small>' +
+        (freezeArmed ? "Cible : " + esc(meObj.freezeTargetName) : (freezeLeft ? (others.length ? "Glaçon maintenant" : "Aucun rival") : "✓ Utilisé")) +
+      '</small></button>' +
+      '<button type="button" class="joker-btn' + (stealArmed ? " armed" : "") + '" id="ovStealBtn"' +
+        (!stealLeft ? " disabled" : "") + '>🥷 Braquage<small>' +
+        (stealArmed ? "Armé (−250)" : (stealLeft ? "Vol 250 pts" : "✓ Utilisé")) +
+      '</small></button>' +
+      '<button type="button" class="joker-btn' + (fiftyDone ? " armed" : "") + '" id="ovFiftyBtn"' +
+        (!fiftyLeft || fiftyDone ? " disabled" : "") + '>✂️ 50/50<small>' +
+        (fiftyDone ? "−2 fausses ✓" : (fiftyLeft ? "−2 fausses" : "✓ Utilisé")) +
+      '</small></button>' +
+    "</div>";
+  }
+  html += '<div class="bonus-ov-foot">' + (state.waitingVoice
+    ? "🎙️ Lecture de la question en cours… les 4 réponses s'ouvrent automatiquement dès la fin !"
+    : "👆 Ferme cette fenêtre pour cliquer sur ta réponse !") + "</div>";
+  return html;
+}
+function wireBonusOverlay(state) {
+  var closeB = $("closeBonusOvBtn");
+  if (closeB) closeB.addEventListener("click", function () {
+    sounds.click();
+    P.bonusManualQi = -1;
+    P.bonusDismissedQi = state.qi;
+    renderGame(P.state || state);
+  });
+  var ovBet = $("ovBetBtn");
+  if (ovBet) ovBet.addEventListener("click", function () { sounds.validate(); triggerBet(); });
+  var ovFreeze = $("ovFreezeBtn");
+  if (ovFreeze) ovFreeze.addEventListener("click", function () { sounds.click(); openTargetModal(P.state || state); });
+  var ovSteal = $("ovStealBtn");
+  if (ovSteal) ovSteal.addEventListener("click", function () { sounds.validate(); triggerJoker("steal"); });
+  var ovFifty = $("ovFiftyBtn");
+  if (ovFifty) ovFifty.addEventListener("click", function () { sounds.validate(); triggerJoker("fifty"); });
+}
+function makeIceHtml(meObj, iceLeftNow, waitingVoice) {
+  if (!meObj || !meObj.frozenBy || iceLeftNow <= 0) return "";
+  var dots = "";
+  for (var idot = 0; idot < 5; idot++) dots += '<span class="ice-dot' + (idot >= iceLeftNow ? " cracked" : "") + '"></span>';
+  return '<button type="button" class="ice-overlay" id="iceOverlay">' +
+    '<span class="ice-icon" aria-hidden="true">🧊</span>' +
+    '<span class="ice-title">' + esc(meObj.frozenBy) + " t'a gelé !</span>" +
+    '<span class="ice-sub">' + (waitingVoice ? "Prépare tes doigts, la glace va pouvoir se briser…" : "Tape vite pour briser la glace !") + '</span>' +
+    '<span class="ice-count" id="iceCount">' + iceLeftNow + ' coup' + (iceLeftNow > 1 ? "s" : "") + '</span>' +
+    '<span class="ice-dots" id="iceDots">' + dots + '</span>' +
+  '</button>';
+}
+function wireIceOverlay() {
+  var iceBtn = $("iceOverlay");
+  if (!iceBtn || iceBtn.dataset.wired === "1") return;
+  iceBtn.dataset.wired = "1";
+  iceBtn.addEventListener("click", function () {
+    if (!P.state || P.state.paused || P.state.waitingVoice) return;
+    P.iceLeft = Math.max(0, (P.iceLeft || 0) - 1);
+    sounds.click();
+    if (navigator.vibrate) navigator.vibrate(25);
+    if (P.iceLeft <= 0) {
+      sounds.validate();
+      renderGame(P.state);
+    } else {
+      var ic = $("iceCount");
+      if (ic) ic.textContent = P.iceLeft + " coup" + (P.iceLeft > 1 ? "s" : "");
+      var dotsEl = $("iceDots");
+      if (dotsEl) {
+        var ds = dotsEl.querySelectorAll(".ice-dot");
+        for (var d = 0; d < ds.length; d++) ds[d].classList.toggle("cracked", d >= P.iceLeft);
+      }
+    }
+  });
 }
 function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) {
   updateTimerDom(state.remaining, state.temps);
@@ -5150,6 +5490,13 @@ function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) 
   var elimList = (meObj && meObj.fiftyElim) ? meObj.fiftyElim : [];
   var hostMe = role === "host" ? findPlayer(state, "host-local") : null;
   var myCanAct = (role === "player" && !isSpectator && P.myChoice == null && !state.paused);
+  var showBonus = shouldShowBonusOverlay(state, isSpectator);
+
+  /* Si la lecture vient de se terminer, on ferme aussi la modale cible glaçon si elle était ouverte */
+  if (!state.waitingVoice && P.wasWaitingVoice) {
+    closeTargetModal();
+  }
+  P.wasWaitingVoice = !!state.waitingVoice;
 
   var grid = $("answersGrid");
   if (grid) {
@@ -5162,7 +5509,7 @@ function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) 
       btn.classList.toggle("picked", isPicked);
       btn.classList.toggle("eliminated", isElim);
       if (btn.tagName === "BUTTON") {
-        btn.disabled = isElim || state.paused || state.waitingVoice || iceLeftNow > 0 ||
+        btn.disabled = isElim || state.paused || state.waitingVoice || iceLeftNow > 0 || showBonus ||
           (role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered));
       }
     }
@@ -5178,15 +5525,23 @@ function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) 
   var fiftyBtn = $("liveFiftyBtn");
   if (fiftyBtn) {
     var hasFiftyNow = !!(meObj && meObj.jokers && meObj.jokers.fifty > 0 && !elimList.length);
-    fiftyBtn.disabled = !hasFiftyNow || !myCanAct || !!state.waitingVoice;
+    fiftyBtn.disabled = !hasFiftyNow || !myCanAct;
     fiftyBtn.textContent = elimList.length ? "✂️ 50/50 ✓" : "✂️ 50/50";
   }
 
+  var bonusBtn = $("bonusOpenBtn");
+  if (bonusBtn) {
+    bonusBtn.disabled = !myCanAct || iceLeftNow > 0;
+    bonusBtn.classList.toggle("armed", showBonus);
+  }
+
+  var wrap = $("answersWrap");
   var iceEl = $("iceOverlay");
-  if (iceEl) {
-    if (iceLeftNow <= 0) {
-      iceEl.remove();
-    } else {
+  if (iceLeftNow > 0) {
+    if (!iceEl && wrap && meObj && meObj.frozenBy) {
+      wrap.insertAdjacentHTML("beforeend", makeIceHtml(meObj, iceLeftNow, state.waitingVoice));
+      wireIceOverlay();
+    } else if (iceEl) {
       var iceSub = iceEl.querySelector(".ice-sub");
       if (iceSub) {
         iceSub.textContent = state.waitingVoice
@@ -5194,10 +5549,30 @@ function updateQuestionInPlace(state, isSpectator, meObj, iceLeftNow, myBetNow) 
           : "Tape vite pour briser la glace !";
       }
     }
+  } else if (iceEl) {
+    iceEl.remove();
+  }
+
+  var bonusEl = $("bonusOverlay");
+  if (showBonus) {
+    var bHtml = bonusOverlayInnerHtml(state, isSpectator, meObj, myBetNow);
+    if (!bonusEl && wrap) {
+      wrap.insertAdjacentHTML("beforeend", '<div class="bonus-overlay" id="bonusOverlay">' + bHtml + "</div>");
+      wireBonusOverlay(state);
+    } else if (bonusEl && bonusEl.dataset.bHash !== bHtml) {
+      bonusEl.innerHTML = bHtml;
+      bonusEl.dataset.bHash = bHtml;
+      wireBonusOverlay(state);
+    }
+  } else if (bonusEl) {
+    bonusEl.remove();
   }
 
   var statusEl = $("questionStatus");
-  if (statusEl) statusEl.textContent = questionStatusText(state, isSpectator, iceLeftNow);
+  if (statusEl) {
+    statusEl.textContent = questionStatusText(state, isSpectator, iceLeftNow);
+    statusEl.classList.toggle("warn-slow", state.special === "slow" && !state.paused && (role === "host" || P.myChoice == null));
+  }
 
   var pauseBtn = $("pauseBtn");
   if (pauseBtn) pauseBtn.textContent = state.paused ? "▶️ Reprendre" : "⏸️ Pause";
@@ -5213,6 +5588,7 @@ function renderGame(state) {
     P.iceLeft = 0; P.iceQi = -1;
     P.orderQi = -1; P.orderCache = null;
     P.fiftyQi = -1; P.showFiftyOnQ = false;
+    P.bonusDismissedQi = -1; P.bonusManualQi = -1; P.wasWaitingVoice = false;
     closeTargetModal();
   }
   if (state.phase === "question" && role === "player" && !isSpectator && P.fiftyQi !== state.qi) {
@@ -5292,7 +5668,11 @@ function renderGame(state) {
     var myCanAct = (role === "player" && !isSpectator && P.myChoice == null && !state.paused);
     var elimList = (meObj && meObj.fiftyElim) ? meObj.fiftyElim : [];
     var headExtra = "";
+    var showBonusNow = shouldShowBonusOverlay(state, isSpectator);
+    P.wasWaitingVoice = !!state.waitingVoice;
     if (role === "player" && !isSpectator && state.funMode) {
+      headExtra += '<button type="button" class="head-action-btn bonus-open-btn' + (showBonusNow ? " armed" : "") + '" id="bonusOpenBtn"' +
+        (!myCanAct || iceLeftNow > 0 ? " disabled" : "") + '>🃏 Bonus</button>';
       if (state.special === "bet") {
         headExtra += '<button type="button" class="head-action-btn' + (myBetNow ? " armed" : "") + '" id="betBtn"' +
           (myBetNow || !myCanAct ? " disabled" : "") + '>' +
@@ -5301,7 +5681,7 @@ function renderGame(state) {
       if (P.showFiftyOnQ) {
         var hasFiftyNow = !!(meObj && meObj.jokers && meObj.jokers.fifty > 0 && !elimList.length);
         headExtra += '<button type="button" class="head-action-btn fifty-btn" id="liveFiftyBtn"' +
-          (!hasFiftyNow || !myCanAct || state.waitingVoice ? " disabled" : "") + '>' +
+          (!hasFiftyNow || !myCanAct ? " disabled" : "") + '>' +
           (elimList.length ? "✂️ 50/50 ✓" : "✂️ 50/50") + "</button>";
       }
     }
@@ -5328,19 +5708,11 @@ function renderGame(state) {
       dispOrder = P.orderCache;
     }
     var hostMe = role === "host" ? findPlayer(state, "host-local") : null;
-    var iceHtml = "";
-    if (iceLeftNow > 0) {
-      var dots = "";
-      for (var idot = 0; idot < 5; idot++) dots += '<span class="ice-dot' + (idot >= iceLeftNow ? " cracked" : "") + '"></span>';
-      iceHtml = '<button type="button" class="ice-overlay" id="iceOverlay">' +
-        '<span class="ice-icon" aria-hidden="true">🧊</span>' +
-        '<span class="ice-title">' + esc(meObj.frozenBy) + " t'a gelé !</span>" +
-        '<span class="ice-sub">' + (state.waitingVoice ? "Prépare tes doigts, la glace va pouvoir se briser…" : "Tape vite pour briser la glace !") + '</span>' +
-        '<span class="ice-count" id="iceCount">' + iceLeftNow + ' coup' + (iceLeftNow > 1 ? "s" : "") + '</span>' +
-        '<span class="ice-dots" id="iceDots">' + dots + '</span>' +
-      '</button>';
-    }
-    html += '<div class="answers-wrap"><div class="answers" id="answersGrid">' + dispOrder.map(function (origIdx, slot) {
+    var iceHtml = makeIceHtml(meObj, iceLeftNow, state.waitingVoice);
+    var bonusHtml = showBonusNow
+      ? '<div class="bonus-overlay" id="bonusOverlay">' + bonusOverlayInnerHtml(state, isSpectator, meObj, myBetNow) + "</div>"
+      : "";
+    html += '<div class="answers-wrap" id="answersWrap"><div class="answers" id="answersGrid">' + dispOrder.map(function (origIdx, slot) {
       var choice = state.a[origIdx];
       var cls = "answer c" + slot;
       if (role === "player" && P.myChoice === origIdx) cls += " picked";
@@ -5349,14 +5721,15 @@ function renderGame(state) {
       if (isElim) cls += " eliminated";
       var inner = "<span>" + esc(choice) + "</span>";
       if ((role === "player" && !isSpectator) || role === "host") {
-        var already = isElim || state.paused || state.waitingVoice || iceLeftNow > 0 ||
+        var already = isElim || state.paused || state.waitingVoice || iceLeftNow > 0 || showBonusNow ||
           (role === "player" ? P.myChoice != null : !!(hostMe && hostMe.answered));
         return '<button type="button" class="' + cls + '" data-choice="' + origIdx + '"' +
           (already ? " disabled" : "") + ">" + inner + "</button>";
       }
       return '<div class="' + cls + '">' + inner + "</div>";
-    }).join("") + "</div>" + iceHtml + "</div>";
-    html += '<div class="sent-note question-status" id="questionStatus">' + esc(questionStatusText(state, isSpectator, iceLeftNow)) + "</div>";
+    }).join("") + "</div>" + iceHtml + bonusHtml + "</div>";
+    var slowWarnCls = (state.special === "slow" && !state.paused && (role === "host" || P.myChoice == null)) ? " warn-slow" : "";
+    html += '<div class="sent-note question-status' + slowWarnCls + '" id="questionStatus">' + esc(questionStatusText(state, isSpectator, iceLeftNow)) + "</div>";
     html += boardHtml(state.players);
   } else if (state.phase === "podium") {
     html += podiumHtml(state, myId, isSpectator);
@@ -5388,27 +5761,21 @@ function renderGame(state) {
   if (betBtn) betBtn.addEventListener("click", function () { sounds.validate(); triggerBet(); });
   var liveFiftyBtn = $("liveFiftyBtn");
   if (liveFiftyBtn) liveFiftyBtn.addEventListener("click", function () { sounds.validate(); triggerJoker("fifty"); });
-  var iceBtn = $("iceOverlay");
-  if (iceBtn) {
-    iceBtn.addEventListener("click", function () {
-      if (!P.state || P.state.paused || P.state.waitingVoice) return;
-      P.iceLeft = Math.max(0, (P.iceLeft || 0) - 1);
-      sounds.click();
-      if (navigator.vibrate) navigator.vibrate(25);
-      if (P.iceLeft <= 0) {
-        sounds.validate();
-        renderGame(P.state);
-      } else {
-        var ic = $("iceCount");
-        if (ic) ic.textContent = P.iceLeft + " coup" + (P.iceLeft > 1 ? "s" : "");
-        var dotsEl = $("iceDots");
-        if (dotsEl) {
-          var ds = dotsEl.querySelectorAll(".ice-dot");
-          for (var d = 0; d < ds.length; d++) ds[d].classList.toggle("cracked", d >= P.iceLeft);
-        }
-      }
-    });
-  }
+  wireIceOverlay();
+  wireBonusOverlay(state);
+  var bonusOpenBtn = $("bonusOpenBtn");
+  if (bonusOpenBtn) bonusOpenBtn.addEventListener("click", function () {
+    if (!P.state || P.state.phase !== "question" || P.myChoice != null) return;
+    sounds.click();
+    if (shouldShowBonusOverlay(P.state, P.spectator)) {
+      P.bonusManualQi = -1;
+      P.bonusDismissedQi = P.state.qi;
+    } else {
+      P.bonusDismissedQi = -1;
+      P.bonusManualQi = P.state.qi;
+    }
+    renderGame(P.state);
+  });
   var jkFreeze = $("jkFreezeBtn");
   if (jkFreeze) jkFreeze.addEventListener("click", function () { sounds.click(); openTargetModal(state); });
   var jkSteal = $("jkStealBtn");
@@ -5460,6 +5827,9 @@ function revealHtml(state, myId) {
   if (state.switchEvent) {
     eventsHtml += '<div class="fun-event-banner switch-ev">🔄 ' + esc(state.switchEvent.title) +
       (state.switchEvent.detail ? "<small>" + esc(state.switchEvent.detail) + "</small>" : "") + "</div>";
+  }
+  if (state.slowRoundEvent) {
+    eventsHtml += '<div class="fun-event-banner slow-ev">🐢 ' + esc(state.slowRoundEvent) + "</div>";
   }
   if (state.nulEvent) {
     eventsHtml += '<div class="fun-event-banner nul-ev">🤡 ' + esc(state.nulEvent) + "</div>";
@@ -5660,7 +6030,7 @@ var H = {
   transport: null, lobbyReady: false, mqttClient: null, mqttConns: {},
   mqttStarting: false, mqttRetries: 0, peerWatchdog: null, heartbeatTimer: null,
   gameId: "", gameRecorded: false, funMode: true, level: 2,
-  switchEvent: null, nulEvent: "", awards: []
+  switchEvent: null, nulEvent: "", slowRoundEvent: "", awards: []
 };
 function hostPlayersArray() {
   return Object.keys(H.players).map(function (id) { return H.players[id]; });
@@ -5722,6 +6092,7 @@ function hostState(includeChoices) {
     level: H.level || 2,
     switchEvent: H.phase === "reveal" ? (H.switchEvent || null) : null,
     nulEvent: H.phase === "reveal" ? (H.nulEvent || "") : "",
+    slowRoundEvent: H.phase === "reveal" ? (H.slowRoundEvent || "") : "",
     awards: H.phase === "podium" ? (H.awards || []) : []
   };
   if (H.phase === "reveal" && q) {
@@ -6027,7 +6398,7 @@ function hostStartGame() {
   H.paused = false;
   clearInterval(H.autoTimer);
   H.slowBonus = null; H.slowBonusApplied = false;
-  H.switchEvent = null; H.nulEvent = ""; H.awards = [];
+  H.switchEvent = null; H.nulEvent = ""; H.slowRoundEvent = ""; H.awards = [];
   H.gameId = (H.code || "TV") + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
   H.gameRecorded = false;
   hostPlayersArray().forEach(resetPlayerForGame);
@@ -6067,6 +6438,7 @@ function hostStartQuestion() {
   H.clockStarted = false;
   H.switchEvent = null;
   H.nulEvent = "";
+  H.slowRoundEvent = "";
   var wrongIdxs = [0, 1, 2, 3].filter(function (idx) { return idx !== q.ok; });
   hostPlayersArray().forEach(function (p) {
     p.answered = false; p.choice = null; p.gain = 0; p.lastOk = null; p.note = "";
@@ -6118,7 +6490,7 @@ function hostBeginQuestionClock() {
   /* Robots démo : délai aléatoire, ~62 % de bonnes réponses (plan conservé pour la pause) */
   H.botPlan.forEach(function (entry) { clearTimeout(entry.timer); });
   H.botPlan = hostPlayersArray().filter(function (pl) { return pl.isBot && pl.connected; }).map(function (bot) {
-    var delay = 1200 + Math.random() * Math.max(800, H.temps * 650);
+    var delay = q.special === "slow" ? (1500 + Math.random() * Math.max(1200, H.temps * 800)) : (1200 + Math.random() * Math.max(800, H.temps * 650));
     var entry = { bot: bot, q: q, remaining: delay, dueAt: Date.now() + delay, timer: null };
     hostScheduleBot(entry);
     return entry;
@@ -6246,20 +6618,38 @@ function hostOnJoker(playerId, kind, targetId) {
   var p = H.players[playerId];
   if (!p || !p.jokers) return;
   if (kind === "freeze") {
-    if (H.phase !== "reveal" || p.jokers.freeze <= 0 || H.qi + 1 >= H.total) return;
+    if (p.jokers.freeze <= 0) return;
     var target = H.players[targetId];
     if (!target || target.id === p.id || !target.connected) return;
-    p.jokers.freeze = 0;
-    p.jokersUsed = (p.jokersUsed || 0) + 1;
-    p.freezeTargetName = target.name;
-    target.pendingFreezeBy = p.name;
-    renderGame(broadcast());
+    if (H.phase === "question") {
+      if (!target.answered && !target.frozenBy) {
+        p.jokers.freeze = 0;
+        p.jokersUsed = (p.jokersUsed || 0) + 1;
+        p.freezeTargetName = target.name;
+        target.frozenBy = p.name;
+        renderGame(broadcast());
+      } else if (H.qi + 1 < H.total) {
+        p.jokers.freeze = 0;
+        p.jokersUsed = (p.jokersUsed || 0) + 1;
+        p.freezeTargetName = target.name;
+        target.pendingFreezeBy = p.name;
+        renderGame(broadcast());
+      }
+    } else if (H.phase === "reveal" && H.qi + 1 < H.total) {
+      p.jokers.freeze = 0;
+      p.jokersUsed = (p.jokersUsed || 0) + 1;
+      p.freezeTargetName = target.name;
+      target.pendingFreezeBy = p.name;
+      renderGame(broadcast());
+    }
   } else if (kind === "steal") {
-    if (H.phase !== "reveal" || p.jokers.steal <= 0 || H.qi + 1 >= H.total) return;
-    p.jokers.steal = 0;
-    p.jokersUsed = (p.jokersUsed || 0) + 1;
-    p.stealArmed = true;
-    renderGame(broadcast());
+    if (p.jokers.steal <= 0 || p.stealArmed) return;
+    if ((H.phase === "question" && !p.answered) || (H.phase === "reveal" && H.qi + 1 < H.total)) {
+      p.jokers.steal = 0;
+      p.jokersUsed = (p.jokersUsed || 0) + 1;
+      p.stealArmed = true;
+      renderGame(broadcast());
+    }
   } else if (kind === "fifty") {
     if (p.jokers.fifty <= 0) return;
     if (H.phase === "reveal" && H.qi + 1 < H.total) {
@@ -6295,6 +6685,9 @@ function hostReveal() {
   var durationMs = Math.max(1, H.temps * 1000);
 
   /* 1. Points de base + manches spéciales individuelles + séries 🔥 + paris 🎰 */
+  var slowCandidates = [];
+  var slowRushed = [];
+  H.slowRoundEvent = "";
   players.forEach(function (p) {
     p.gain = 0;
     p.note = "";
@@ -6318,7 +6711,23 @@ function hostReveal() {
       return;
     }
 
+    var ratio = Math.max(0, Math.min(1, (p.answerMs == null ? durationMs : p.answerMs) / durationMs));
     p.lastOk = p.choice === q.ok;
+
+    /* Manche 🐢 BONUS AU PLUS LENT : répondre trop vite (< 35 % du chrono) fait PERDRE des points ! */
+    if (q.special === "slow" && ratio < 0.35) {
+      var rushPen = Math.round(150 + 150 * (1 - ratio / 0.35));
+      var actualRushLoss = Math.min(rushPen, p.score || 0);
+      p.gain -= actualRushLoss;
+      p.score = (p.score || 0) - actualRushLoss;
+      p.streak = 0;
+      if (!p.lastOk) p.wrongCount = (p.wrongCount || 0) + 1;
+      addNote(p, "🐢 Trop rapide (" + formatAnswerTime(p.answerMs) + ") : −" + actualRushLoss + " pts" +
+        (actualRushLoss < rushPen ? " (limité au score)" : "") + " !");
+      slowRushed.push({ name: p.name, loss: actualRushLoss });
+      return;
+    }
+
     if (!p.lastOk) {
       p.streak = 0;
       p.wrongCount = (p.wrongCount || 0) + 1;
@@ -6336,9 +6745,8 @@ function hostReveal() {
       return;
     }
 
-    var ratio = Math.max(0, Math.min(1, (p.answerMs == null ? durationMs : p.answerMs) / durationMs));
     var basePts = q.special === "slow"
-      ? Math.round(150 + 850 * ratio)
+      ? Math.round(250 + 750 * ((ratio - 0.35) / 0.65))
       : Math.round(1000 - 900 * ratio);
     p.gain += basePts;
     if (q.special === "bonus") {
@@ -6346,8 +6754,9 @@ function hostReveal() {
       addNote(p, "⭐ Bonus : points doublés !");
       p.pos = (p.pos || 0) + 2;
     } else if (q.special === "slow") {
-      addNote(p, "🐢 Inversion : le plus lent gagne !");
+      addNote(p, "🐢 Patience payante !");
       p.pos = (p.pos || 0) + 1;
+      slowCandidates.push(p);
     } else {
       if (q.special === "malus") addNote(p, "🛡️ Malus évité !");
       p.pos = (p.pos || 0) + 1;
@@ -6372,6 +6781,25 @@ function hostReveal() {
     p.correctCount = (p.correctCount || 0) + 1;
     p.correctMsTotal = (p.correctMsTotal || 0) + (p.answerMs == null ? durationMs : p.answerMs);
   });
+
+  /* 1b. Bonus de manche 🐢 au joueur le plus lent ayant patienté + résumé des trop rapides */
+  if (q.special === "slow") {
+    var slowParts = [];
+    if (slowCandidates.length >= 2 || (slowCandidates.length === 1 && (slowCandidates[0].answerMs || 0) >= durationMs * 0.5)) {
+      slowCandidates.sort(function (a, b) { return (b.answerMs || 0) - (a.answerMs || 0); });
+      var bestSlow = slowCandidates[0];
+      bestSlow.gain += 250;
+      bestSlow.score = (bestSlow.score || 0) + 250;
+      addNote(bestSlow, "🐢 Le plus lent : +250 pts bonus !");
+      slowParts.push("Plus lent : " + bestSlow.name + " (+250 pts en " + formatAnswerTime(bestSlow.answerMs) + ")");
+    }
+    if (slowRushed.length) {
+      slowParts.push("Trop rapide : " + slowRushed.map(function (r) {
+        return r.name + " (−" + r.loss + " pts)";
+      }).join(", "));
+    }
+    if (slowParts.length) H.slowRoundEvent = slowParts.join(" · ");
+  }
 
   /* 2. Bombe sur le leader 💣 */
   if (H.funMode && q.special === "bomb" && preLeader) {
@@ -6624,7 +7052,7 @@ function hostBackToLobby() {
   H.paused = false;
   H.phase = "lobby";
   H.slowBonus = null; H.slowBonusApplied = false;
-  H.switchEvent = null; H.nulEvent = ""; H.awards = [];
+  H.switchEvent = null; H.nulEvent = ""; H.slowRoundEvent = ""; H.awards = [];
   hostPlayersArray().forEach(resetPlayerForGame);
   hostUpdateLobby();
   showScreen("lobby");
@@ -6692,7 +7120,8 @@ var P = {
   deadline: 0, gotState: false, reconnecting: false, reconnectTries: 0,
   lastPhaseKey: "", lastTickSec: -1, joinTimeout: null,
   transport: null, generation: 0, mqttClient: null, pingTimer: null, peerWatchdog: null,
-  iceLeft: 0, iceQi: -1, orderQi: -1, orderCache: null, fiftyQi: -1, showFiftyOnQ: false
+  iceLeft: 0, iceQi: -1, orderQi: -1, orderCache: null, fiftyQi: -1, showFiftyOnQ: false,
+  bonusDismissedQi: -1, bonusManualQi: -1, wasWaitingVoice: false
 };
 function playerJoin(code, name, emoji) {
   ensureAudio();

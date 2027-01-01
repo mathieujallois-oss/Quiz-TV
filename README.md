@@ -543,3 +543,34 @@ et bande-son studio `audio/*.wav`) conservée à l'identique.
 Les 4 niveaux (Facile, Normal, Expert, Surdoué), les 894 questions
 rédigées + générateurs, la question unique, le mode Fun (Uno & jokers)
 et la bande-son studio v26 (`audio/*.wav`) sont conservés à l'identique.
+
+## v37 : fenêtre des bonus pendant la lecture et pénalité « trop rapide » (bonus au plus lent)
+
+- **Fenêtre des bonus affichée pendant la lecture des questions** :
+  pendant que la voix lit la question (`waitingVoice`), une fenêtre
+  superposée sur la zone des réponses (sans jamais faire bouger les 4
+  gros boutons en dessous) affiche clairement :
+  - sur la **TV et les téléphones**, la règle de la manche spéciale en
+    cours (ex. *🐢 BONUS AU PLUS LENT*, *⭐ BONUS ×2*, *🔄 SWITCH UNO*,
+    *💥 MALUS*, *💣 BOMBE LEADER*, *🌀 BROUILLARD*, *🎰 QUITTE OU DOUBLE*,
+    également annoncée à voix haute avant la question) ;
+  - sur les **téléphones** en mode Fun, les **3 jokers utilisables dès
+    la lecture** : **🧊 Bloquer** (gèle immédiatement un adversaire sur
+    cette question), **🥷 Braquage** (armé pour cette question),
+    **✂️ 50/50** (élimine 2 mauvaises réponses tout de suite) ainsi que
+    **🎰 Parier** sur les manches Quitte ou double.
+  La fenêtre se ferme automatiquement dès la fin de la lecture (avec un
+  bouton *👁️ Voir les réponses* pour la masquer plus tôt, et une puce
+  *🃏 Bonus* dans l'en-tête pour la rouvrir avant de répondre).
+- **Manche « 🐢 BONUS AU PLUS LENT » avec perte de points si trop rapide** :
+  clairement indiquée dans la fenêtre des bonus, à voix haute, dans la
+  puce d'en-tête et sous les boutons. Répondre dans le premier tiers du
+  chrono (`< 35 %` du temps) fait **perdre entre 150 et 300 points**
+  (même avec la bonne réponse !). Patienter au-delà rapporte de 250 à
+  1 000 points sur bonne réponse, plus **+250 points bonus** pour le
+  joueur le plus lent de la manche, avec un bandeau récapitulatif entre
+  les questions.
+
+Base v36 (4 niveaux, 894 questions rédigées + générateurs, stabilité
+multijoueur, palmarès, emojis joueurs et bande-son studio `audio/*.wav`)
+conservée à l'identique.
