@@ -2636,7 +2636,7 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">?</div>
       <div>
-        <div class="name">Quiz TV<span class="version" title="Version de l'application">v42</span></div>
+        <div class="name">Quiz TV<span class="version" title="Version de l'application">v43</span></div>
         <div class="tag">Le quiz familial sur la télé, les réponses sur les téléphones</div>
       </div>
     </div>
@@ -2760,7 +2760,7 @@
 
   <main id="screen-game" class="hidden"></main>
 
-  <footer>Quiz TV v42 · avancée des joueurs non rognée, bouclier Switch limité à 5 s pour répondre et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
+  <footer>Quiz TV v43 · mode Plateau en option dans le menu (dé, anneaux, finale), mode Classique inchangé · avancée des joueurs non rognée, bouclier Switch limité à 5 s pour répondre et bande-son studio, fenêtres non rognées, chrono visible, prénoms des répondants. Aucun compte, aucune installation.</footer>
 </div>
 <div class="modal-backdrop hidden" id="palmaresModal" role="dialog" aria-modal="true" aria-labelledby="palmaresTitle">
   <div class="modal-card">
@@ -8457,6 +8457,259 @@ function init() {
   }, true);
 }
 init();
+
+/* ===== v43 : mode Plateau (option du menu, esprit Outsmarted) =====
+   Optionnel : en mode Classique, rien ne change. En mode Plateau,
+   le bouton Créer ouvre un plateau virtuel sur l'écran hôte :
+   dé, pions, 6 catégories, anneaux à collecter, aides et finale. */
+(function () {
+  var COLORS = ["#22c55e", "#eab308", "#3b82f6", "#f97316", "#a855f7", "#ec4899"];
+  var PAWNS = ["🦊", "🐼", "🦁", "🐸", "🦉", "🐙"];
+  var st = null;
+
+  function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; }
+
+  function injectMenu() {
+    var host = document.querySelector("#screen-home .card");
+    if (!host || document.getElementById("segMode")) return;
+    var label = el('<div class="opt-label opt-mode">Mode de jeu</div>');
+    var seg = el('<div class="seg" id="segMode" role="group" aria-label="Mode de jeu : Classique ou Plateau">' +
+      '<button type="button" data-value="0" aria-pressed="true">📺 Classique<small>questions enchaînées</small></button>' +
+      '<button type="button" data-value="1" aria-pressed="false">🎲 Plateau<small>dé, anneaux, finale</small></button></div>');
+    var first = host.querySelector(".opt-duration");
+    host.insertBefore(label, first); host.insertBefore(seg, first);
+    seg.querySelectorAll("button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true");
+      });
+    });
+    var style = document.createElement("style");
+    style.textContent =
+      "#screen-plateau{color:#fff}" +
+      ".pl-board{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:14px 0}" +
+      ".pl-cell{min-height:64px;border-radius:14px;padding:6px;font-size:12px;font-weight:800;color:#111827;position:relative;display:flex;flex-direction:column;justify-content:space-between}" +
+      ".pl-cell.ring{outline:4px solid #fff;outline-offset:-4px}" +
+      ".pl-pawns{font-size:22px;line-height:1}" +
+      ".pl-players{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}" +
+      ".pl-player{background:rgba(255,255,255,.14);border-radius:16px;padding:10px 14px;font-weight:800}" +
+      ".pl-player.turn{outline:3px solid #facc15}" +
+      ".pl-ringdot{display:inline-block;width:16px;height:16px;border-radius:50%;border:3px solid #fff;margin-right:4px;vertical-align:-3px}" +
+      ".pl-q{background:#fff;color:#111827;border-radius:22px;padding:22px;margin:14px 0}" +
+      ".pl-answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}" +
+      ".pl-answers button{font-size:20px;font-weight:800;padding:18px;border-radius:16px;border:0;cursor:pointer;background:#eef2ff}" +
+      ".pl-answers button.ok{background:#22c55e;color:#fff}.pl-answers button.ko{background:#ef4444;color:#fff}" +
+      ".pl-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}" +
+      ".pl-die{font-size:64px;line-height:1}" +
+      ".pl-names{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}" +
+      ".pl-names input{font-size:20px;padding:14px;border-radius:14px;border:0;width:100%}";
+    document.head.appendChild(style);
+  }
+
+  function plateauOn() {
+    var b = document.querySelector('#segMode [aria-pressed="true"]');
+    return b && b.getAttribute("data-value") === "1";
+  }
+
+  function screen() {
+    var s = document.getElementById("screen-plateau");
+    if (!s) {
+      s = el('<main id="screen-plateau" class="hidden"></main>');
+      document.querySelector(".wrap").appendChild(s);
+    }
+    return s;
+  }
+  function show(html) {
+    ["screen-home", "screen-lobby", "screen-game"].forEach(function (id) {
+      var n = document.getElementById(id); if (n) n.classList.add("hidden");
+    });
+    var s = screen(); s.classList.remove("hidden"); s.innerHTML = html;
+    return s;
+  }
+  function backHome() {
+    screen().classList.add("hidden");
+    document.getElementById("screen-home").classList.remove("hidden");
+  }
+
+  function setup() {
+    var cats = (typeof selectedCats === "function" ? selectedCats() : []).slice(0, 6);
+    if (cats.length < 6) cats = Object.keys(POOL).slice(0, 6);
+    st = { cats: cats, players: [], turn: 0, final: false, finalStreak: 0, used: {} };
+    var s = show('<section class="card"><h2>🎲 Mode Plateau</h2>' +
+      '<p class="sub">Lance le dé, avance ton pion, réponds à la catégorie de ta case et collecte les 6 anneaux. Bonne réponse : tu rejoues. Les 6 anneaux réunis : manche finale, 3 bonnes réponses d’affilée pour gagner.</p>' +
+      '<p class="sub"><b>Catégories :</b> ' + cats.map(esc).join(" · ") + '</p>' +
+      '<div class="pl-names">' + [1,2,3,4,5,6].map(function (i) {
+        return '<input class="pl-name" maxlength="20" placeholder="Joueur ' + i + (i > 2 ? ' (optionnel)' : '') + '">';
+      }).join("") + '</div>' +
+      '<div class="pl-actions"><button class="big-btn" id="plStart" type="button">Commencer le plateau</button>' +
+      '<button class="secondary-btn" id="plBack" type="button">🏠 Retour au menu</button></div></section>');
+    s.querySelector("#plBack").addEventListener("click", backHome);
+    s.querySelector("#plStart").addEventListener("click", function () {
+      var names = Array.prototype.map.call(s.querySelectorAll(".pl-name"), function (i) { return i.value.trim(); }).filter(Boolean);
+      if (names.length < 2) names = ["Joueur 1", "Joueur 2"];
+      st.players = names.slice(0, 6).map(function (n, i) {
+        return { name: n, pawn: PAWNS[i], pos: 0, rings: {}, assists: { fifty: 1, time: 1, skip: 1 } };
+      });
+      board("À " + st.players[0].name + " de lancer le dé !");
+    });
+  }
+
+  function cells() {
+    var out = [];
+    for (var i = 0; i < 36; i++) out.push({ cat: i % 6, ring: i % 6 === 0 });
+    return out;
+  }
+  function playersHtml() {
+    return '<div class="pl-players">' + st.players.map(function (p, i) {
+      var rings = st.cats.map(function (c, ci) {
+        return '<span class="pl-ringdot" style="background:' + (p.rings[ci] ? COLORS[ci] : "transparent") + '"></span>';
+      }).join("");
+      return '<div class="pl-player' + (i === st.turn ? " turn" : "") + '">' + p.pawn + " " + esc(p.name) + "<br>" + rings + "</div>";
+    }).join("") + "</div>";
+  }
+  function board(msg) {
+    var p = st.players[st.turn];
+    var cs = cells();
+    var s = show('<section class="card"><h2>🎲 Plateau — au tour de ' + p.pawn + " " + esc(p.name) + "</h2>" +
+      playersHtml() +
+      '<div class="pl-board">' + cs.map(function (c, i) {
+        var pawns = st.players.filter(function (x) { return x.pos === i; }).map(function (x) { return x.pawn; }).join("");
+        return '<div class="pl-cell' + (c.ring ? " ring" : "") + '" style="background:' + COLORS[c.cat] + '">' +
+          "<span>" + (c.ring ? "💍 " : "") + esc(st.cats[c.cat]) + '</span><span class="pl-pawns">' + pawns + "</span></div>";
+      }).join("") + "</div>" +
+      '<p class="sub" style="font-size:20px"><b>' + esc(msg) + "</b></p>" +
+      '<div class="pl-actions"><span class="pl-die" id="plDie">🎲</span>' +
+      '<button class="big-btn" id="plRoll" type="button">Lancer le dé</button>' +
+      '<button class="secondary-btn" id="plQuit" type="button">🏠 Quitter le plateau</button></div></section>');
+    s.querySelector("#plQuit").addEventListener("click", backHome);
+    s.querySelector("#plRoll").addEventListener("click", function () {
+      var roll = 1 + Math.floor(Math.random() * 6);
+      s.querySelector("#plDie").textContent = ["⚀","⚁","⚂","⚃","⚄","⚅"][roll - 1];
+      p.pos = (p.pos + roll) % 36;
+      setTimeout(function () { question(cs[p.pos]); }, 650);
+    });
+  }
+
+  function draw(cat) {
+    var pool = POOL[cat] || [];
+    for (var t = 0; t < 30; t++) {
+      var item = pool[Math.floor(Math.random() * pool.length)];
+      if (item && !st.used[item[0]]) { st.used[item[0]] = 1; return makeQuestion(cat, item); }
+    }
+    return makeQuestion(cat, pool[0]);
+  }
+
+  function question(cell) {
+    var p = st.players[st.turn];
+    var cat = st.cats[cell.cat];
+    var q = draw(cat);
+    var time = (typeof segValue === "function" ? segValue("segTemps") : 20) || 20;
+    var s = show('<section class="card"><h2>' + (cell.ring ? "💍 Question anneau — " : "") + esc(cat) + "</h2>" +
+      playersHtml() +
+      '<p class="sub" style="font-size:20px">' + p.pawn + " <b>" + esc(p.name) + '</b> répond · ⏱️ <b id="plTimer">' + time + "</b> s</p>" +
+      '<div class="pl-q"><div style="font-size:28px;font-weight:900">' + esc(q.q) + '</div>' +
+      '<div class="pl-answers">' + q.a.map(function (a, i) {
+        return '<button type="button" data-i="' + i + '">' + esc(String(a)) + "</button>";
+      }).join("") + "</div></div>" +
+      '<div class="pl-actions">' +
+      '<button class="secondary-btn" id="plFifty" type="button">✂️ 50/50 (' + p.assists.fifty + ")</button>" +
+      '<button class="secondary-btn" id="plTime" type="button">⏱️ +15 s (' + p.assists.time + ")</button>" +
+      '<button class="secondary-btn" id="plSkip" type="button">⏭️ Passer (' + p.assists.skip + ")</button></div></section>");
+    var done = false, left = time;
+    var iv = setInterval(function () {
+      left--; var n = s.querySelector("#plTimer"); if (n) n.textContent = Math.max(0, left);
+      if (left <= 0) finish(false, "Temps écoulé !");
+    }, 1000);
+    function finish(ok, msg) {
+      if (done) return; done = true; clearInterval(iv);
+      s.querySelectorAll(".pl-answers button").forEach(function (b, i) {
+        b.disabled = true;
+        if (i === q.ok) b.classList.add("ok");
+      });
+      setTimeout(function () {
+        if (ok && cell.ring && !p.rings[cell.cat]) {
+          p.rings[cell.cat] = 1;
+          if (Object.keys(p.rings).length >= 6) return finalRound();
+          return board("💍 Anneau " + cat + " gagné par " + p.name + " ! Il/elle rejoue.");
+        }
+        if (ok) return board("✅ Bonne réponse, " + p.name + " rejoue !");
+        st.turn = (st.turn + 1) % st.players.length;
+        board(msg + " Au tour de " + st.players[st.turn].name + ".");
+      }, 1600);
+    }
+    s.querySelectorAll(".pl-answers button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = parseInt(b.getAttribute("data-i"), 10);
+        if (i !== q.ok) b.classList.add("ko");
+        finish(i === q.ok, i === q.ok ? "" : "❌ Mauvaise réponse.");
+      });
+    });
+    s.querySelector("#plFifty").addEventListener("click", function () {
+      if (!p.assists.fifty) return; p.assists.fifty--;
+      var wrong = q.a.map(function (_, i) { return i; }).filter(function (i) { return i !== q.ok; });
+      shuffle(wrong).slice(0, 2).forEach(function (i) {
+        s.querySelectorAll(".pl-answers button")[i].style.visibility = "hidden";
+      });
+      this.textContent = "✂️ 50/50 (" + p.assists.fifty + ")";
+    });
+    s.querySelector("#plTime").addEventListener("click", function () {
+      if (!p.assists.time) return; p.assists.time--; left += 15;
+      this.textContent = "⏱️ +15 s (" + p.assists.time + ")";
+    });
+    s.querySelector("#plSkip").addEventListener("click", function () {
+      if (!p.assists.skip || done) return; p.assists.skip--; clearInterval(iv); done = true;
+      question(cell);
+    });
+  }
+
+  function finalRound() {
+    var p = st.players[st.turn];
+    st.finalStreak = 0;
+    function ask() {
+      var cat = st.cats[Math.floor(Math.random() * 6)];
+      var q = draw(cat);
+      var s = show('<section class="card"><h2>🏆 Manche finale — ' + p.pawn + " " + esc(p.name) + "</h2>" +
+        '<p class="sub" style="font-size:20px">3 bonnes réponses d’affilée pour gagner · série : <b>' + st.finalStreak + " / 3</b> · " + esc(cat) + "</p>" +
+        '<div class="pl-q"><div style="font-size:28px;font-weight:900">' + esc(q.q) + '</div>' +
+        '<div class="pl-answers">' + q.a.map(function (a, i) {
+          return '<button type="button" data-i="' + i + '">' + esc(String(a)) + "</button>";
+        }).join("") + "</div></div></section>");
+      s.querySelectorAll(".pl-answers button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var i = parseInt(b.getAttribute("data-i"), 10);
+          if (i === q.ok) {
+            st.finalStreak++;
+            if (st.finalStreak >= 3) return win();
+            ask();
+          } else {
+            st.turn = (st.turn + 1) % st.players.length;
+            board("Finale manquée pour " + p.name + ", la partie continue. Au tour de " + st.players[st.turn].name + ".");
+          }
+        });
+      });
+    }
+    ask();
+  }
+  function win() {
+    var p = st.players[st.turn];
+    var s = show('<section class="card" style="text-align:center"><div style="font-size:90px">🏆</div>' +
+      "<h2>" + p.pawn + " " + esc(p.name) + " gagne la partie Plateau !</h2>" +
+      playersHtml() +
+      '<div class="pl-actions" style="justify-content:center"><button class="big-btn" id="plAgain" type="button">Rejouer un plateau</button>' +
+      '<button class="secondary-btn" id="plHome" type="button">🏠 Retour au menu</button></div></section>');
+    s.querySelector("#plAgain").addEventListener("click", setup);
+    s.querySelector("#plHome").addEventListener("click", backHome);
+  }
+
+  document.addEventListener("DOMContentLoaded", injectMenu);
+  if (document.readyState !== "loading") injectMenu();
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.closest && e.target.closest("#createBtn") && plateauOn()) {
+      e.preventDefault(); e.stopImmediatePropagation(); setup();
+    }
+  }, true);
+})();
+
 </script>
 </body>
 </html>
